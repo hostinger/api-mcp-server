@@ -1751,6 +1751,127 @@ Use this endpoint to verify domain availability before purchase.
   };
 
   /**
+   * Delete a domain folder.
+
+The domains in the folder are not deleted; they are only removed from the folder.
+
+Use this endpoint to remove folders that are no longer needed.
+   */
+  "domains_folders_delete": {
+    params: {
+      /**
+       * Folder ID
+       */
+      folderId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Rename a domain folder or change its position in the folder list.
+
+Only the fields sent are changed.
+
+Use this endpoint to rename or reorder folders.
+   */
+  "domains_folders_update": {
+    params: {
+      /**
+       * Folder ID
+       */
+      folderId: number;
+      /**
+       * Folder name, unique within the account
+       */
+      name?: string;
+      /**
+       * Zero-based position in the folder list. Other folders shift to make room; a value past the end
+places the folder last.
+       */
+      sort_order?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Add domains to a domain folder.
+
+A domain is in one of your folders at a time: adding it to this folder removes it from your other folders.
+Domains that are not in your portfolio are skipped.
+
+Use this endpoint to group domains of the portfolio in a folder.
+   */
+  "domains_folders_add-to": {
+    params: {
+      /**
+       * Folder ID
+       */
+      folderId: number;
+      /**
+       * Domain names
+       */
+      domains: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Remove domains from a domain folder.
+
+The domains stay in your portfolio. Domains that are not in the folder are skipped.
+
+Use this endpoint to take domains out of a folder.
+   */
+  "domains_folders_remove-from": {
+    params: {
+      /**
+       * Folder ID
+       */
+      folderId: number;
+      /**
+       * Domain names
+       */
+      domains: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the domain folders of your account.
+
+Use this endpoint to view how domains in the portfolio are organized.
+   */
+  "domains_folders_list": {
+    params: {
+
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Create a domain folder.
+
+Folder names are unique within an account, and an account can have up to 50 folders.
+
+Use this endpoint to group domains in the portfolio.
+   */
+  "domains_folders_create": {
+    params: {
+      /**
+       * Folder name, unique within the account
+       */
+      name: string;
+      /**
+       * Zero-based position in the folder list. Other folders shift to make room; a value past the end
+places the folder last.
+Defaults to the end of the list.
+       */
+      sort_order?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve domain forwarding data.
 
 Returns 404 when the domain has no forwarding.
@@ -2183,6 +2304,9 @@ removes the other, which may still be listed for a short time after the claim.
 A domain held for verification before it is registered has `status: pending_verification`,
 and its `verification` field says what registration waits for: a manual review, an SMS code,
 or owner contact verification.
+
+Each domain's `folders` lists the [domain folders](#tag/domains-folders) it is in. It is empty for
+items whose `type` is not `domain`.
 
 Use this endpoint to view user's domain portfolio.
    */

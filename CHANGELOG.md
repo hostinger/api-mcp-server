@@ -4,6 +4,24 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.5.0 — 2026-11-30
+
+### Operations
+
+- Added `domains_folders_delete` — Delete domain folder
+- Added `domains_folders_update` — Update domain folder
+- Added `domains_folders_add-to` — Add domains to folder
+- Added `domains_folders_remove-from` — Remove domains from folder
+- Added `domains_folders_list` — Get domain folder list
+- Added `domains_folders_create` — Create domain folder
+- Changed the description of `domains_portfolio_list`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.4.0 — 2026-11-30
 
 ### Operations

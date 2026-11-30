@@ -78,12 +78,12 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (419 total)
+- `hostinger-api-mcp` — unified server over every operation (425 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 10 operations for billing
 - `hostinger-dns-mcp` — 10 operations for dns
-- `hostinger-domains-mcp` — 43 operations for domains
+- `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 33 operations for ecommerce
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-hosting-mcp` — 59 operations for hosting
@@ -1038,6 +1038,71 @@ Use this endpoint to verify domain availability before purchase.
 - **Method**: `POST`
 - **Path**: `/api/domains/v1/availability`
 
+#### domains_folders_delete
+
+Delete a domain folder.
+
+The domains in the folder are not deleted; they are only removed from the folder.
+
+Use this endpoint to remove folders that are no longer needed.
+
+- **Method**: `DELETE`
+- **Path**: `/api/domains/v1/folders/{folderId}`
+
+#### domains_folders_update
+
+Rename a domain folder or change its position in the folder list.
+
+Only the fields sent are changed.
+
+Use this endpoint to rename or reorder folders.
+
+- **Method**: `PATCH`
+- **Path**: `/api/domains/v1/folders/{folderId}`
+
+#### domains_folders_add-to
+
+Add domains to a domain folder.
+
+A domain is in one of your folders at a time: adding it to this folder removes it from your other folders.
+Domains that are not in your portfolio are skipped.
+
+Use this endpoint to group domains of the portfolio in a folder.
+
+- **Method**: `POST`
+- **Path**: `/api/domains/v1/folders/{folderId}/domains`
+
+#### domains_folders_remove-from
+
+Remove domains from a domain folder.
+
+The domains stay in your portfolio. Domains that are not in the folder are skipped.
+
+Use this endpoint to take domains out of a folder.
+
+- **Method**: `DELETE`
+- **Path**: `/api/domains/v1/folders/{folderId}/domains`
+
+#### domains_folders_list
+
+Retrieve the domain folders of your account.
+
+Use this endpoint to view how domains in the portfolio are organized.
+
+- **Method**: `GET`
+- **Path**: `/api/domains/v1/folders`
+
+#### domains_folders_create
+
+Create a domain folder.
+
+Folder names are unique within an account, and an account can have up to 50 folders.
+
+Use this endpoint to group domains in the portfolio.
+
+- **Method**: `POST`
+- **Path**: `/api/domains/v1/folders`
+
 #### domains_forwarding_get
 
 Retrieve domain forwarding data.
@@ -1328,6 +1393,9 @@ removes the other, which may still be listed for a short time after the claim.
 A domain held for verification before it is registered has `status: pending_verification`,
 and its `verification` field says what registration waits for: a manual review, an SMS code,
 or owner contact verification.
+
+Each domain's `folders` lists the [domain folders](#tag/domains-folders) it is in. It is empty for
+items whose `type` is not `domain`.
 
 Use this endpoint to view user's domain portfolio.
 

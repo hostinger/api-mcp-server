@@ -3393,6 +3393,226 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "domains_folders_delete",
+    "title": "Delete domain folder",
+    "annotations": {
+      "title": "Delete domain folder",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete a domain folder.\n\nThe domains in the folder are not deleted; they are only removed from the folder.\n\nUse this endpoint to remove folders that are no longer needed.",
+    "method": "DELETE",
+    "path": "/api/domains/v1/folders/{folderId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderId": {
+          "type": "integer",
+          "description": "Folder ID"
+        }
+      },
+      "required": [
+        "folderId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "domains"
+  },
+  {
+    "name": "domains_folders_update",
+    "title": "Update domain folder",
+    "annotations": {
+      "title": "Update domain folder",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Rename a domain folder or change its position in the folder list.\n\nOnly the fields sent are changed.\n\nUse this endpoint to rename or reorder folders.",
+    "method": "PATCH",
+    "path": "/api/domains/v1/folders/{folderId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderId": {
+          "type": "integer",
+          "description": "Folder ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Folder name, unique within the account"
+        },
+        "sort_order": {
+          "type": "integer",
+          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last."
+        }
+      },
+      "required": [
+        "folderId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "domains",
+    "bodyParameters": [
+      "name",
+      "sort_order"
+    ]
+  },
+  {
+    "name": "domains_folders_add-to",
+    "title": "Add domains to folder",
+    "annotations": {
+      "title": "Add domains to folder",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Add domains to a domain folder.\n\nA domain is in one of your folders at a time: adding it to this folder removes it from your other folders.\nDomains that are not in your portfolio are skipped.\n\nUse this endpoint to group domains of the portfolio in a folder.",
+    "method": "POST",
+    "path": "/api/domains/v1/folders/{folderId}/domains",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderId": {
+          "type": "integer",
+          "description": "Folder ID"
+        },
+        "domains": {
+          "type": "array",
+          "description": "Domain names",
+          "items": {
+            "type": "string",
+            "description": "domains parameter"
+          }
+        }
+      },
+      "required": [
+        "folderId",
+        "domains"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "domains",
+    "bodyParameters": [
+      "domains"
+    ]
+  },
+  {
+    "name": "domains_folders_remove-from",
+    "title": "Remove domains from folder",
+    "annotations": {
+      "title": "Remove domains from folder",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Remove domains from a domain folder.\n\nThe domains stay in your portfolio. Domains that are not in the folder are skipped.\n\nUse this endpoint to take domains out of a folder.",
+    "method": "DELETE",
+    "path": "/api/domains/v1/folders/{folderId}/domains",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderId": {
+          "type": "integer",
+          "description": "Folder ID"
+        },
+        "domains": {
+          "type": "array",
+          "description": "Domain names",
+          "items": {
+            "type": "string",
+            "description": "domains parameter"
+          }
+        }
+      },
+      "required": [
+        "folderId",
+        "domains"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "domains",
+    "bodyParameters": [
+      "domains"
+    ]
+  },
+  {
+    "name": "domains_folders_list",
+    "title": "Get domain folder list",
+    "annotations": {
+      "title": "Get domain folder list",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the domain folders of your account.\n\nUse this endpoint to view how domains in the portfolio are organized.",
+    "method": "GET",
+    "path": "/api/domains/v1/folders",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "domains"
+  },
+  {
+    "name": "domains_folders_create",
+    "title": "Create domain folder",
+    "annotations": {
+      "title": "Create domain folder",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Create a domain folder.\n\nFolder names are unique within an account, and an account can have up to 50 folders.\n\nUse this endpoint to group domains in the portfolio.",
+    "method": "POST",
+    "path": "/api/domains/v1/folders",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Folder name, unique within the account"
+        },
+        "sort_order": {
+          "type": "integer",
+          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.\nDefaults to the end of the list."
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "domains",
+    "bodyParameters": [
+      "name",
+      "sort_order"
+    ]
+  },
+  {
     "name": "domains_forwarding_get",
     "title": "Get domain forwarding",
     "annotations": {
@@ -4077,7 +4297,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Retrieve all domains associated with your account.\n\nA plan can include both a free domain (`type: free_domain`) and a free domain\ntransfer (`type: free_domain_transfer`). They are alternatives: claiming one\nremoves the other, which may still be listed for a short time after the claim.\n\nA domain held for verification before it is registered has `status: pending_verification`,\nand its `verification` field says what registration waits for: a manual review, an SMS code,\nor owner contact verification.\n\nUse this endpoint to view user's domain portfolio.",
+    "description": "Retrieve all domains associated with your account.\n\nA plan can include both a free domain (`type: free_domain`) and a free domain\ntransfer (`type: free_domain_transfer`). They are alternatives: claiming one\nremoves the other, which may still be listed for a short time after the claim.\n\nA domain held for verification before it is registered has `status: pending_verification`,\nand its `verification` field says what registration waits for: a manual review, an SMS code,\nor owner contact verification.\n\nEach domain's `folders` lists the [domain folders](#tag/domains-folders) it is in. It is empty for\nitems whose `type` is not `domain`.\n\nUse this endpoint to view user's domain portfolio.",
     "method": "GET",
     "path": "/api/domains/v1/portfolio",
     "inputSchema": {
