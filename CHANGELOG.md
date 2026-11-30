@@ -4,6 +4,18 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.4.0 — 2026-11-30
+
+### Operations
+
+- Changed the description and input schema of `wordpress_ai-content_generation-result`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.3.1 — 2026-11-30
 
 ### Also in this release

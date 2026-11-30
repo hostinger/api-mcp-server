@@ -10587,10 +10587,11 @@ POST /api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/gen
 
 While the generation is still running only `status: in-progress` is returned; poll every
 few seconds. Once `completed`, `result` holds the generated content shaped according to
-`type`: temporary image URLs together with the time they expire for `image-generation`, or
-the generated website document for `website-generation` (started from the Hostinger
-WordPress plugin). A `failed` generation has no `result`. Unknown or expired generation
-IDs return 404.
+`type`: temporary image URLs together with the time they expire for `image-generation`,
+the post title, HTML content and SEO metadata for `post-generation`, or the generated
+website document for `website-generation`. Post and website generations are started
+from the Hostinger WordPress plugin. A `failed` generation has no `result`. Unknown or
+expired generation IDs return 404.
 
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
