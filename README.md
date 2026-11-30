@@ -2545,7 +2545,8 @@ while the setup is `running` endpoints that operate on that website may respond 
 `404` or `409`. Poll this endpoint with the `domain` filter every 10 to 15 seconds and
 wait for `status: completed` before uploading files, deploying or creating databases.
 `failed` means the setup stopped before finishing or has not reported progress for
-over an hour. Setups older than 24 hours are not listed.
+over an hour, and `error.message` then explains why when the reason is known (`null`
+otherwise). Setups older than 24 hours are not listed.
 
 `type` is the website type the setup was started with (`wordpress`, `headless_empty`,
 `headless_wordpress`, `headless_ecommerce`, `headless_pocketbase`), or `null` for an empty
