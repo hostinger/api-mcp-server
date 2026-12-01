@@ -883,7 +883,7 @@ class MCPServer {
     const given = base || {};
     const appType = params.appType ?? given.app_type;
     const sameFramework = !storedSettings || params.appType === undefined || params.appType === given.app_type;
-    const stored = sameFramework ? given : { node_version: given.node_version, root_directory: given.root_directory, package_manager: given.package_manager };
+    const stored = sameFramework ? given : { node_version: given.node_version, root_directory: given.root_directory, package_manager: given.package_manager, runtime: given.runtime };
     if (appType === undefined || appType === null) {
       throw new Error("Missing Node.js build setting: appType. Pass it to hosting_deploy, with outputDirectory and buildScript when the app has a build step; read them from the project's package.json.");
     }
@@ -891,6 +891,7 @@ class MCPServer {
     const optional = {
       entry_file: params.entryFile ?? stored.entry_file,
       package_manager: params.packageManager ?? stored.package_manager,
+      runtime: params.runtime ?? stored.runtime,
     };
     return {
       node_version: params.nodeVersion ?? stored.node_version ?? 22,
@@ -904,7 +905,7 @@ class MCPServer {
   }
 
   hosting_deploy_hasNodeOverrides(params) {
-    return ['nodeVersion', 'appType', 'rootDirectory', 'outputDirectory', 'buildScript', 'entryFile', 'packageManager'].some((name) => params[name] !== undefined);
+    return ['nodeVersion', 'appType', 'rootDirectory', 'outputDirectory', 'buildScript', 'entryFile', 'packageManager', 'runtime'].some((name) => params[name] !== undefined);
   }
 
   // The folder of the site a static Git deploy goes into, as a clean relative path ('' is the document root).

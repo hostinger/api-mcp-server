@@ -66,6 +66,10 @@ export interface APITools {
        */
       packageManager?: string;
       /**
+       * Runtime that runs the app: node (default) or bun
+       */
+      runtime?: string;
+      /**
        * Short summary of what this deployment changes, shown in the deployment history like a commit message. Always send one; first line under 72 characters. Used by Node.js deploys from path; a Git build shows its commit message.
        */
       message?: string;

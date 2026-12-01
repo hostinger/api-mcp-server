@@ -167,9 +167,18 @@ export default [
           "enum": [
             "npm",
             "yarn",
-            "pnpm"
+            "pnpm",
+            "bun"
           ],
           "description": "Package manager used to install dependencies"
+        },
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "node",
+            "bun"
+          ],
+          "description": "Runtime that runs the app: node (default) or bun"
         },
         "message": {
           "type": "string",
