@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (425 total)
+- `hostinger-api-mcp` — unified server over every operation (427 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 10 operations for billing
@@ -86,7 +86,7 @@ This package installs the following MCP server commands:
 - `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 33 operations for ecommerce
 - `hostinger-gpu-mcp` — 12 operations for gpu
-- `hostinger-hosting-mcp` — 59 operations for hosting
+- `hostinger-hosting-mcp` — 61 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-reach-mcp` — 73 operations for reach
 - `hostinger-vps-mcp` — 66 operations for vps
@@ -2149,6 +2149,61 @@ Tell Hostinger that something happened on this website, so Hostinger services su
 
 - **Method**: `custom`
 - **Path**: `custom`
+
+#### hosting_websites_generate-images
+
+Start generating one or more images from a prompt and an image type with the Hostinger
+AI image generator, for any website of the hosting account, whatever its type. WordPress
+does not need to be installed on the website. Use it to get original images for a website
+you are building.
+
+The generation runs asynchronously: the response is returned right away with
+`status: in-progress` and a `generation_id`. Poll
+GET /api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}
+every few seconds until `status` is `completed` or `failed`.
+
+A completed generation returns temporary image URLs together with the time they expire;
+download the images before then. Images are returned at exactly the requested size.
+Logos are transparent images cropped to the mark and ignore the requested size. The
+result gives the real `width` and `height` of each image.
+
+Only one image generation can run per website at a time. A request sent while one is
+running returns 409 and starts nothing. The 409 does not include the ID of the running
+generation: if you have its `generation_id`, keep polling it; if you do not, wait for it
+to finish (up to a few minutes) and then send the request again. Do not retry a 409 right
+away. To get several images of the same kind, set `num_of_images` instead of sending
+several requests.
+
+Starting a generation is limited to 10 requests per minute; above that the endpoint
+returns 429. Polling the result does not count towards this limit.
+
+Provide the hosting account username and the website domain in the path. Both can be
+obtained from GET /api/hosting/v1/websites (the `username` and `domain` fields). A domain
+that is not a website of that account returns 404.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate`
+
+#### hosting_websites_image-generation-result
+
+Get the state and result of an AI image generation started for a website of the hosting
+account with
+POST /api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate.
+It works for any website of the account, with or without WordPress.
+
+While the generation is still running only `status: in-progress` is returned and `result`
+is `null`; poll every few seconds. Once `completed`, `result` holds temporary image URLs
+together with the time they expire, so download the images before then. Each image comes
+with its real `width` and `height`; only a logo's differ from the requested size. A `failed`
+generation has no `result`; start a new one. Unknown or expired generation IDs return
+404: a result is kept for about 10 minutes after the generation finishes. Polling is not
+subject to the 10 requests per minute limit of starting a generation.
+
+Use the same hosting account username and website domain the generation was started
+with.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}`
 
 #### hosting_cron-jobs_list
 

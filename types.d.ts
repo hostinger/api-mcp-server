@@ -4010,6 +4010,113 @@ Returns 404 when the domain is not a website on the account.
   };
 
   /**
+   * Start generating one or more images from a prompt and an image type with the Hostinger
+AI image generator, for any website of the hosting account, whatever its type. WordPress
+does not need to be installed on the website. Use it to get original images for a website
+you are building.
+
+The generation runs asynchronously: the response is returned right away with
+`status: in-progress` and a `generation_id`. Poll
+GET /api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}
+every few seconds until `status` is `completed` or `failed`.
+
+A completed generation returns temporary image URLs together with the time they expire;
+download the images before then. Images are returned at exactly the requested size.
+Logos are transparent images cropped to the mark and ignore the requested size. The
+result gives the real `width` and `height` of each image.
+
+Only one image generation can run per website at a time. A request sent while one is
+running returns 409 and starts nothing. The 409 does not include the ID of the running
+generation: if you have its `generation_id`, keep polling it; if you do not, wait for it
+to finish (up to a few minutes) and then send the request again. Do not retry a 409 right
+away. To get several images of the same kind, set `num_of_images` instead of sending
+several requests.
+
+Starting a generation is limited to 10 requests per minute; above that the endpoint
+returns 429. Polling the result does not count towards this limit.
+
+Provide the hosting account username and the website domain in the path. Both can be
+obtained from GET /api/hosting/v1/websites (the `username` and `domain` fields). A domain
+that is not a website of that account returns 404.
+   */
+  "hosting_websites_generate-images": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * What the image should show. For the logo type, the wordmark and mark to render.
+       */
+      prompt: string;
+      /**
+       * Kind of image to generate. It sets the default size and cropping.
+       */
+      image_type: string;
+      /**
+       * How many images to generate
+       */
+      num_of_images?: number;
+      /**
+       * Output width in pixels. Defaults per image type and is ignored for the logo type.
+       */
+      width?: number;
+      /**
+       * Output height in pixels. Defaults per image type and is ignored for the logo type.
+       */
+      height?: number;
+      /**
+       * Style tokens appended to photographic prompts. Ignored for the logo type.
+       */
+      style?: string;
+      /**
+       * Colour direction for the logo type only. It is not rendered as text.
+       */
+      color_guidance?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Get the state and result of an AI image generation started for a website of the hosting
+account with
+POST /api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate.
+It works for any website of the account, with or without WordPress.
+
+While the generation is still running only `status: in-progress` is returned and `result`
+is `null`; poll every few seconds. Once `completed`, `result` holds temporary image URLs
+together with the time they expire, so download the images before then. Each image comes
+with its real `width` and `height`; only a logo's differ from the requested size. A `failed`
+generation has no `result`; start a new one. Unknown or expired generation IDs return
+404: a result is kept for about 10 minutes after the generation finishes. Polling is not
+subject to the 10 requests per minute limit of starting a generation.
+
+Use the same hosting account username and website domain the generation was started
+with.
+   */
+  "hosting_websites_image-generation-result": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Generation ID returned when the generation was started
+       */
+      generation_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Returns the list of cron jobs configured for the specified account, including their schedule and command.
    */
   "hosting_cron-jobs_list": {

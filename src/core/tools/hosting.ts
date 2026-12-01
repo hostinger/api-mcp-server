@@ -1015,6 +1015,128 @@ const tools: OpenApiTool[] = [
     "replacedBy": "hosting_websites_get-settings"
   },
   {
+    "name": "hosting_websites_generate-images",
+    "title": "Generate website images",
+    "annotations": {
+      "title": "Generate website images",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Start generating one or more images from a prompt and an image type with the Hostinger\nAI image generator, for any website of the hosting account, whatever its type. WordPress\ndoes not need to be installed on the website. Use it to get original images for a website\nyou are building.\n\nThe generation runs asynchronously: the response is returned right away with\n`status: in-progress` and a `generation_id`. Poll\nGET /api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}\nevery few seconds until `status` is `completed` or `failed`.\n\nA completed generation returns temporary image URLs together with the time they expire;\ndownload the images before then. Images are returned at exactly the requested size.\nLogos are transparent images cropped to the mark and ignore the requested size. The\nresult gives the real `width` and `height` of each image.\n\nOnly one image generation can run per website at a time. A request sent while one is\nrunning returns 409 and starts nothing. The 409 does not include the ID of the running\ngeneration: if you have its `generation_id`, keep polling it; if you do not, wait for it\nto finish (up to a few minutes) and then send the request again. Do not retry a 409 right\naway. To get several images of the same kind, set `num_of_images` instead of sending\nseveral requests.\n\nStarting a generation is limited to 10 requests per minute; above that the endpoint\nreturns 429. Polling the result does not count towards this limit.\n\nProvide the hosting account username and the website domain in the path. Both can be\nobtained from GET /api/hosting/v1/websites (the `username` and `domain` fields). A domain\nthat is not a website of that account returns 404.",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "What the image should show. For the logo type, the wordmark and mark to render."
+        },
+        "image_type": {
+          "type": "string",
+          "description": "Kind of image to generate. It sets the default size and cropping.",
+          "enum": [
+            "hero",
+            "background",
+            "inline",
+            "gallery",
+            "product",
+            "logo"
+          ]
+        },
+        "num_of_images": {
+          "type": "integer",
+          "description": "How many images to generate"
+        },
+        "width": {
+          "type": "integer",
+          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type."
+        },
+        "style": {
+          "type": "string",
+          "description": "Style tokens appended to photographic prompts. Ignored for the logo type."
+        },
+        "color_guidance": {
+          "type": "string",
+          "description": "Colour direction for the logo type only. It is not rendered as text."
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "prompt",
+        "image_type"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "bodyParameters": [
+      "prompt",
+      "image_type",
+      "num_of_images",
+      "width",
+      "height",
+      "style",
+      "color_guidance"
+    ]
+  },
+  {
+    "name": "hosting_websites_image-generation-result",
+    "title": "Get website image generation result",
+    "annotations": {
+      "title": "Get website image generation result",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Get the state and result of an AI image generation started for a website of the hosting\naccount with\nPOST /api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate.\nIt works for any website of the account, with or without WordPress.\n\nWhile the generation is still running only `status: in-progress` is returned and `result`\nis `null`; poll every few seconds. Once `completed`, `result` holds temporary image URLs\ntogether with the time they expire, so download the images before then. Each image comes\nwith its real `width` and `height`; only a logo's differ from the requested size. A `failed`\ngeneration has no `result`; start a new one. Unknown or expired generation IDs return\n404: a result is kept for about 10 minutes after the generation finishes. Polling is not\nsubject to the 10 requests per minute limit of starting a generation.\n\nUse the same hosting account username and website domain the generation was started\nwith.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "generation_id": {
+          "type": "string",
+          "description": "Generation ID returned when the generation was started"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "generation_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_cron-jobs_list",
     "title": "List account cron jobs",
     "annotations": {

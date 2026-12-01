@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.7.0 — 2026-12-01
+
+### Operations
+
+- Added `hosting_websites_generate-images` — Generate website images
+- Added `hosting_websites_image-generation-result` — Get website image generation result
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.6.0 — 2026-11-30
 
 ### Operations
