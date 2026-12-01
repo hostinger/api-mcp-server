@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.8.1 — 2026-12-01
+
+### Operations
+
+- Changed the input schema and bodyParameters of `hosting_nodejs_start-build`
+- Changed the input schema and bodyParameters of `hosting_nodejs_update-build-settings`
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.8.0 — 2026-12-01
 
 ### Operations

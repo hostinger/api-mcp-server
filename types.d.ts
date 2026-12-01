@@ -5184,6 +5184,11 @@ the `Get Node.js Build Logs` endpoint.
        */
       package_manager?: string;
       /**
+       * JavaScript runtime that runs the application. Install and build steps still use Node.js.
+Omit it to keep the runtime stored in the build settings (node when none are stored).
+       */
+      runtime?: string;
+      /**
        * Where the files come from: `archive` (an uploaded archive on the website) or `git`
 (a branch of a repository reachable through a Git installation).
        */
@@ -5273,6 +5278,11 @@ Omit it, or send ".", for public_html itself.
        * Package manager used to install dependencies
        */
       package_manager?: string;
+      /**
+       * JavaScript runtime that runs the application. Install and build steps still use Node.js.
+Omit it to keep the stored value (node for new settings).
+       */
+      runtime?: string;
     };
     response: any; // Response structure will depend on the API
   };

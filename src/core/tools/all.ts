@@ -9424,7 +9424,16 @@ const tools: OpenApiTool[] = [
           "enum": [
             "npm",
             "yarn",
-            "pnpm"
+            "pnpm",
+            "bun"
+          ]
+        },
+        "runtime": {
+          "type": "string",
+          "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the runtime stored in the build settings (node when none are stored).",
+          "enum": [
+            "node",
+            "bun"
           ]
         },
         "source_type": {
@@ -9492,6 +9501,7 @@ const tools: OpenApiTool[] = [
       "build_script",
       "entry_file",
       "package_manager",
+      "runtime",
       "source_type",
       "source_options"
     ],
@@ -9617,7 +9627,16 @@ const tools: OpenApiTool[] = [
           "enum": [
             "npm",
             "yarn",
-            "pnpm"
+            "pnpm",
+            "bun"
+          ]
+        },
+        "runtime": {
+          "type": "string",
+          "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the stored value (node for new settings).",
+          "enum": [
+            "node",
+            "bun"
           ]
         }
       },
@@ -9640,7 +9659,8 @@ const tools: OpenApiTool[] = [
       "output_directory",
       "build_script",
       "entry_file",
-      "package_manager"
+      "package_manager",
+      "runtime"
     ],
     "hidden": true,
     "internal": true,
