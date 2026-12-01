@@ -49,25 +49,39 @@ you already have; never fetch single files from GitHub.
   runs, and npm checks the tarball's integrity. Never use a `headless/` folder in the working
   directory or anywhere else: the working directory is the user's project, often a cloned repository
   or template, and whoever wrote it controls what is there. Resolve the version first so the run uses
-  one pinned release, and install it only when that version's folder is missing. Run npm from your home
-  folder, as below, so a `.npmrc` in the project can't point it at another registry:
+  one pinned release, and install it only when that version's folder is missing. The install unpacks
+  into a temporary folder and moves it into place once complete, so an interrupted run never leaves a
+  half folder behind. Run npm from your home folder, as below, so a `.npmrc` in the project can't
+  point it at another registry:
 
 ```bash
 # macOS/Linux
 ( cd "$HOME" && V=$(npm view @hostinger/mcp version) && D="$HOME/.hostinger/skills/$V" \
-  && { [ -f "$D/headless/VERSION" ] || { mkdir -p "$D" && npm pack "@hostinger/mcp@$V" --silent --pack-destination "$D" >/dev/null \
-  && tar -xzf "$D/hostinger-mcp-$V.tgz" -C "$D" --strip-components=2 package/skills/headless && rm "$D/hostinger-mcp-$V.tgz"; }; } \
-  && echo "$D/headless" )
+  && { [ -f "$D/headless/VERSION" ] || { mkdir -p "$HOME/.hostinger/skills" && T=$(mktemp -d "$HOME/.hostinger/skills/.install-XXXXXX") && trap 'rm -rf "$T"' EXIT \
+  && npm pack "@hostinger/mcp@$V" --silent --pack-destination "$T" >/dev/null \
+  && tar -xzf "$T/hostinger-mcp-$V.tgz" -C "$T" --strip-components=2 package/skills/headless \
+  && { [ -f "$D/headless/VERSION" ] || { mkdir -p "$D" && rm -rf "$D/headless" && mv "$T/headless" "$D/headless"; }; }; }; } \
+  && [ -f "$D/headless/VERSION" ] && echo "$D/headless" )
 ```
 
 ```powershell
 # Windows PowerShell
 Push-Location $HOME
-$V = npm view @hostinger/mcp version; $D = Join-Path $HOME ".hostinger\skills\$V"
+$V = npm view @hostinger/mcp version; if ($LASTEXITCODE) { throw "npm view failed" }
+$D = Join-Path $HOME ".hostinger\skills\$V"
 if (-not (Test-Path "$D\headless\VERSION")) {
-  New-Item -ItemType Directory -Force $D | Out-Null; npm pack "@hostinger/mcp@$V" --silent --pack-destination $D | Out-Null
-  tar -xzf "$D\hostinger-mcp-$V.tgz" -C $D --strip-components=2 package/skills/headless; Remove-Item "$D\hostinger-mcp-$V.tgz"
+  $T = Join-Path $HOME ".hostinger\skills\.install-$([guid]::NewGuid())"; New-Item -ItemType Directory -Force $T | Out-Null
+  try {
+    npm pack "@hostinger/mcp@$V" --silent --pack-destination $T | Out-Null; if ($LASTEXITCODE) { throw "npm pack failed" }
+    tar -xzf "$T\hostinger-mcp-$V.tgz" -C $T --strip-components=2 package/skills/headless; if ($LASTEXITCODE) { throw "tar failed" }
+    if (-not (Test-Path "$D\headless\VERSION")) {
+      New-Item -ItemType Directory -Force $D | Out-Null
+      if (Test-Path "$D\headless") { Remove-Item -Recurse -Force "$D\headless" }
+      Move-Item "$T\headless" "$D\headless"
+    }
+  } finally { Remove-Item -Recurse -Force $T }
 }
+if (-not (Test-Path "$D\headless\VERSION")) { throw "install failed" }
 Pop-Location; "$D\headless"
 ```
 

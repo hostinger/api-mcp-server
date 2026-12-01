@@ -6,6 +6,13 @@ by area.
 
 ## v6.7.0 — 2026-12-01
 
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`, `skills/headless/connect/SKILL.md`, `skills/connect/SKILL.md`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
+## v6.7.0 — 2026-12-01
+
 ### Operations
 
 - Added `hosting_websites_generate-images` — Generate website images
