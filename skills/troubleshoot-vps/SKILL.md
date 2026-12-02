@@ -13,12 +13,13 @@ One server and one symptom in; a named cause, the evidence for it, and a fix out
 - Only the public operations that `search` returns can be called. Several fixes exist only in hPanel or Hostinger Agent — resetting SSH or the guest firewall, removing a CPU limit, cleaning the disk, running commands without SSH. When the fix needs one, tell the user where it is in hPanel.
 - Batch reads with `multi-execute`; values pass between steps as `$steps.<i>.<path>`. A batch stops at its first failure. The Hostinger Connector runs `vps` and `dns` as separate servers.
 - `Too Many Attempts` is the API rate limit: wait about a minute, then retry that call once, and send no other calls meanwhile. `[VPS:9999] Request failed` (HTTP 500) is usually temporary: retry a read once later. Never resend a change that failed with 500 straight away: it may have gone through, so check the outcome with the matching read or `vps_actions_list` first, and tell the user what you found.
-- A VPS runs one action at a time. Most changes return an action: poll `vps_actions_get`, waiting longer between checks, until `state` is `success` or `error` (`created`, `sent`, `delayed`, `started` are still running). Firewall sync and delete answer `Request accepted` instead; check the result with the matching read operation. Typical durations: start and stop up to 5 minutes, restart up to 10, emergency mode up to 20, a backup restore from 10 minutes to a few hours.
-- Confirm with the user before each of these, naming the server and what happens: `vps_virtual-machines_restart` and `vps_virtual-machines_stop` (downtime), `vps_virtual-machines_set-root-password`, `vps_recovery_start` and `vps_recovery_stop` (reboots), `vps_snapshots_restore` and `vps_backups_restore` (overwrite the disk), `vps_snapshots_create` (replaces the snapshot). A request to fix the server is not consent to any of them.
+- Busy server: on `[VPS:2047]` or `[VPS:2048]`, poll `vps_virtual-machines_get` until `actions_lock` is `unlocked`, then send the call again only if `state` allows it. 2048 names the wrong state and is also the answer while another action runs. On `[VPS:2049]` or `[VPS:2053]`, tell the user and retry once later.
+- A VPS runs one action at a time. Most changes return an action: poll `vps_actions_get`, waiting longer between checks, until `state` is `success` or `error` (`created`, `sent`, `delayed`, `started` are still running). An action that ends in `error` did not finish its change: read the server again, `actions_lock` included, and tell the user what failed. Firewall sync and delete answer `Request accepted` instead, and `vps_ssh-keys_add-virtual-machine` returns the server's key list; check the result with the matching read operation. Restart, emergency mode and a restore usually finish within minutes; a large disk takes longer.
+- Confirm with the user before each of these, naming the server and what happens: `vps_virtual-machines_restart` and `vps_virtual-machines_stop` (downtime), `vps_virtual-machines_set-root-password`, `vps_recovery_start` and `vps_recovery_stop` (reboots), `vps_snapshots_restore` and `vps_backups_restore` (overwrite the disk), `vps_snapshots_create` (replaces the snapshot), `vps_firewall_deactivate` (opens every port on that server) and `vps_firewall_delete` (opens every port on every server using the group). A request to fix the server is not consent to any of them.
 
 ## 1. Find the server and its state
 
-`vps_virtual-machines_list`; keep `id`, `ipv4[0].address`, `state`, `actions_lock`, `template.name`, `plan`, `memory` and `disk` (MB), `bandwidth` and `firewall_group_id`. Then `vps_actions_list`: a recent `error`, or a restore or reinstall the user did not mention, is often the whole story.
+`vps_virtual-machines_list`; keep `id`, `ipv4[0].address`, `state`, `actions_lock`, `template.name`, `plan`, `memory`, `disk` and `bandwidth` (MB) and `firewall_group_id`. Then `vps_actions_list`: a recent `error`, or a restore or reinstall the user did not mention, is often the whole story.
 
 | `state` | Meaning | Next |
 | --- | --- | --- |
@@ -26,7 +27,8 @@ One server and one symptom in; a named cause, the evidence for it, and a fix out
 | `stopped` | stopped from the dashboard, or by Hostinger after malware was found; data is kept | ask the user whether they stopped it; if not, check hPanel and email for a malware notice before `vps_virtual-machines_start` |
 | `suspended` | suspended for non-payment or abuse | non-payment: renew in hPanel (data kept for up to 21 days after expiry). Abuse: the suspension email gives the reason; fix it and reply to that email. Nothing the API can do |
 | `initial` | bought, waiting for setup | `provision-vps` |
-| `error` | the last operation failed | Hostinger support; the VPS stays locked until they act |
+| `recovery` | emergency mode is on: the rescue system is running, not the server's own OS, and `actions_lock` is `unlocked` | ask the user whether they still need it; `vps_recovery_stop` boots the server's own OS again (step 6) |
+| `error` | the last operation failed | not locked: a restore, emergency mode or a reinstall is still accepted, while start, stop and restart are refused; Hostinger support if a restore fails too |
 | any other (`starting`, `stopping`, `restoring`, `recreating`, …) with `actions_lock: locked` | an action is running | wait and poll `vps_actions_list`. An action `sent` for 12 hours is stuck — Hostinger support |
 
 A server shown as `running` can still have an expired plan; `billing_subscriptions_list` tells.
@@ -74,13 +76,13 @@ The `grep` drops failed SSH logins from the internet, which are normal noise on 
 | a container `Restarting` | crash loop | `docker logs <name>`, or `vps_docker_logs` for a Docker Manager project |
 | nginx or the app not listening in `ss` | the service is down | `systemctl status <service>`, its journal, then restart |
 
-Docker Manager projects: `vps_docker_list` (`[VPS:2044]` means this server has no Docker Manager; availability does not follow the template name), `vps_docker_containers` for `status` and `health`, `vps_docker_logs` for the last 300 lines; `vps_docker_restart` after the log shows the cause.
+Docker Manager projects: `vps_docker_list` (`[VPS:2044]` means this server has no Docker Manager; availability does not follow the template name), `vps_docker_containers` for `state` and `health` (`state` holds the fixed values such as `running` and `restarting`; `status` is free text like `Up 18 seconds`; an empty `health` means the container has no healthcheck), `vps_docker_logs` for the last 300 lines; `vps_docker_restart` after the log shows the cause.
 
 ## 5. Slow server
 
-- `vps_virtual-machines_metrics` with `date_from`/`date_to` for the last 24 h: `cpu_usage` (%), `ram_usage` and `disk_space` (bytes, compare with `memory` and `disk` in MB), traffic and `uptime`. Over SSH, `top -bn1 | head -20` names the process.
+- `vps_virtual-machines_metrics` with `date_from`/`date_to` for the last 24 h: `cpu_usage` (%), `ram_usage` and `disk_space` (bytes, compare with `memory` and `disk` in MB), `incoming_traffic` and `outgoing_traffic` (bytes) and `uptime`. Over SSH, `top -bn1 | head -20` names the process.
 - **CPU limit.** Sustained high CPU makes Hostinger limit the VPS. The user sees "resources limited due to CPU overuse" in hPanel; inside the server it shows as steal time (`st` in `top`). The limit lifts on its own after CPU use drops, or the user can press "Remove limitations" in hPanel once every 7 days. Find and fix the process first, or the limit returns.
-- **Bandwidth.** Inbound plus outbound traffic over the plan's monthly `bandwidth` is throttled until the quota resets; it is not charged. Sum the month's traffic from the metrics to check.
+- **Bandwidth.** Inbound plus outbound traffic over the plan's monthly `bandwidth` is throttled until the quota resets; it is not charged. Sum the month's `incoming_traffic` and `outgoing_traffic` from the metrics to check; they are in bytes and `bandwidth` is in MB, so convert before comparing.
 - A legitimately busy server needs a bigger plan — hPanel Upgrade.
 
 ## 6. Locked out, or the server will not boot
@@ -91,9 +93,9 @@ In this order, each confirmed with the user first:
 2. **Root password**: `vps_virtual-machines_set-root-password` (password rules as in `provision-vps`), then add a key with `vps_ssh-keys_add-virtual-machine`.
 3. **Restart**: `vps_virtual-machines_restart`; loses nothing on disk.
 4. **Emergency mode**: `vps_recovery_start` with a temporary `root_password` that applies only to the rescue system. The server boots a separate rescue system with the original disk mounted under `/mnt` (find the main partition with `lsblk`, e.g. `/mnt/sda1`; `chroot` into it to act as the server). SSH and the browser terminal work in it for up to 24 hours, but the Hostinger firewall may still block SSH — check step 3 first. Say what will change before changing files, then `vps_recovery_stop`.
-5. **Restore** — overwrites the whole disk, cannot be stopped or undone, and deletes the current snapshot:
-   - `vps_snapshots_restore`: the single snapshot, kept for one day only (`vps_snapshots_get` for its `created_at`; 404 means none).
-   - `vps_backups_restore` with a `backupId` from `vps_backups_list`: weekly by default, the two latest kept (plus two daily with the paid add-on). A backup taken on another OS brings that OS back.
+5. **Restore** — overwrites the whole disk, cannot be stopped or undone:
+   - `vps_snapshots_restore`: the single snapshot, kept for one day only (`vps_snapshots_get` for its `created_at`; 404 means none). The snapshot is still there after its own restore.
+   - `vps_backups_restore` with a `backupId` from `vps_backups_list`: weekly by default, the two latest kept (plus two daily with the paid add-on). A backup taken on another OS brings that OS back. A backup restore deletes a snapshot taken after that backup.
    Name the date and everything that will be lost after it, and wait for the user's "yes".
 6. **Reinstall**: a clean OS, everything on the disk gone — only when the user asks; `provision-vps` step 5.
 

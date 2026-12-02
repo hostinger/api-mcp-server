@@ -17456,7 +17456,8 @@ const tools: OpenApiTool[] = [
         "apiToken": []
       }
     ],
-    "group": "vps"
+    "group": "vps",
+    "hidden": true
   },
   {
     "name": "vps_post-install-scripts_get",
@@ -17660,7 +17661,8 @@ const tools: OpenApiTool[] = [
         "apiToken": []
       }
     ],
-    "group": "vps"
+    "group": "vps",
+    "hidden": true
   },
   {
     "name": "vps_public-keys_list",
@@ -17688,7 +17690,8 @@ const tools: OpenApiTool[] = [
         "apiToken": []
       }
     ],
-    "group": "vps"
+    "group": "vps",
+    "hidden": true
   },
   {
     "name": "vps_public-keys_create",
@@ -17727,7 +17730,8 @@ const tools: OpenApiTool[] = [
     "bodyParameters": [
       "name",
       "key"
-    ]
+    ],
+    "hidden": true
   },
   {
     "name": "vps_ssh-keys_list-virtual-machine",

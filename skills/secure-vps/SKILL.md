@@ -13,9 +13,10 @@ Baseline hardening for one server. Read and report first; each change is propose
 - Only the public operations that `search` returns can be called. The backup schedule, the Monarx file list and the SSH and firewall resets live in hPanel; say where when a step needs them.
 - Batch reads with `multi-execute`; values pass between steps as `$steps.<i>.<path>`. A batch stops at its first failure.
 - `Too Many Attempts` is the API rate limit: wait about a minute, then retry that call once, and send no other calls meanwhile. `[VPS:9999] Request failed` (HTTP 500) is usually temporary: retry a read once later. Never resend a change that failed with 500 straight away: it may have gone through, so check the outcome with the matching read or `vps_actions_list` first, and tell the user what you found.
-- A VPS runs one action at a time. Most changes return an action: poll `vps_actions_get`, waiting longer between checks, until `state` is `success` or `error`. Firewall sync and delete answer `Request accepted` instead; check the result with the matching read operation.
-- Confirm with the user before each of these, listing exactly what changes: `vps_firewall_activate` (closes every port without an accept rule), `vps_firewall_replace-all-rules-in-group`, `vps_firewall_delete-rule`, `vps_firewall_update-rule`, `vps_firewall_deactivate`, `vps_firewall_delete`, `vps_ssh-keys_remove-virtual-machine`, turning off password login, `vps_monarx_install` (locks the VPS for up to an hour), `vps_monarx_uninstall`, and `vps_snapshots_create` (replaces the snapshot).
-- SSH keys: `vps_ssh-keys_*`; the `vps_public-keys_*` operations are deprecated. Firewall sync: `vps_firewall_sync-to-all-assigned-v-ms`; `vps_firewall_sync` is deprecated.
+- Busy server: on `[VPS:2047]` or `[VPS:2048]`, poll `vps_virtual-machines_get` until `actions_lock` is `unlocked`, then send the call again only if `state` allows it. 2048 names the wrong state and is also the answer while another action runs. On `[VPS:2049]` or `[VPS:2053]`, tell the user and retry once later.
+- A VPS runs one action at a time. Most changes return an action: poll `vps_actions_get`, waiting longer between checks, until `state` is `success` or `error`. An action that ends in `error` did not finish its change: read the server again and tell the user what failed. Firewall sync and delete answer `Request accepted` instead, and `vps_ssh-keys_add-virtual-machine` returns the server's key list; check the result with the matching read operation.
+- Confirm with the user before each of these, listing exactly what changes: `vps_firewall_activate` (within seconds it closes every port without an accept rule), `vps_firewall_replace-all-rules-in-group`, `vps_firewall_delete-rule`, `vps_firewall_update-rule`, `vps_firewall_deactivate`, `vps_firewall_delete` (deleting a group that is active on a server is accepted without an error and opens every port on every server that uses it within seconds), `vps_ssh-keys_remove-virtual-machine`, turning off password login, `vps_monarx_install` (locks the VPS while it installs), `vps_monarx_uninstall`, and `vps_snapshots_create` (replaces the snapshot).
+- SSH keys: `vps_ssh-keys_*`; the `vps_public-keys_*` operations are deprecated.
 
 ## 1. Find the server
 
@@ -26,7 +27,7 @@ Baseline hardening for one server. Read and report first; each change is propose
 One batch:
 
 - `vps_firewall_get` with `firewall_group_id`: rules (`protocol`, `port`, `source`, `source_detail`) and `is_synced`. `vps_firewall_list` and `vps_virtual-machines_list` show which other servers share the group.
-- `vps_ssh-keys_list-virtual-machine`: keys on `root` added through Hostinger. Keys added on the server by hand do not appear, so an empty list does not prove password-only login. The SSH check below shows it.
+- `vps_ssh-keys_list-virtual-machine`: the keys on `root`, including keys added on the server by hand. An empty list means `root` has no key; the SSH check below shows whether password login is on.
 - `vps_backups_list`: the newest backup. Backups are weekly by default; on the weekly schedule the first one appears after a full 7-day cycle (on daily, within a day). The API cannot show or change the schedule.
 - `vps_monarx_scan-metrics`, alone or last in the batch: `[VPS:2042] Monarx is not installed` means it is not installed, and the error stops the batch; otherwise it returns the `malicious` and `compromised` counts.
 
@@ -59,16 +60,16 @@ srv123.hstgr.cloud (203.0.113.10) — Ubuntu 24.04
 Proposed:
 1. Firewall group "web-srv123": SSH 22, HTTP 80, HTTPS 443 from any; 3306 closed (only this server's app uses it)
 2. Turn off SSH password login (your key works — tested)
-3. Install Monarx (free, detects only; the VPS is locked for up to an hour while it installs)
+3. Install Monarx (free, detects only; the VPS is locked while it installs)
 ```
 
 Every port that answers from outside must be either in the proposed rules or named as closing. Ask which services from `ss -ltnp` must stay reachable when it is not obvious. Wait for the user to agree, item by item if they prefer.
 
 ## 4. Hostinger firewall
 
-An active group drops all inbound traffic that no accept rule matches, on IPv4 and IPv6, and needs at least one rule. Each server has at most one active group. It applies before the guest firewall: a Hostinger drop wins over an accept in ufw or iptables, and rules in both places must agree.
+An active group drops all inbound traffic that no accept rule matches, on IPv4 and IPv6. A group with no rules is accepted too, and it closes every port, SSH included, within seconds of being activated, so create every accept rule before activating, the SSH rule first. Each server has at most one active group. It applies before the guest firewall: a Hostinger drop wins over an accept in ufw or iptables, and rules in both places must agree.
 
-1. No group: `vps_firewall_create` (name like `web-<hostname>`), then `vps_firewall_create-rule` per port — `protocol: "SSH"` with `port: "22"`, `"HTTP"`/`"80"`, `"HTTPS"`/`"443"`, `"TCP"` with the app's port for anything else, `source: "any"` with `source_detail: "any"`, or `source: "custom"` with an IP or CIDR for admin ports. Then `vps_firewall_activate` with the group and the server, and once it succeeds, `vps_firewall_sync-to-all-assigned-v-ms`: a new group reads `is_synced: false` until it is synced, even though activation already applied its rules.
+1. No group: `vps_firewall_create` (name like `web-<hostname>`), then `vps_firewall_create-rule` per port — `protocol: "SSH"` with `port: "22"`, `"HTTP"`/`"80"`, `"HTTPS"`/`"443"`, `"TCP"` with the app's port for anything else, `source: "any"` with `source_detail: "any"`, or `source: "custom"` with an IP or CIDR for admin ports. Read the group back with `vps_firewall_get` to check that every agreed rule is there, then `vps_firewall_activate` with the group and the server, and once it succeeds, `vps_firewall_sync-to-all-assigned-v-ms`: a new group reads `is_synced: false` until it is synced, even though activation already applied its rules.
 2. Existing group: change only the agreed rules, or `vps_firewall_replace-all-rules-in-group` with the complete new set and `sync: true`. A shared group changes every server using it — say which.
 3. The SSH rule stays. Restrict it to the user's IP only when they ask, after confirming their current public IP; agent and laptop addresses change.
 4. `vps_firewall_sync-to-all-assigned-v-ms` after rule changes. It answers `Request accepted`, not an action; check `vps_firewall_get` until it shows `is_synced: true`. New connections follow the new rules within about two minutes; open connections are kept.
@@ -92,7 +93,7 @@ The unit is `ssh` on Debian and Ubuntu and `sshd` on AlmaLinux, Rocky and CentOS
 
 ## 6. Malware scanning
 
-`vps_monarx_install` installs the free Monarx agent, which detects malware in files but does not remove it; automatic removal needs a paid licence bought in hPanel. Installing can take up to 60 minutes and the VPS accepts no other actions meanwhile — poll the action at long intervals, or tell the user it is installing and check later. Results and the list of infected files are in hPanel → Security → Malware Scanner; `vps_monarx_scan-metrics` gives only the counts. Propose cleaning only after the user has seen the file list.
+`vps_monarx_install` installs the free Monarx agent, which detects malware in files but does not remove it; automatic removal needs a paid licence bought in hPanel. The VPS accepts no other actions while it installs; poll the action. Results and the list of infected files are in hPanel → Security → Malware Scanner; `vps_monarx_scan-metrics` gives only the counts. Propose cleaning only after the user has seen the file list.
 
 ## 7. Backups and a checkpoint
 

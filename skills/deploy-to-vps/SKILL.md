@@ -15,9 +15,10 @@ The public API cannot run a command on the server. Packages, services, web serve
 - Only the public operations that `search` returns can be called. Hostinger Agent tools in hPanel (running commands, resetting SSH or the guest firewall, disk cleanup) are not available here; when a step needs them, send the user to hPanel.
 - Batch reads with `multi-execute`; values pass between steps as `$steps.<i>.<path>`. A batch stops at its first failure. The Hostinger Connector runs `vps` and `dns` as separate servers, so a batch chains operations from one of them only.
 - `Too Many Attempts` is the API rate limit: wait about a minute, then retry that call once, and send no other calls meanwhile. `[VPS:9999] Request failed` (HTTP 500) is usually temporary: retry a read once later. Never resend a change that failed with 500 straight away: it may have gone through, so check the outcome with the matching read or `vps_actions_list` first, and tell the user what you found.
-- A VPS runs one action at a time. Most operations that change it return an action (firewall sync and delete answer `Request accepted` instead; check those with the matching read operation): poll `vps_actions_get` with its `id`, waiting longer between checks, until `state` is `success` or `error` (`created`, `sent`, `delayed`, `started` are still running). Do not send another change while `vps_virtual-machines_get` shows `actions_lock: locked`. An action in `error` keeps the VPS locked and needs Hostinger support.
-- Confirm with the user before: `vps_snapshots_create` (it replaces the existing snapshot), `vps_docker_create` on a project name that already exists (it replaces the project), `vps_docker_stop`, `vps_docker_delete` (removes containers, networks, volumes and images), and `dns_records_update` with `overwrite: true`. Reinstalling is never part of a deploy — hand over to `provision-vps`.
-- SSH keys: use `vps_ssh-keys_*`; the account-level `vps_public-keys_*` operations are deprecated. Firewall sync: use `vps_firewall_sync-to-all-assigned-v-ms`; the single-VM `vps_firewall_sync` is deprecated.
+- Busy server: on `[VPS:2047]` or `[VPS:2048]`, poll `vps_virtual-machines_get` until `actions_lock` is `unlocked`, then send the call again only if `state` allows it. 2048 names the wrong state and is also the answer while another action runs. On `[VPS:2049]` or `[VPS:2053]`, tell the user and retry once later.
+- A VPS runs one action at a time. Most operations that change it return an action: poll `vps_actions_get` with its `id`, waiting longer between checks, until `state` is `success` or `error` (`created`, `sent`, `delayed`, `started` are still running). These return no action: firewall sync and delete answer `Request accepted`, and `vps_ssh-keys_add-virtual-machine` returns the server's key list. Check those with the matching read operation. Do not send another change while `vps_virtual-machines_get` shows `actions_lock: locked`. An action that ends in `error` did not finish its change: read the server again, `actions_lock` included, and tell the user what failed before sending anything else.
+- Confirm with the user before: `vps_firewall_activate` (within seconds it closes every port without an accept rule), `vps_firewall_deactivate` (opens every port on that server) and `vps_firewall_delete` (opens every port on every server using the group), `vps_snapshots_create` (it replaces the existing snapshot), `vps_docker_create` on a project name that already exists (it replaces the project), `vps_docker_stop`, `vps_docker_delete` (removes containers, networks, volumes and images), and `dns_records_update` with `overwrite: true`. Reinstalling is never part of a deploy — hand over to `provision-vps`.
+- SSH keys: use `vps_ssh-keys_*`; the account-level `vps_public-keys_*` operations are deprecated.
 
 ## 1. Pick the target server
 
@@ -37,11 +38,11 @@ Still refused: port 22 closed from outside (`nc -zv -w 5 IP 22`) points at the f
 
 ## 3. Firewall
 
-A Hostinger firewall group drops all inbound traffic that no accept rule matches, for IPv4 and IPv6, and needs at least one rule. Each VPS has at most one active group; a group can be shared by several servers. Rule changes reach new connections within about two minutes after a sync; open connections are kept.
+A Hostinger firewall group drops all inbound traffic that no accept rule matches, for IPv4 and IPv6. A group with no rules is accepted too, and it closes every port, SSH included, within seconds of being activated, so create every accept rule before activating. Each VPS has at most one active group; a group can be shared by several servers. Rule changes reach new connections within about two minutes after a sync; open connections are kept.
 
 1. `vps_firewall_list`; reuse a group whose rules match, else `vps_firewall_create` with a name like `web-<hostname>`.
-2. `vps_firewall_create-rule` per port: `protocol: "SSH"` with `port: "22"`, `"HTTP"`/`"80"`, `"HTTPS"`/`"443"`, `source: "any"`, `source_detail: "any"`, plus the app's own ports only if they must be reached directly (prefer a reverse proxy on 80/443). Add the SSH rule before activating, or step 2 stops working.
-3. `vps_firewall_activate` with the group and the server, then `vps_firewall_sync-to-all-assigned-v-ms` once it succeeds: a new group reads `is_synced: false` until synced, even though activation already applied its rules. Sync again after any later rule change. The sync answers `Request accepted`; `vps_firewall_get` shows `is_synced: true` when it is done.
+2. `vps_firewall_create-rule` per port: `protocol: "SSH"` with `port: "22"`, `"HTTP"`/`"80"`, `"HTTPS"`/`"443"`, `source: "any"`, `source_detail: "any"`, plus the app's own ports only if they must be reached directly (prefer a reverse proxy on 80/443).
+3. Read the group back with `vps_firewall_get` and check that the SSH rule is there. Show the user the rules and say that activating closes every other port, and wait for their "yes". Then `vps_firewall_activate` with the group and the server, then `vps_firewall_sync-to-all-assigned-v-ms` once it succeeds: a new group reads `is_synced: false` until synced, even though activation already applied its rules. Sync again after any later rule change. The sync answers `Request accepted`; `vps_firewall_get` shows `is_synced: true` when it is done.
 4. Verify from outside: `nc -zv -w 5 IP 22` (on macOS add `-G 5`), and `curl -s -o /dev/null -w "%{http_code}\n" http://IP/` for port 80. Do not judge 80 or 443 by `nc`: some networks (VPNs, proxies) accept those ports for any address.
 
 The guest OS firewall (ufw, iptables) applies as well; a Hostinger drop wins over a guest accept. Change a shared group only after saying which other servers use it.
@@ -62,11 +63,11 @@ On a server that already serves something, offer a checkpoint. A VPS keeps one s
 
 Docker Manager is available on some servers and not others, and availability does not follow the template name. Call `vps_docker_list` first: `[VPS:2044]` means this server has no Docker Manager, so use 5b.
 
-1. `vps_docker_list` for existing projects. A `project_name` that already exists is replaced — confirm first.
+1. `vps_docker_list` for existing projects. A `project_name` that already exists is replaced: read its current contents with `vps_docker_get` and keep a copy outside the server, so the old project can be put back, then confirm.
 2. `vps_docker_create` with `project_name` (letters, digits, dashes, underscores), `content` and optional `environment` (`.env` lines). `content` is the compose YAML itself, or a direct URL to the compose file; for GitHub pass the raw file URL with the branch named in it rather than the repository URL.
 3. Use pre-built images. Do not rely on `build:` — whether the Docker Manager builds from source is unresolved, so build and push the image to a registry first. Private registries need credentials added by the user in hPanel's Docker Manager.
 4. Bind app ports that sit behind a reverse proxy to `127.0.0.1`, and add firewall rules (step 3) for any port that must be public.
-5. `vps_docker_containers` for each container's `status`, `health` and `ports`; `vps_docker_logs` (last 300 lines) on failure. Later: `vps_docker_update` pulls images and recreates containers, keeping volumes; `vps_docker_restart` and `vps_docker_start` keep everything.
+5. `vps_docker_containers` for each container's `state`, `health` and `ports` (`state` holds the fixed values such as `running`; `status` is free text like `Up 18 seconds`); `vps_docker_logs` (last 300 lines) on failure. Later: `vps_docker_update` pulls images and recreates containers, keeping volumes; `vps_docker_restart` and `vps_docker_start` keep everything.
 6. To deploy on every push to GitHub: the `hostinger/deploy-on-vps@v2` GitHub Action, which deploys the compose project through the Docker Manager, so only on servers where `vps_docker_list` answers. The user sets it up in the repository with `api-key` (a Hostinger API key, kept as a repository secret) and `virtual-machine` (the VM id), plus optional `project-name`, `docker-compose-path` and `environment-variables`.
 
 ### 5b. Over SSH
@@ -91,7 +92,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://DOMAIN/
 curl -s https://DOMAIN/ | grep -o "TEXT THE PROJECT RENDERS"
 ```
 
-Containers `running` and healthy (5a) or the service active (5b), plus the real page over HTTPS from outside. Write `.hostinger/vps.json` in the project: `{ "virtual_machine_id", "ipv4", "domain", "deploy": "docker-manager" | "ssh", "project_name" or "service" }`, keeping fields already there.
+Containers with `state: running` (5a) or the service active (5b), plus the real page over HTTPS from outside. A container with no healthcheck returns `health: ""`, which is not a failure; only `unhealthy` is. Write `.hostinger/vps.json` in the project: `{ "virtual_machine_id", "ipv4", "domain", "deploy": "docker-manager" | "ssh", "project_name" or "service" }`, keeping fields already there.
 
 ## Not available through the API
 

@@ -4,6 +4,18 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.8.2 — 2026-12-02
+
+### Operations
+
+- Hid 4 operations from search (they still run through `execute`): `vps_firewall_sync`, `vps_public-keys_delete`, `vps_public-keys_list`, `vps_public-keys_create`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: 6 files
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v6.8.1 — 2026-12-01
 
 ### Operations

@@ -17436,7 +17436,8 @@ export default [
         "apiToken": []
       }
     ],
-    "group": "vps"
+    "group": "vps",
+    "hidden": true
   },
   {
     "name": "vps_post-install-scripts_get",
@@ -17640,7 +17641,8 @@ export default [
         "apiToken": []
       }
     ],
-    "group": "vps"
+    "group": "vps",
+    "hidden": true
   },
   {
     "name": "vps_public-keys_list",
@@ -17668,7 +17670,8 @@ export default [
         "apiToken": []
       }
     ],
-    "group": "vps"
+    "group": "vps",
+    "hidden": true
   },
   {
     "name": "vps_public-keys_create",
@@ -17707,7 +17710,8 @@ export default [
     "bodyParameters": [
       "name",
       "key"
-    ]
+    ],
+    "hidden": true
   },
   {
     "name": "vps_ssh-keys_list-virtual-machine",
