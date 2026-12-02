@@ -32,6 +32,8 @@ const OAUTH_ERROR_CODES = new Set([
 const CREDENTIALS_DIR_NAME = 'hostinger-mcp';
 const CREDENTIALS_FILE_NAME = 'credentials.json';
 const EXPIRY_BUFFER_SECONDS = 60;
+const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
+const SIGN_IN_TIMEOUT_MESSAGE = 'Sign-in did not finish within 5 minutes. Run the sign-in again to get a new link.';
 
 export interface OAuthCredentials {
   client_id?: string;
@@ -209,19 +211,33 @@ export class OAuthProvider {
   }
 
   private async _login(): Promise<string> {
+    const deadline = new AbortController();
+    const timer = setTimeout(() => deadline.abort(new Error(SIGN_IN_TIMEOUT_MESSAGE)), SIGN_IN_TIMEOUT_MS);
+    try {
+      return await this._signIn(deadline.signal);
+    } catch (error) {
+      throw deadline.signal.aborted ? deadline.signal.reason : error;
+    } finally {
+      clearTimeout(timer);
+      deadline.abort();
+    }
+  }
+
+  private async _signIn(signal: AbortSignal): Promise<string> {
     const creds: OAuthCredentials = (await this._load()) || {};
 
     const port = await this._getFreePort();
     const redirectUri = `http://127.0.0.1:${port}${CALLBACK_PATH}`;
 
     if (!creds.client_id) {
-      creds.client_id = await this._register(redirectUri);
+      creds.client_id = await this._register(redirectUri, signal);
     }
 
     const { verifier, challenge } = this._generatePKCE();
     const state = this._generateState();
 
-    const callbackPromise = this._listenForCallback(state, port);
+    const callbackPromise = this._listenForCallback(state, port, signal);
+    callbackPromise.catch(() => undefined);
 
     const authorizeUrl = new URL(`${this.issuer}${AUTHORIZE_PATH}`);
     authorizeUrl.searchParams.set('client_id', creds.client_id);
@@ -244,7 +260,8 @@ export class OAuthProvider {
 
     const resp = await axios.post<OAuthTokenResponse>(`${this.issuer}${TOKEN_PATH}`, params.toString(), {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      validateStatus: () => true
+      validateStatus: () => true,
+      signal
     });
 
     if (resp.status >= 400) {
@@ -292,13 +309,14 @@ export class OAuthProvider {
     return tokens.access_token;
   }
 
-  private async _register(redirectUri: string): Promise<string> {
+  private async _register(redirectUri: string, signal: AbortSignal): Promise<string> {
     const resp = await axios.post<{ client_id?: string }>(`${this.issuer}${REGISTER_PATH}`, {
       client_name: CLIENT_NAME,
       redirect_uris: [redirectUri]
     }, {
       headers: { 'Content-Type': 'application/json' },
-      validateStatus: () => true
+      validateStatus: () => true,
+      signal
     });
 
     if (resp.status >= 400 || !resp.data || !resp.data.client_id) {
@@ -317,8 +335,14 @@ export class OAuthProvider {
     return randomBytes(16).toString('hex');
   }
 
-  private _listenForCallback(expectedState: string, port: number): Promise<{ code: string; port: number }> {
+  private _listenForCallback(expectedState: string, port: number, signal: AbortSignal): Promise<{ code: string; port: number }> {
+    signal.throwIfAborted();
     return new Promise((resolve, reject) => {
+      const stopListening = () => {
+        server.close();
+        reject(signal.reason);
+      };
+      signal.addEventListener('abort', stopListening, { once: true });
       const server: Server = createServer((req, res) => {
         // Any local process or web page can reach this port: a request target that does not parse (GET //)
         // gets a 404 instead of an exception, which would crash the server.
@@ -351,6 +375,7 @@ export class OAuthProvider {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(body);
 
+        signal.removeEventListener('abort', stopListening);
         setImmediate(() => server.close());
 
         if (oauthError) {
@@ -361,7 +386,10 @@ export class OAuthProvider {
         }
         resolve({ code, port });
       });
-      server.on('error', reject);
+      server.on('error', (error) => {
+        signal.removeEventListener('abort', stopListening);
+        reject(error);
+      });
       server.listen(port, '127.0.0.1');
     });
   }

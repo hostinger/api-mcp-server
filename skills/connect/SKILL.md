@@ -14,11 +14,12 @@ ready. Don't build, deploy or change anything on their account here.
 ## How to talk to the user
 
 - Run every command yourself, and send the user only the messages in this file: the question about an
-  old entry, the sign-in message, the signed-in line and one final message. Send them as formatted text (headings, bold), not inside
-  a code block.
+  old entry, the sign-in message, the still-waiting message and one final message. Send them as
+  formatted text (headings, bold), not inside a code block.
 - If a step fails, say in one plain sentence what failed and what the user can do, using the
   **Something went wrong** message at the bottom. Never paste command output, logs or a failure
-  event's `detail`: it can hold sign-in process output. Don't improvise a different setup.
+  event's `detail`: it can hold sign-in process output. The one exception is the sign-in link
+  (`verificationUri`), which the user must see in full. Don't improvise a different setup.
 - Never ask for a password, API token or card details in chat.
 
 ## 1. Pick the path
@@ -71,8 +72,9 @@ Then:
 An old entry may hold the user's own settings or token, so ask before you remove it, in one sentence
 naming where it is and saying it runs code from the project folder.
 
-- **User level or Claude Code `local` scope:** once the user agrees, remove it yourself, changing no
-  other server. If they say no, change nothing and send **Something went wrong**.
+- **User level or Claude Code `local` scope:** once the user agrees, remove it yourself right before
+  you register the new entry (step 5 or **Remote server**), changing no other server, so a failed
+  sign-in leaves the old entry in place. If they say no, change nothing and send **Something went wrong**.
 - **Project file** (Claude Code `project` scope, `.codex/config.toml`, `.cursor/mcp.json`,
   `.vscode/mcp.json`): don't edit it, since it is often shared with a team. Ask the user to remove
   the entry themselves and wait for their answer, then look again. An entry there wins over the
@@ -81,7 +83,8 @@ naming where it is and saying it runs code from the project folder.
 
 Register the new entry at user level, so it works in every project, and never in a project file: the
 launcher path exists only on this machine. When a set-up user-level entry is already there, don't
-register again: send **Restart needed**.
+register again: remove any Claude Code `local` entry the user agreed to remove, then send
+**Restart needed**.
 
 ## 3. Check Node.js
 
@@ -136,8 +139,8 @@ if (-not (Ready)) { throw "install failed" }
 Pop-Location; "$C\bootstrap.mjs"
 ```
 
-The printed path is `<bootstrap>`. Run it from the home folder, in the background, and read its
-output as it comes:
+The printed path is `<bootstrap>`. Run it from the home folder as a background command whose output
+you can read again on a later turn:
 
 ```bash
 cd "$HOME" && node "<bootstrap>"
@@ -155,22 +158,36 @@ event per line:
 | --- | --- |
 | `launcher` (`command`, `args`) | Keep `command` as `<command>` and `args[0]` as `<launcher>` for step 5. |
 | `mcp_ok` | The server starts. Keep waiting. |
-| `awaiting_user` (`verificationUri`) | Send the sign-in message below right away, with the URL, while the bootstrap keeps running. |
-| `logged_in` | Signed in. If you sent the sign-in message, send `✅ **Signed in.** Finishing setup...` |
+| `awaiting_user` (`verificationUri`) | Send the sign-in message below, with the full URL, as your final reply, and end your turn. |
+| `logged_in` | Signed in. Keep waiting. |
 | `success` | Done. Continue with step 5. |
 | `launcher_failed`, `mcp_unreachable`, `login_failed` | Stop and send **Something went wrong**. |
 
-Check on it every few seconds, for up to 5 minutes after the sign-in message. If it hasn't finished
-by then, stop it and send **Something went wrong**.
+Leave the bootstrap running when you end your turn. It gives up by itself 5 minutes after the
+sign-in starts. On your next turn (the user replies, or your tool wakes you when the bootstrap
+exits), if it is still running, first wait up to 30 seconds for it to finish. Then read its new
+events:
+
+- `success`: continue with step 5.
+- A failure event, a nonzero exit, or an exit without `success`: send **Something went wrong**.
+- Still running: send the still-waiting message below exactly as written, and end your turn again.
+
+Sign-in message:
 
 ```markdown
 ## 🔐 Sign in to Hostinger
 
-A browser window should have opened. Approve access there to connect me to your account.
-
 **[Sign in to Hostinger](<verificationUri>)**
 
-Waiting for you to sign in...
+Open the link on this computer and approve access to connect me to your account.
+
+If I don't continue on my own after you approve, reply `done` here.
+```
+
+Still-waiting message:
+
+```markdown
+Still waiting for you to sign in: **[Sign in to Hostinger](<verificationUri>)**. Approve it on this computer, then reply `done`.
 ```
 
 The sign-in is saved on this computer and the Hostinger MCP server reuses it, so the user won't need
@@ -237,9 +254,13 @@ registering, count with them as below.
   connected too.
 - They answer with an authorization error: when you run locally with a launcher entry and
   `HOSTINGER_API_TOKEN` isn't set, sign in again with
-  `cd "$HOME" && node "$HOME/.hostinger/mcp/launch.mjs" --login` in the background. Send the sign-in
-  message from step 4 with the URL it prints after `Opening browser for sign-in:`, and once it exits
-  successfully send **Restart needed**. Otherwise send **Something went wrong**, naming
+  `cd "$HOME" && node "$HOME/.hostinger/mcp/launch.mjs" --login` as a background command whose output
+  you can read again on a later turn. Send the sign-in message from step 4 with the URL it prints
+  after `Opening browser for sign-in:` as your final reply, and end your turn. On your next turn, if
+  it is still running, first wait up to 30 seconds for it to finish. Then: exit code 0, send
+  **Restart needed**; any other exit, send **Something went wrong**; still running, send the
+  still-waiting message exactly as written, and end your turn again. When you run remote, have
+  another entry, or `HOSTINGER_API_TOKEN` is set, send **Something went wrong**, naming
   `HOSTINGER_API_TOKEN` as the rejected credential when it is set.
 - They aren't in this session, so the tool hasn't loaded them yet: send **Restart needed**, or the
   closing message of **Remote server** for the remote URL, without registering again.

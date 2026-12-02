@@ -4,6 +4,15 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.8.4 — 2026-12-02
+
+### Also in this release
+
+- Bundled agent skills: `skills/connect/SKILL.md`, `skills/headless/VERSION`, `skills/headless/connect/SKILL.md`
+- OAuth sign-in flow: `src/core/oauth.js`, `src/core/oauth.ts`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v6.8.3 — 2026-12-02
 
 ### Also in this release

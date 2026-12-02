@@ -2754,7 +2754,12 @@ export async function startServer({ name, version, tools, instructions, skills }
   if (argv.login) {
     const provider = new OAuthProvider();
     console.error('[OAuth] Starting sign-in flow...');
-    await provider.login();
+    try {
+      await provider.login();
+    } catch (error) {
+      console.error(`[OAuth] Sign-in failed: ${error.message}`);
+      process.exit(1);
+    }
     console.error('[OAuth] Sign-in successful. Credentials stored.');
     process.exit(0);
   }
