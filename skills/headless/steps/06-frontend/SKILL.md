@@ -130,6 +130,14 @@ Guidelines (framework-agnostic):
   the planned content is the fixed pages plus the seed records.)*
 - **`content-model.md` is the source for what should exist** (pages, nav, collections mapping) — on
   every backend; on PocketBase it also carries the `## Data` section.
+- **Images the frontend serves itself** (every image on PocketBase; page and article images on
+  Ecommerce) are listed under their item in `content-model.md`. An item with an `Image:` URL
+  (Unsplash): download that URL into the app's static assets under its `Image file:` name. An item
+  with only `Image file:` (Hostinger AI or agent-generated): copy that file from
+  `~/.hostinger/<domain>/media/`. Use `Image alt:` as the alt text either way. Hostinger AI files
+  appear only after the instance barrier, so place them in the data phase; in the shell, reserve the
+  slot at the image brief's aspect. An item left with a brief and no image line hasn't been
+  generated yet: do that first, as `../04-content-model/SKILL.md` → *Push phase* says.
 - **No `.htaccess`** in the project (deploy would overwrite the live one); don't commit `node_modules`
   or build output.
 - Set `engines.node` to `22` (the deploy builds on Node 22).

@@ -24,7 +24,7 @@ Two phases around the **instance barrier** (see the top-level `SKILL.md`):
 **Content subagent: skip this section and start at *Prepare phase*.** Main agent with a subagent
 tool: don't do the prepare phase yourself (*Content and design at the same time* in the top-level
 `SKILL.md`). Take the image source from `brief.md` → *Images* (asking it only when the brief has no
-such section, as *Images* below says), then launch one background subagent with the prompt below and go on to design. One subagent keeps the whole site in one voice and leaves
+such section, and checking the connector has the image tool, both as *Images* below says), then launch one background subagent with the prompt below and go on to design. One subagent keeps the whole site in one voice and leaves
 no files to merge.
 
 Send the prompt as it is, filling only the `<…>` slots. Add nothing to it: word counts, item counts,
@@ -111,7 +111,8 @@ Guidance:
 - **Run the prompts now.** Generate the actual page copy and article drafts during the wait — this is
   the slowest work and the whole reason it runs in parallel. Images depend on the chosen source (see
   *Images* below): Unsplash photos and your own generated files can be produced now; Hostinger AI
-  images only generate once the instance exists, so write their brief now and generate at the barrier.
+  images need the website to exist and their URLs expire, so write their brief now and generate at
+  the barrier.
   Put any generated/own media in `~/.hostinger/<domain>/media/` and reference it by filename. Record
   alt text for every image.
 - **WordPress: drafts go straight into `content.json`.** On a WordPress backend, write the generated
@@ -133,46 +134,70 @@ Guidance:
 ### Images — generate with Hostinger AI, or source stock from Unsplash
 
 Every article (and every product) needs an image. There are two sources, and **the user chooses —
-never pick silently.** Refine offers the choice in its plan confirm, with this backend's default
-named, and records it in `brief.md` → **Images**: use that. Only a brief without an Images section
-(written before refine asked it) leaves the question to you: state the default for this backend in
+never pick silently.** Refine offers the choice in its plan confirm, with the default named, and
+records it in `brief.md` → **Images**: use that. Only a brief without an Images section
+(written before refine asked it) leaves the question to you: state the default in
 one line, name the other option, and proceed on their answer ("you decide" = use the default; a
 skipped tool result is not an answer, see *When you ask the user* in the top-level `SKILL.md`):
 
-| Option | Tool | Backends | Needs the live instance? |
+| Option | Tool | Backends | Needs the website? |
 |---|---|---|---|
-| **A — Hostinger AI image generation** *(default for WordPress / WooCommerce)* | `wordpress_ai-content_generate-images` | WordPress, WordPress + WooCommerce | **yes** — runs at the instance barrier |
-| **B — Unsplash stock photos** *(default for Ecommerce / PocketBase; the fallback everywhere)* | Unsplash API, or web fetch of Unsplash search pages | any | no — pure prepare work |
+| **A — Hostinger AI image generation** *(the default on every backend)* | `hosting_websites_generate-images` | any | **yes** — runs at the instance barrier (Option A says exactly when) |
+| **B — Unsplash stock photos** *(the user's other choice, and the fallback)* | Unsplash API, or web fetch of Unsplash search pages | any | no — pure prepare work |
 
-> **Do not silently fall back to stock on a WordPress site.** On WordPress / WooCommerce the default is
-> **Hostinger AI (Option A)** — on-brand, generated from `design.md`. Using Unsplash on a WordPress build
-> is only correct when **the user chose it**, or when **AI generation actually failed** (and then you say
-> so). Taking stock because it is faster, synchronous, or avoids the async poll is a **defect**, not a
-> shortcut: the async start → poll → upload-before-expiry flow (Option A below) is the expected work, not
-> an optional extra. If you are tempted to skip it "for speed", stop and ask the user instead.
+> **Do not silently fall back to stock.** The default on every backend (WordPress, WooCommerce,
+> Ecommerce, PocketBase) is **Hostinger AI (Option A)**: on-brand, generated from `design.md`. Unsplash
+> is correct only when **the user chose it**, when **the connector has no image tool for this backend**, or when **AI
+> generation failed twice**, and in the last two cases you say so. The async start → poll → use-before-expiry
+> flow (Option A below) is the expected work: taking stock because it is faster or synchronous ships a
+> site the user didn't ask for. If you are tempted to skip it "for speed", ask the user instead.
+
+**Check the tool exists before content prepare starts.** The skill and the Hostinger connector are
+installed separately, so an older connector may lack the tool. When the brief says Hostinger AI,
+search the Hostinger connector for `hosting_websites_generate-images` by name before you start
+prepare or launch the content subagent. It is a `hosting_*` operation, so search the connector that
+finds `hosting_websites_list`. Search returns near matches, so the tool is there only when a result
+has exactly that name. If it isn't there:
+
+- **WordPress or WordPress + WooCommerce:** search for `wordpress_ai-content_generate-images` too, on the
+  connector that finds `wordpress_installations_list`. If it is there, the brief stays on Hostinger AI and *WordPress on a connector without the website
+  tool* below says how to generate. If it is missing as well, do as the next bullet says.
+- **Ecommerce or PocketBase:** use Option B for this run: rewrite `brief.md` → *Images* to
+  `**Unsplash** — the Hostinger connector has no AI image tool for this backend.` so the content subagent and a
+  resumed run read the same source, tell the user in one line ("Your Hostinger connector doesn't
+  offer AI images for this kind of site yet, so I'm using stock photos from Unsplash"), and list it as a gap in the final
+  report.
+
+Checking this early matters because Unsplash sourcing is prepare work: found at the barrier, it
+would delay the push.
 
 If you can generate images yourself (some agents can), that's a third option, which refine offers;
-only if the user picks it (**Generated by the agent** in the brief), put the files in `media/` (no tool needed). **Record alt text for every image whichever source
+only if the user picks it (**Generated by the agent** in the brief), put the files in `media/` (no tool needed) and record `Image file:` and `Image alt:` under each item. **Record alt text for every image whichever source
 you use.**
 
 **During the prepare wait, write an image brief for each image** into `content-model.md` no matter the
 option (subject, `image_type`, aspect, and the alt text you expect). Option B can also *fetch* the
-photo now (see Option B); Option A only generates once the instance exists, so its briefs wait for the barrier.
+photo now (see Option B); Option A generates at the barrier, so its briefs wait until then.
 
-#### Option A — Hostinger AI image generation (WordPress backends)
+#### Option A — Hostinger AI image generation (any backend)
 
-`wordpress_ai-content_generate-images` generates on-brand images for a live WordPress install, so it
-runs **at the instance barrier** (after `provision.status == "completed"`), using the install from
-`site.json` (`username`, and `wordpress.install_id` → the `software` path param). Follow `design.md`'s
-**Imagery** section for look and palette. It is **asynchronous**:
+`hosting_websites_generate-images` generates on-brand images for any website of the hosting account.
+It needs only the website to exist: no WordPress install, store or PocketBase backend. Run it **at
+the instance barrier** (after `provision.status == "completed"`), because `username` comes from
+`site.json`, which provision writes there, and as late as possible, because the image URLs are
+temporary: right before the push, or inside the ecommerce push for product images on the Ecommerce backend. Pass
+`username` from `site.json` and the build's domain. Follow `design.md`'s **Imagery** section for look and palette.
+It is **asynchronous**. Nothing in the workspace records which tool the connector has, so a session
+that hasn't run the tool check above runs it before step 1; on a WordPress backend whose connector
+has no such tool, read *WordPress on a connector without the website tool* below first:
 
 1. **Start** one generation per image:
 
    ```json
-   { "operation": "wordpress_ai-content_generate-images",
+   { "operation": "hosting_websites_generate-images",
      "params": {
        "username": "<site.json username>",
-       "software": "<site.json wordpress.install_id>",
+       "domain": "<domain>",
        "prompt": "<what the image shows; for a logo, the wordmark + mark to render>",
        "image_type": "hero|background|inline|gallery|product|logo",
        "num_of_images": 1,
@@ -180,26 +205,43 @@ runs **at the instance barrier** (after `provision.status == "completed"`), usin
        "color_guidance": "<logo only — colour direction, not rendered as text>" } }
    ```
 
-   `prompt` (3–2500 chars) and `image_type` are required; `width`/`height` (128–2048) default per type
-   and are ignored for `logo`. Returns `202` with a `generation_id` and `status: in-progress`.
-   **Only one generation runs per install at a time** — a `409` means one is already running (and it
-   returns no id), so wait for it to finish before starting the next. The endpoint allows 10
-   requests/minute.
+   `prompt` (3–2500 chars) and `image_type` are required. `width`/`height` (128–2048) default per
+   type; pass the ones the brief's aspect needs, since the image comes back at exactly that size. A
+   logo ignores them: it is a transparent image cropped to its mark. Returns `202` with a `generation_id` and `status: in-progress`.
+   **Only one generation runs per website at a time**, so start the next image only after the
+   previous one is `completed` or `failed`. A `409` means one is still running, and it carries no
+   id: keep polling the `generation_id` you hold, or without one wait a minute or two and start again
+   rather than retrying at once. The endpoint allows 10 starts per minute (`429` above that).
 
-2. **Poll** `wordpress_ai-content_generation-result` with `{ username, software, generation_id }`
+2. **Poll** `hosting_websites_image-generation-result` with `{ username, domain, generation_id }`
    every few seconds until `status` is `completed` (or `failed`). A completed result carries
    `result.images[]` — each with a **temporary** `url`, plus `width`, `height`, `content_type` — and
-   `result.expires_at`.
+   `result.expires_at`. A result is kept for about 10 minutes after it finishes, then answers `404`,
+   so read each one as soon as it completes.
 
-3. **Use the images before they expire.** The URLs are short-lived, so in the push phase hand each
-   `url` straight to WordPress with `media-upload-from-url`, which downloads and stores WP's own copy
-   (see the wordpress push `SKILL.md`). Don't persist the temporary URL as the live image. There is no
-   photographer to credit — leave `caption` empty or a short on-brand one. Generate these images last,
-   right before the push, and put each `url` in its article's or product's `image` in `content.json`
-   (with `alt` and `filename`).
+3. **Use the images before they expire.** Never persist the temporary URL as the live image. Where
+   each one goes depends on what serves it:
+
+   | The image is served by | Do this with its `url` |
+   |---|---|
+   | WordPress (pages, posts, WooCommerce products) | Put it in the item's `image` in `content.json` (with `alt` and `filename`); the push uploads WordPress's own copy (see the wordpress push `SKILL.md`). Run the push before the earliest `expires_at` |
+   | The Ecommerce store (product images) | Attach it in the ecommerce push, which generates each product's image once the product exists (`ecommerce/SKILL.md` Step 2) |
+   | The frontend itself (every image on PocketBase; page and article images on Ecommerce) | Download it to `~/.hostinger/<domain>/media/<filename>`, with the extension of its `content_type`, and record `Image file:`, `Image alt:` and its real `width`×`height` under its item in `content-model.md`; the frontend serves it from its own static assets |
+
+   There is no photographer to credit: leave `caption` empty or a short on-brand one.
 
    On `failed`, retry once with a tightened prompt; if it fails again, fall back to Option B ([`images-unsplash.md`](images-unsplash.md))
-   and note the gap. Never block the whole push on a single image.
+   for that image, tell the user and note the gap. A start rejected with anything other than `409`
+   or `429` counts as a failure too, with two exceptions: a `422` names a parameter of yours to fix
+   before starting again, and an unknown operation means the tool check above hasn't been run. When two images in a row end in Option B, use Option B for the
+   rest and say so once. Never block the whole push on a single image.
+
+**WordPress on a connector without the website tool.** Follow the three steps above with these
+differences only: start with `wordpress_ai-content_generate-images` and poll with
+`wordpress_ai-content_generation-result`; both take `software` (`site.json` →
+`wordpress.install_id`) in place of `domain`; and one generation runs per WordPress install at a
+time. Use these tools only when the website tool is missing, and poll a generation with the result tool
+of the pair that started it: its `generation_id` answers `404` on the other.
 
 #### Option B — stock photos from Unsplash (any backend, no instance)
 
@@ -217,7 +259,13 @@ Only once `provision.status == "completed"` (see *State and artifacts* in the to
 route on the brief's **Suggested backend** and follow that subfolder, which maps the helper onto the
 live backend — for WordPress, through the per-site WP MCP's ability tools (the installation JWT
 authenticates that MCP session; `wp/v2` REST is the public read surface, not a write path for the
-token) to create the menu, pages, posts, categories and media:
+token) to create the menu, pages, posts, categories and media.
+
+**Hostinger AI images first.** When `brief.md` → *Images* is Hostinger AI, generate every image
+brief in `content-model.md` now, as *Images* → Option A says, before the backend's push. Product
+images on the Ecommerce backend are the exception: the ecommerce push generates them. On a re-run, skip only an image
+that is already durable: its file is in `media/`, or the backend holds its own copy. A temporary
+`url` in `content.json` that the push never uploaded expires, so generate that image again.
 
 | Suggested backend | Follow |
 |---|---|

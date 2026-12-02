@@ -64,7 +64,8 @@ Rules that prevent the common failures:
 
 ## Push phase — apply and verify (needs the instance)
 
-Only once `provision.status == "completed"`.
+Only once `provision.status == "completed"`. With Hostinger AI images, generate them first, as
+[`../SKILL.md`](../SKILL.md) → *Push phase* says.
 
 ```bash
 node <here>/scripts/pb-apply-schema.mjs ~/.hostinger/<domain>/pocketbase/schema.json ~/.hostinger/<domain>/.pocketbase/credentials.json

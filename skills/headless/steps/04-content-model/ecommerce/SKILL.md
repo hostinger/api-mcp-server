@@ -16,6 +16,9 @@ images created in the store; ids recorded back into `content-model.md`.
 > `../../03-provision/ecommerce/SKILL.md`: register the server, then pause with *register, restart,
 > resume* from `connect/SKILL.md`. Never drive the server yourself over stdio.
 
+With Hostinger AI images, the page and article images are generated before this push, as
+[`../SKILL.md`](../SKILL.md) → *Push phase* says; product images are Step 2 here.
+
 ## Step 1 — Create products (idempotent)
 
 List first so a re-run doesn't duplicate: `ecommerce_products_list { store_id }` — match by title/slug;
@@ -33,16 +36,22 @@ reuse existing ids. For each product in the helper:
   options:[{name,value}], prices:[{amount}] }`.
 - Batch several creates with `multi-execute` to keep it fast.
 
-## Step 2 — Product images (one call each)
+## Step 2 — Product images
 
 `ecommerce_products_upload-and-attach-image { store_id, product_id, image_url, is_thumbnail: true }` —
 fetches the image from a public URL and attaches it (raster only, no SVG, ≤15MB, HTTPS, ≤1 redirect).
-Unsplash direct URLs (`https://images.unsplash.com/photo-…?w=1200&q=80&fm=jpg&fit=max`) work directly.
-Source images as in [`../images-unsplash.md`](../images-unsplash.md). The store stores its own CDN copy
-(`cdn.zyrosite.com`), so the storefront never depends on the source URL.
+The store stores its own CDN copy (`cdn.zyrosite.com`), so the storefront never depends on the source
+URL. Take `image_url` from the brief's image source:
 
-> Idempotency: check the product's existing `images`/`thumbnail` before attaching so a re-run doesn't pile
-> on duplicates.
+- **Hostinger AI**: generate each product's image here, once its product exists, as
+  [`../SKILL.md`](../SKILL.md) → *Images*, Option A says, and attach the completed `url` right away,
+  since it is temporary.
+- **Unsplash**: the direct URL recorded in `content-model.md`
+  (`https://images.unsplash.com/photo-…?w=1200&q=80&fm=jpg&fit=max`), sourced as in
+  [`../images-unsplash.md`](../images-unsplash.md).
+
+> Idempotency: check the product's existing `images`/`thumbnail` before generating or attaching, so a
+> re-run neither regenerates nor piles on duplicates.
 
 ## Step 3 — Collections
 

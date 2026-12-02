@@ -214,7 +214,7 @@ then design, one after the other**, as the table lists them. Either way the outp
 
 1. **Have the image source ready.** A subagent can't talk to the user, so content's one choice, the
    image source, comes from `brief.md` (`steps/04-content-model/SKILL.md` → *Images*) before you
-   launch it.
+   launch it. For Hostinger AI, that section has one check to run first.
 2. **Launch the content subagent** with the instructions in `steps/04-content-model/SKILL.md` →
    *Prepare in a subagent*. It does all of content prepare; nothing else writes its files while it
    runs.

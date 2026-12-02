@@ -1,7 +1,7 @@
 # headless — Option B: stock photos from Unsplash (any backend, no instance)
 
-Read from [`SKILL.md`](SKILL.md) *Images* when the user picks stock photos, the backend isn't
-WordPress, or Hostinger AI generation (Option A) failed twice. Step numbers below are this file's.
+Read from [`SKILL.md`](SKILL.md) *Images* when the user picks stock photos, the Hostinger connector
+has no image tool for this backend, or Hostinger AI generation (Option A) failed twice. Step numbers below are this file's.
 
 This is still prepare work and needs no live backend: you pick the photos and record their URLs (step 5),
 and the push phase uploads them.
@@ -33,8 +33,8 @@ Source every image in a few batched calls, not a search and a fetch per photo:
      only for a subject no search page covers.
    - Every other `unsplash.com` request (curl on any page, `/photos/<id>/download`, `/napi/…`,
      `/oembed`) hits a bot challenge: a `307` to `/.within.website` (Anubis) or a 401. If your fetch
-     tool gets the challenge page too, stop: no user-agent spoofing or other workarounds. On a
-     WordPress backend where Option A hasn't already failed, offer it; otherwise ask the user for an
+     tool gets the challenge page too, stop: no user-agent spoofing or other workarounds. Where
+     Option A is available and hasn't already failed, offer it; otherwise ask the user for an
      `UNSPLASH_ACCESS_KEY` or record the gap (step 5).
 2. **Check them all in one command.** Pick a candidate per image brief from its alt text, then in one
    shell command request each web-size URL
