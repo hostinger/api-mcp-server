@@ -40,8 +40,17 @@ function unwrap(result) {
 
 export const listOf = (data) => (Array.isArray(data) ? data : data?.data ?? []);
 
+// Abilities the Hostinger AI plugin renamed in 3.1.10, by current name → the name before. Callers ask
+// for the current name; a site still on an older plugin lists only the old one, and is called by it.
+export const RENAMED = {
+  'categories-search': 'categories-list',
+  'tags-search': 'tags-list',
+  'wc-product-categories-search': 'wc-product-categories-list',
+};
+
 // Opens the session and resolves the abilities. `mint` returns { token, url }; it is called again only
-// when the token expires. Returns { has(ability), run(ability, params) → { data, id } | { error, id? } }.
+// when the token expires. Returns { lacking(abilities) → why the site can't run them | null,
+// has(ability), run(ability, params) → { data, id } | { error, id? } }.
 export async function openSite(mint) {
   let { token, url } = await mint();
   let session = null;
@@ -110,8 +119,9 @@ export async function openSite(mint) {
     names = (listed.data.abilities ?? []).map((a) => a.name);
   }
   const byShort = new Map(names.map((n) => [n.replace(/^hostinger[-_]ai[/_-]+/, ''), n]));
+  const resolve = (ability) => byShort.get(ability) ?? byShort.get(RENAMED[ability]);
   const run = async (ability, params) => {
-    const name = byShort.get(ability);
+    const name = resolve(ability);
     if (!name) return { error: `the site's MCP has no ${ability} ability` };
     const retry = !/-(create|upload-from-url)$/.test(ability);
     try {
@@ -121,5 +131,21 @@ export async function openSite(mint) {
       return { error: e.message.slice(0, 300) };
     }
   };
-  return { has: (ability) => byShort.has(ability), run };
+  const has = (ability) => resolve(ability) !== undefined;
+  // Names the missing abilities with what the site has for the same noun (`categories` in
+  // `categories-search`), so the next rename shows up in the run log as one.
+  const lacking = (abilities) => {
+    const byNoun = new Map();
+    for (const a of abilities.filter((name) => !has(name))) {
+      const noun = a.replace(/-(?:upload-from-url|[a-z]+)$/, '');
+      byNoun.set(noun, [...(byNoun.get(noun) ?? []), a]);
+    }
+    if (!byNoun.size) return null;
+    const groups = [...byNoun].map(([noun, missing]) => {
+      const same = [...byShort.keys()].filter((n) => n.startsWith(`${noun}-`));
+      return `${missing.join(', ')} (${same.length ? `has ${same.join(', ')}` : `no ${noun}-* abilities`})`;
+    });
+    return `the site's MCP lacks ${groups.join('; ')}`;
+  };
+  return { has, lacking, run };
 }

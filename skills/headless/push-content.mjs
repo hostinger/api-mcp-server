@@ -213,18 +213,18 @@ const wp = await openSite(mint).catch((e) => finish(2, { ok: false, error: `coul
 const NEEDS = [
   [true, ['posts-search', 'posts-delete', 'pages-search', 'pages-delete']],
   [content.site, ['wp-settings-update']],
-  [content.categories?.length, ['categories-list', 'categories-create']],
-  [content.tags?.length, ['tags-list', 'tags-create']],
+  [content.categories?.length, ['categories-search', 'categories-create']],
+  [content.tags?.length, ['tags-search', 'tags-create']],
   [content.pages?.length, ['pages-create', 'pages-update']],
   [content.posts?.length, ['posts-create', 'posts-update']],
   [[...(content.pages ?? []), ...(content.posts ?? []), ...(store?.products ?? [])].some((i) => i.image), ['media-search', 'media-upload-from-url']],
   [content.menu, ['menus-search', 'menus-create', 'menu-items-search', 'menu-items-create']],
-  [store?.categories?.length, ['wc-product-categories-list', 'wc-product-categories-create']],
+  [store?.categories?.length, ['wc-product-categories-search', 'wc-product-categories-create']],
   [store?.products?.length, ['wc-products-search', 'wc-products-create', 'wc-products-update']],
   [store?.coupons?.length, ['wc-coupons-search', 'wc-coupons-create']],
 ];
-const missing = NEEDS.filter(([wanted]) => wanted).flatMap(([, abilities]) => abilities).filter((a) => !wp.has(a));
-if (missing.length) finish(2, { ok: false, error: `the site's MCP lacks ${missing.join(', ')}`, fallback: FALLBACK });
+const lacking = wp.lacking(NEEDS.filter(([wanted]) => wanted).flatMap(([, abilities]) => abilities));
+if (lacking) finish(2, { ok: false, error: lacking, fallback: FALLBACK });
 
 const ids = { categories: {}, tags: {}, media: {}, pages: {}, posts: {}, menu: null, product_categories: {}, products: {}, coupons: {} };
 const counts = {};
@@ -333,10 +333,8 @@ for (const [kind, slug] of [['posts', 'hello-world'], ['pages', 'sample-page']])
 for (const [kind, prefix] of [['categories', 'categories'], ['tags', 'tags'], ['product_categories', 'wc-product-categories']]) {
   const terms = kind === 'product_categories' ? store?.categories : content[kind];
   for (const item of terms ?? []) {
-    // The wp/v2 term lists take an array of slugs; WooCommerce's takes one.
-    const slug = kind === 'product_categories' ? item.slug : [item.slug];
     const id = await ensure(`${kind}/${item.slug}`, {
-      find: [`${prefix}-list`, { slug, hide_empty: false }],
+      find: [`${prefix}-search`, { slug: [item.slug], hide_empty: false }],
       match: (r) => r.slug === item.slug,
       create: [`${prefix}-create`, defined({ name: item.name, slug: item.slug, description: item.description, parent: parentOf(item, ids[kind]) })],
     });

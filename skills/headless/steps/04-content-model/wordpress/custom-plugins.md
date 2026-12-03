@@ -158,7 +158,7 @@ add_action( 'init', 'acme_headless_register_post_types' );
   the frontend route reads naturally and won't clash with core.
 - `'supports' => [ 'thumbnail' ]` enables the featured image; `'custom-fields'` lets meta ride along.
 - After deploy, the per-site WP MCP can **populate entries** into this type with its **native
-  `cpt-*` abilities** — `cpt-list-types` (confirm the type is registered, with its `rest_base`),
+  `cpt-*` abilities** — `cpt-types-list` (`cpt-list-types` before plugin 3.1.10; confirm the type is registered, with its `rest_base`),
   then `cpt-create { post_type: "acme_service", title, content, excerpt?, status: "publish" }`
   (and `cpt-search` / `cpt-get` / `cpt-update` / `cpt-delete`). Deploy the plugin first (the schema),
   then seed entries through the MCP. Note `cpt-create` takes **no taxonomy/term fields** — see §4 for how
@@ -420,7 +420,7 @@ so it lands in `cms/wp-content/plugins/` (not the document-root `wp-content/`):
 **The deploy activates the plugin for you — then verify over public REST:**
 
 1. **Confirm it's active** (the headless plugin deploy activates it on install — you normally don't
-   call activate yourself). Check the per-site MCP's `plugin-list` ability for your slug, or just
+   call activate yourself). Check the per-site MCP's `plugins-list` ability (`plugin-list` before plugin 3.1.10) for your slug, or just
    rely on the REST check below. Only if it comes back inactive, activate it with
    `wordpress_plugins_activate { username, software, plugin: "<slug>/<slug>.php" }` (or the bare
    `"<slug>"` form) and re-check.

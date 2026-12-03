@@ -13,8 +13,9 @@ that item). The content is the same as in `content.json` (`SKILL.md` Step 1).
    `hostinger-ai-execute-ability { name, parameters }`. Abilities are named `hostinger-ai/<thing>-<action>`;
    read each schema before use. A result is `{ ability, result }`: the new `id` is `result.id`, a list is
    `result.data`, and an error is a normal result holding `{ code, message, data: { status } }`.
-3. **Look up, then create.** Search first by slug (`posts-search`, `pages-search`, `categories-list`,
-   `tags-list`, `menus-search` take `slug: [<slug>]`), products by `sku`, coupons by `code`, and reuse a hit.
+3. **Look up, then create.** Search first by slug (`posts-search`, `pages-search`, `categories-search`,
+   `tags-search`, `menus-search` take `slug: [<slug>]`; before plugin 3.1.10 the term searches are
+   `categories-list`, `tags-list`), products by `sku`, coupons by `code`, and reuse a hit.
 4. **In this order:** delete `hello-world` (`posts-search`, `posts-delete`) and `sample-page`; then
    `wp-settings-update { title, description }`; categories and tags; images with
    `media-upload-from-url { url, filename, title, alt_text, caption }`; `pages-create` and

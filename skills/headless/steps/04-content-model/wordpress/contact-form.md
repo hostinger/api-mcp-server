@@ -78,7 +78,7 @@ its **numeric form id** (and, if you tailored the form, its field names) to buil
 
 > **Reality check — how to read the id.** The per-site WP MCP (Hostinger AI Assistant, discovery mode)
 > exposes **no generic REST/`RestEndpointTool` ability**, and `wpcf7_contact_form` is **not a public CPT**
-> (it is absent from `cpt-list-types` and from `wp/v2/types`), so the MCP cannot read the form, and CF7's
+> (it is absent from `cpt-types-list` (`cpt-list-types` before plugin 3.1.10) and from `wp/v2/types`), so the MCP cannot read the form, and CF7's
 > own `GET /contact-form-7/v1/contact-forms` is capability-gated (no public read). The reliable,
 > tool-free way is to **probe the public feedback endpoint**, which needs no auth.
 
