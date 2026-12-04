@@ -97,7 +97,7 @@ interface Skill { uri: string; frontmatter: Record<string, unknown>; resources: 
 
 /**
  * MCP Server for Hostinger API
- * Generated from OpenAPI spec version 5.5.2
+ * Generated from OpenAPI spec version 5.5.3
  */
 class MCPServer {
   private readonly name: string;
