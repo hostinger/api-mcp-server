@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.10.0 — 2026-12-04
+
+### Operations
+
+- Added `vps_virtual-machines_metrics` — Get metrics
+- Changed the description of `vps_virtual-machines_metrics-deprecated`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.9.3 — 2026-12-04
 
 ### Operations

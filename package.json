@@ -1,6 +1,6 @@
 {
   "name": "@hostinger/mcp",
-  "version": "6.9.3",
+  "version": "6.10.0",
   "mcpName": "io.github.hostinger/hostinger-api-mcp",
   "description": "MCP server for Hostinger API",
   "repository": {

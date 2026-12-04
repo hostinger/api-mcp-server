@@ -10324,7 +10324,9 @@ Use this endpoint to remove malware scanner from VPS instances.
   };
 
   /**
-   * Retrieve historical metrics for a specified virtual machine.
+   * Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.
+
+Retrieve historical metrics for a specified virtual machine.
 
 It includes the following metrics: 
 - CPU usage
@@ -10761,6 +10763,33 @@ Use this endpoint to power off running VPS instances.
        * Virtual Machine ID
        */
       virtualMachineId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve time-series usage metrics for a specified virtual machine for the requested trailing period.
+
+It includes the following metrics: 
+- CPU usage, including throttling
+- Memory usage
+- Disk usage
+- Bandwidth
+- Uptime
+- CPU limit
+
+Use this endpoint to monitor VPS performance and resource utilization over time.
+   */
+  "vps_virtual-machines_metrics": {
+    params: {
+      /**
+       * Virtual Machine ID
+       */
+      virtualMachineId: number;
+      /**
+       * Trailing time range: daily (5m resolution), weekly/monthly (1h), 6months (1d)
+       */
+      period: string;
     };
     response: any; // Response structure will depend on the API
   };

@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (423 total)
+- `hostinger-api-mcp` — unified server over every operation (424 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 10 operations for billing
@@ -89,7 +89,7 @@ This package installs the following MCP server commands:
 - `hostinger-hosting-mcp` — 61 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-reach-mcp` — 73 operations for reach
-- `hostinger-vps-mcp` — 66 operations for vps
+- `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
 
 Every binary exposes the same three tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
@@ -4688,6 +4688,8 @@ Use this endpoint to remove malware scanner from VPS instances.
 
 #### vps_virtual-machines_metrics-deprecated
 
+Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.
+
 Retrieve historical metrics for a specified virtual machine.
 
 It includes the following metrics: 
@@ -4902,6 +4904,23 @@ Use this endpoint to power off running VPS instances.
 
 - **Method**: `POST`
 - **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/stop`
+
+#### vps_virtual-machines_metrics
+
+Retrieve time-series usage metrics for a specified virtual machine for the requested trailing period.
+
+It includes the following metrics: 
+- CPU usage, including throttling
+- Memory usage
+- Disk usage
+- Bandwidth
+- Uptime
+- CPU limit
+
+Use this endpoint to monitor VPS performance and resource utilization over time.
+
+- **Method**: `GET`
+- **Path**: `/api/vps/v2/virtual-machines/{virtualMachineId}/metrics`
 
 ### `hostinger-wordpress-mcp`
 

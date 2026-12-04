@@ -1803,7 +1803,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Retrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
+    "description": "Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.\n\nRetrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
     "method": "GET",
     "path": "/api/vps/v1/virtual-machines/{virtualMachineId}/metrics",
     "inputSchema": {
@@ -2477,6 +2477,47 @@ const tools: OpenApiTool[] = [
       },
       "required": [
         "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "vps"
+  },
+  {
+    "name": "vps_virtual-machines_metrics",
+    "title": "Get metrics",
+    "annotations": {
+      "title": "Get metrics",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve time-series usage metrics for a specified virtual machine for the requested trailing period.\n\nIt includes the following metrics: \n- CPU usage, including throttling\n- Memory usage\n- Disk usage\n- Bandwidth\n- Uptime\n- CPU limit\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
+    "method": "GET",
+    "path": "/api/vps/v2/virtual-machines/{virtualMachineId}/metrics",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "integer",
+          "description": "Virtual Machine ID"
+        },
+        "period": {
+          "type": "string",
+          "description": "Trailing time range: daily (5m resolution), weekly/monthly (1h), 6months (1d)",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "6months"
+          ]
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "period"
       ]
     },
     "security": [
