@@ -4,6 +4,18 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.9.3 — 2026-12-04
+
+### Operations
+
+- Renamed `vps_virtual-machines_metrics` → `vps_virtual-machines_metrics-deprecated`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Build and packaging: `types.d.ts`
+
 ## v6.9.2 — 2026-12-04
 
 ### Also in this release

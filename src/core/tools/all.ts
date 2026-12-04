@@ -18307,7 +18307,7 @@ const tools: OpenApiTool[] = [
     "group": "vps"
   },
   {
-    "name": "vps_virtual-machines_metrics",
+    "name": "vps_virtual-machines_metrics-deprecated",
     "title": "Get metrics",
     "annotations": {
       "title": "Get metrics",

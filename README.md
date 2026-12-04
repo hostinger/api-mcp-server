@@ -4686,7 +4686,7 @@ Use this endpoint to remove malware scanner from VPS instances.
 - **Method**: `DELETE`
 - **Path**: `/api/vps/v1/virtual-machines/{virtualMachineId}/monarx`
 
-#### vps_virtual-machines_metrics
+#### vps_virtual-machines_metrics-deprecated
 
 Retrieve historical metrics for a specified virtual machine.
 

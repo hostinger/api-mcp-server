@@ -10335,7 +10335,7 @@ It includes the following metrics:
 
 Use this endpoint to monitor VPS performance and resource utilization over time.
    */
-  "vps_virtual-machines_metrics": {
+  "vps_virtual-machines_metrics-deprecated": {
     params: {
       /**
        * Virtual Machine ID
