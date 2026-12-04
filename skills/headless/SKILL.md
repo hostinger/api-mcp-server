@@ -24,11 +24,15 @@ holds the flow, the state contract, the failure policy and the guardrails.
 
 ### The domain parameter
 
-The pasted prompt contains exactly two things that matter:
+The pasted prompt contains two things that matter, and sometimes a third:
 
 - **This URL** — `hostinger.com/headless/skill.md`, the stable entry point.
 - **A domain** — e.g. `coral-pottery-1847.hostingersite.com` (a temporary Hostinger subdomain) or
   the user's own purchased domain. This is the single site you may touch.
+- **An onboarding ID** in the skill URL, when the user came from hPanel (`skill.md?oid=<id>`) or the
+  Headless page (`skill.md?hid=<id>`). Fill it into get ready's command (`connect/SKILL.md`, Phase 0)
+  and pass it to `run-start` as `--oid <id>` or `--hid <id>`. It only links this run to the
+  onboarding that sent the user here.
 
 The prompt does **not** say what kind of site to build. Do not assume or invent it. Discovering
 what the user wants is a step in the flow (**refine**), handled through conversation — not parsed
@@ -75,7 +79,8 @@ Every run starts the same way:
    `<skill>`, which holds every step below and the scripts they run. Say nothing unless it needs the
    user (Node missing or too old).
 2. **Start the run log** (see *Run log and build report*):
-   `node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version>`.
+   `node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version>`,
+   adding `--oid <id>` or `--hid <id>` when the skill URL had one (*The domain parameter*).
    It opens connect's stage and prints `next: connect`, also for a run it continued after a clean
    pause for a tool restart (*A restart pause continues the run*).
 
@@ -341,9 +346,10 @@ it (including the frontend `src/`, built and deployed from `~/.hostinger/<domain
 **Read and write only this site's workspace.** The other workspaces under `~/.hostinger/` are the
 user's other sites, often for other clients, so keep their briefs, designs and code out of this build.
 Open `~/.hostinger/<domain>/` by its exact path; don't list or glob `~/.hostinger/`, and don't open,
-copy from or diff against another workspace there, in any stage. A run that has no domain yet works
-only in the one workspace it created itself; when provision moves it to `~/.hostinger/<new-domain>/`,
-that becomes this site's workspace. One exception: if the user, in this conversation, names another
+copy from or diff against another workspace there, in any stage. A run that has no domain yet uses
+`pending-new-site.invalid` as its `<domain>`, in get ready's command, every `run-log.mjs` call and its
+workspace, and works only in that one workspace; when provision moves it to
+`~/.hostinger/<new-domain>/`, that becomes this site's workspace. One exception: if the user, in this conversation, names another
 of their own sites to reuse, read that one workspace, read-only, and tell them in one line what you
 took from it.
 
@@ -409,7 +415,7 @@ Every command is `node <skill>/run-log.mjs <domain> …`, where `<skill>` is the
 in. Write it out in full each time (a shell variable holding the command breaks in zsh):
 
 ```bash
-node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version>  # start of the run; prints the stage to run next
+node <skill>/run-log.mjs <domain> run-start --tool <tool> --model <model> --skill <skill version> [--oid <id> | --hid <id>]  # start of the run; prints the stage to run next
 node <skill>/run-log.mjs <domain> run-start --take-over --tool <tool> --model <model> --skill <skill version>  # only after the user says to take over (Start of a run)
 node <skill>/run-log.mjs <domain> run-update --kind resume        # check-state, once the route is agreed (or redesign / iterate)
 node <skill>/run-log.mjs <domain> next frontend                  # at a stage boundary: ends the open stage as ok, starts this one
@@ -460,8 +466,8 @@ and opens connect. A run whose session crashed or was taken over is closed as `a
 `stage-end` results: `ok`, `ok_after_retries`, `ok_with_fixups`, `failed`, `skipped`, `stopped`.
 Stages, in run order: `connect`, `check_state`, `refine`, `provision`, `content_model`, `design`,
 `frontend`, `validate`, `deploy`, `done`. Get ready runs before the log starts and isn't logged.
-Split stages use `--phase`: provision `fire` / `join`, content model `prepare` / `push`, frontend
-`shell` / `data`.
+Split stages use `--phase`: connect `sign_in` (`run-start` opens it) / `tools`, provision `fire` /
+`join`, content model `prepare` / `push`, frontend `shell` / `data`.
 
 **Forgot a `stage-start`?** Log it as soon as you notice, with roughly when the stage began:
 `stage-start frontend --started-ago 6m` (or `--started-at <ISO time>`). The same flags work on a

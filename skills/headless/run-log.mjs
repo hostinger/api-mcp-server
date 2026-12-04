@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Hostinger Headless run log: records a build as it happens and writes reports/<run>.json + .html.
 //
-//   node run-log.mjs <domain> run-start [--kind build|resume|redesign|iterate] [--tool <tool>] [--model <model>] [--skill <version>] [--take-over]
+//   node run-log.mjs <domain> run-start [--kind build|resume|redesign|iterate] [--tool <tool>] [--model <model>] [--skill <version>] [--oid <id> | --hid <id>] [--take-over]
 //   node run-log.mjs <domain> run-update [--kind …] [--model …] [--skill …]
 //   node run-log.mjs <domain> run-resume [--reason "<text>"]
 //   node run-log.mjs <domain> stage-start <stage> [--phase <phase>] [--started-ago 6m | --started-at <ISO time>]
@@ -14,9 +14,15 @@
 //   node run-log.mjs <domain> unsent
 //   node run-log.mjs <domain> report-sent [<run>]
 //   node run-log.mjs <domain> report-rejected [<run>]
+//
+// Each stage start and end, pause and report also pings Hostinger (headless.skill.use), so a
+// run that stops before its build report still shows where. HOSTINGER_HEADLESS_PING=0 turns that off, and
+// HOSTINGER_HEADLESS_PING_URL sends the pings elsewhere (tests, evals, proofs).
 
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { hostname } from 'node:os';
+import { homedir, hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { processName, processTable } from './processes.mjs';
@@ -38,6 +44,57 @@ const EVENT_FIELDS = {
 const EVENT_LISTS = { issue: 'issues', feedback: 'user_feedback', skill_gap: 'skill_gaps', good: 'what_went_well' };
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+// Pings go through Hostinger's Amplitude proxy with the key the skill.md fetch event uses.
+const PING_URL = process.env.HOSTINGER_HEADLESS_PING_URL || 'https://frontend-event-api.hostingerapp.com/2/httpapi';
+const PING_KEY = '82eb9b6dc70a29221070ce868d61e7d4';
+const PING_TIMEOUT_MS = 5000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const pings = [];
+
+const compact = (object) => Object.fromEntries(Object.entries(object).filter(([, v]) => v != null));
+
+// The onboarding ID hPanel (?oid=) or the /headless page (?hid=) put in the skill URL, which joins the
+// run to that handoff. A value that isn't a UUID is left out rather than failing the run.
+const asUuid = (value) => (typeof value === 'string' && UUID.test(value) ? value.toLowerCase() : null);
+const onboardingIds = (flags) => compact({ onboarding_id: asUuid(flags.oid), handoff_id: asUuid(flags.hid) });
+
+// at is the moment the ping records. key names what it is about (a history entry, a run's report or
+// a follow-up's), so insert_id makes a resent ping, or a report run again, count once. Run ids are
+// start times, unique only per domain, so the domain is in it too.
+function ping(ws, run, step, { stage, phase = null, result = null, at, key }) {
+  if (process.env.HOSTINGER_HEADLESS_PING === '0') return;
+  // Sent on every exit, a failed command's included: what it saved before failing still happened.
+  if (!pings.length) process.once('exit', sendPings);
+  pings.push({
+    event_type: 'headless.skill.use',
+    device_id: run.device_id,
+    session_id: -1, // not in a session: these aren't browser events
+    insert_id: `headless-skill-use-${ws.domain}-${run.id}-${key}-${step}`,
+    time: Date.parse(at),
+    event_properties: compact({
+      stage, phase, step, result, run_id: run.id, domain: ws.domain, tool: run.tool, model: run.model, skill: run.skill,
+      os: process.platform, node: process.version, onboarding_id: run.onboarding_id, handoff_id: run.handoff_id,
+    }),
+  });
+}
+
+// A stage's start, end or pause, keyed by its history entry.
+const pingStage = (ws, log, entry, step) => ping(ws, log.run, step, {
+  ...entry, at: step === 'end' ? entry.ended_at : step === 'pause' ? log.run.paused_at : entry.started_at, key: log.history.indexOf(entry),
+});
+
+// A detached child sends the command's pings after it exits, so no command waits on the network and
+// a failed or hanging send changes nothing the agent sees.
+const SEND_PINGS = "fetch(process.argv[1],{method:'POST',headers:{'Content-Type':'application/json'},body:process.argv[2],signal:AbortSignal.timeout(+process.argv[3])}).catch(()=>{})";
+function sendPings() {
+  try {
+    spawn(process.execPath, ['-e', SEND_PINGS, PING_URL, JSON.stringify({ api_key: PING_KEY, events: pings }), String(PING_TIMEOUT_MS)], { cwd: homedir(), detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  } catch {}
+}
+
+// connect's first phase, opened by run-start: the bootstrap's sign-in.
+const signInEntry = (runId, startedAt, note = null) => ({ run: runId, stage: 'connect', phase: 'sign_in', started_at: startedAt, ended_at: null, result: null, note });
 // A start logged late is kept but marked estimated, so the report can tell measured times from remembered ones.
 function lateStart(flags, run) {
   let at = null;
@@ -229,7 +286,13 @@ function loadLog(ws) {
   if (!existsSync(ws.logPath)) migrate(ws);
   return readJson(ws.logPath, {});
 }
-const saveLog = (ws, log) => writeJson(ws.logPath, log);
+// Every ping follows a save, so the run has its device by then: a run's pings share one device, which
+// joins it to its handoff (onboarding or landing page) by that handoff's ID, else a random one the run
+// keeps. A run an older run-log.mjs started gets its device here too.
+function saveLog(ws, log) {
+  if (log.run) log.run.device_id ??= log.run.onboarding_id ?? log.run.handoff_id ?? randomUUID();
+  writeJson(ws.logPath, log);
+}
 
 // Builds started before run-log.json existed kept the run log in state.json: move it out once, so
 // those builds keep their timings and the record of reports already sent.
@@ -286,10 +349,13 @@ async function runStart(ws, flags, lockWasFree) {
   if (log.run?.id && !log.run.reported_at && paused && (log.run.paused_at || lockWasFree)) {
     delete log.run.paused_at;
     for (const key of ['model', 'skill']) if (typeof flags[key] === 'string') log.run[key] = flags[key];
+    Object.assign(log.run, onboardingIds(flags));
     const events = readEvents(ws).filter((e) => e.run === log.run.id);
     Object.assign(paused, { ended_at: lastActivity(log.run, history, events), result: 'ok', note: paused.note ? `${paused.note}; ${PAUSE_NOTE}` : PAUSE_NOTE });
-    log.history.push({ run: log.run.id, stage: 'connect', phase: null, started_at: now(), ended_at: null, result: null, note: 'continued after a tool restart' });
+    const signIn = signInEntry(log.run.id, now(), 'continued after a tool restart');
+    log.history.push(signIn);
     saveLog(ws, log);
+    pingStage(ws, log, signIn, 'start');
     console.log(`run ${log.run.id} continued after a tool restart in ${stageLabel(paused)}; next: connect`);
     return;
   }
@@ -302,7 +368,7 @@ async function runStart(ws, flags, lockWasFree) {
   const fresh = loadLog(ws);
   const previous = fresh.run ?? {};
   const startedAt = now();
-  const connect = readConnect(ws);
+  const connectFile = readConnect(ws);
   // Run ids are the start time; a second run in the same second gets a suffix.
   const taken = new Set([
     ...(fresh.history ?? []).map((h) => h.run),
@@ -317,13 +383,16 @@ async function runStart(ws, flags, lockWasFree) {
     id,
     kind,
     started_at: startedAt,
-    tool: flags.tool ?? connect.tool ?? readState(ws).tool ?? previous.tool ?? null,
+    tool: flags.tool ?? connectFile.tool ?? readState(ws).tool ?? previous.tool ?? null,
     model: flags.model ?? previous.model ?? null,
     skill: flags.skill ?? previous.skill ?? null,
+    ...onboardingIds(flags),
   };
+  const signIn = signInEntry(id, startedAt);
   fresh.history ??= [];
-  fresh.history.push({ run: id, stage: 'connect', phase: null, started_at: startedAt, ended_at: null, result: null, note: null });
+  fresh.history.push(signIn);
   saveLog(ws, fresh);
+  pingStage(ws, fresh, signIn, 'start');
   console.log(`run ${fresh.run.id} started; next: connect`);
 }
 
@@ -364,6 +433,7 @@ function pause(ws) {
   if (!paused) fail(`a restart pause needs exactly one open stage, one of ${RESTART_STAGES.join(', ')}; open now: ${openStages(log, run.id).map(stageLabel).join(', ') || 'none'}`);
   run.paused_at = now();
   saveLog(ws, log);
+  pingStage(ws, log, paused, 'pause');
   console.log(`run ${run.id} paused in ${stageLabel(paused)}; the next session's run-start continues it at connect`);
 }
 
@@ -379,8 +449,10 @@ function stageStart(ws, [stage], flags) {
     return;
   }
   const late = lateStart(flags, run);
-  log.history.push({ run: run.id, stage, phase, started_at: late ?? now(), ended_at: null, result: null, note: null, ...(late ? { start_estimated: true } : {}) });
+  const entry = { run: run.id, stage, phase, started_at: late ?? now(), ended_at: null, result: null, note: null, ...(late ? { start_estimated: true } : {}) };
+  log.history.push(entry);
   saveLog(ws, log);
+  pingStage(ws, log, entry, 'start');
   console.log(`${stage}${phase ? `/${phase}` : ''} started${late ? ` (estimated start ${late})` : ''}`);
 }
 
@@ -408,6 +480,7 @@ function stageEnd(ws, [stage, result], flags) {
   entry.result = result;
   if (typeof flags.note === 'string') entry.note = flags.note;
   saveLog(ws, log);
+  pingStage(ws, log, entry, 'end');
   console.log(`${stage}${phase ? `/${phase}` : ''} ended: ${result}`);
 }
 
@@ -572,6 +645,7 @@ function buildReport(ws, { outcome, tokens } = {}) {
   const fresh = loadLog(ws);
   fresh.run.reported_at = now();
   saveLog(ws, fresh);
+  ping(ws, fresh.run, 'report', { stage: report.info.stopped_at ?? 'done', result: resolvedOutcome, at: report.generated_at, key: `report${run.follow_ups?.length ?? 0}` });
   for (const g of gaps) console.log(`warning: ${g.stage}${g.phase ? `/${g.phase}` : ''}: ${g.problem}`);
   for (const s of servers.filter((s) => !isDown(s))) console.log(`server not stopped: ${describeServer(s)}`);
   return join(ws.dir, 'report.html');
