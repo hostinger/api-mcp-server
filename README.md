@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (424 total)
+- `hostinger-api-mcp` — unified server over every operation (426 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 10 operations for billing
@@ -88,7 +88,7 @@ This package installs the following MCP server commands:
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-hosting-mcp` — 61 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-reach-mcp` — 73 operations for reach
+- `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
 
@@ -3880,6 +3880,35 @@ set to `active` again. Saving a design does not consume AI credits.
 - **Method**: `PATCH`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/template`
 
+#### reach_profiles_list
+
+This endpoint returns all profiles available to the client, including their basic information.
+
+Profiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with
+the plan's `resource_id`; to rename one, use the rename profile endpoint.
+
+- **Method**: `GET`
+- **Path**: `/api/reach/v1/profiles`
+
+#### reach_profiles_create
+
+Create a new empty profile (workspace) on one of the customer's Reach plans.
+
+Take `resource_id` from a plan in the list profiles endpoint. A plan holds at most
+`limits.profiles_limit` profiles, and the profiles on one plan share its sending limits. Use
+this when the customer wants a separate workspace, or when every existing profile is already
+used by another site, store or sending domain. Returns the new profile's `uuid`, which the
+other Reach endpoints take as `profileUuid`.
+
+Fails with forbidden when the plan is not active or the API token is limited to one profile,
+with not found when the plan is not the customer's, and with `422` when the plan already has
+the maximum number of profiles. The new profile has no contacts, sending domain, connected
+site or store - connect them with the connect endpoints. Profiles cannot be deleted through
+the API.
+
+- **Method**: `POST`
+- **Path**: `/api/reach/v1/profiles`
+
 #### reach_profiles_connected-sending-domain
 
 Get the sending domain connected to the profile, its verification status and any suspended
@@ -3900,8 +3929,10 @@ Connect a sending domain to the profile so emails can be sent from addresses on 
 Connecting does not make the domain ready to send: check the DNS status endpoint next for
 records that are still missing. A domain the account owns or has already verified connects
 immediately. Any other domain starts a TXT ownership verification and returns `409`;
-complete the verification in Reach, then retry. Returns `422` when the profile or another
-profile already has the domain, the domain is blocked, or its ownership cannot be verified.
+complete the verification in Reach, then retry. Returns `409`
+(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to
+move it, delete it from that profile first. Returns `422` when this profile already has a
+domain, another customer has it, the domain is blocked, or its ownership cannot be verified.
 An already connected domain is never replaced.
 
 On success the sender address of draft and scheduled campaigns, and of published automation
@@ -3963,13 +3994,6 @@ not kept.
 - **Method**: `GET`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/limits`
 
-#### reach_profiles_list
-
-This endpoint returns all profiles available to the client, including their basic information.
-
-- **Method**: `GET`
-- **Path**: `/api/reach/v1/profiles`
-
 #### reach_profiles_settings
 
 Get the profile's saved sender identity and brand details.
@@ -3996,6 +4020,18 @@ a connected domain cannot be changed here. Returns the settings after the change
 - **Method**: `PATCH`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/settings`
 
+#### reach_profiles_rename
+
+Rename a profile (workspace).
+
+Take `profileUuid` from the list profiles endpoint. The name is only a label shown to the
+customer: it does not change the profile's sending domain, brand details, connected sites,
+store or contacts. To change the brand details use the update profile settings endpoint.
+Fails with not found when the profile is not the customer's.
+
+- **Method**: `PATCH`
+- **Path**: `/api/reach/v1/profiles/{profileUuid}`
+
 #### reach_integrations_connect-ecommerce-store
 
 Connect one of the customer's eCommerce stores to the profile, so Reach receives its
@@ -4004,9 +4040,10 @@ customers and orders.
 Take `store_id` from the list eCommerce stores endpoint. Fails with not found
 (`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also
 when the eCommerce service cannot be reached. Fails with a conflict
-(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when the store is connected to any profile or this
-profile already has a store - to move a store to another plan, disconnect it from the
-profile that holds it first.
+(`CONNECTED_TO_ANOTHER_PROFILE`) when the store is connected to another of the customer's
+profiles - to move it, disconnect it from that profile first - and with a conflict
+(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when this profile already has a store or another
+customer has this store.
 
 - **Method**: `POST`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/ecommerce/stores/{storeId}`
@@ -4091,9 +4128,11 @@ Connect an AI Website Builder site the customer built manually to the profile, s
 subscribers flow into Reach.
 
 Fails with not found when the customer owns no AI Website Builder site with that domain.
-Fails with `DOMAIN_ALREADY_EXISTS` when the domain is connected to any profile - to move a
-site to another plan, disconnect it from the old profile first - and with
-`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has an AI Website Builder site.
+Fails with a conflict (`CONNECTED_TO_ANOTHER_PROFILE`) when the site is connected to another
+of the customer's profiles - to move it, disconnect it from that profile first - with
+`DOMAIN_ALREADY_EXISTS` when this profile already has the site, and with
+`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has another AI Website Builder
+site.
 The eCommerce store selling on the site, if it is not connected anywhere, is connected too.
 WordPress sites and sites made with the agentic AI Website Builder cannot be connected here.
 

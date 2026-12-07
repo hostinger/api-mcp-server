@@ -4,6 +4,25 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v6.12.0 — 2026-12-07
+
+### Operations
+
+- Added `reach_profiles_create` — Create profile
+- Added `reach_profiles_rename` — Rename profile
+- Changed the description of `reach_profiles_list`
+- Changed the description of `reach_profiles_connect-sending-domain`
+- Changed the description of `reach_integrations_connect-ecommerce-store`
+- Changed the description of `reach_integrations_connect-ai-website-builder-site`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.11.0 — 2026-12-04
 
 ### Also in this release

@@ -2834,6 +2834,67 @@ export default [
     ]
   },
   {
+    "name": "reach_profiles_list",
+    "title": "List Profiles",
+    "annotations": {
+      "title": "List Profiles",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "This endpoint returns all profiles available to the client, including their basic information.\n\nProfiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with\nthe plan's `resource_id`; to rename one, use the rename profile endpoint.",
+    "method": "GET",
+    "path": "/api/reach/v1/profiles",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach"
+  },
+  {
+    "name": "reach_profiles_create",
+    "title": "Create profile",
+    "annotations": {
+      "title": "Create profile",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Create a new empty profile (workspace) on one of the customer's Reach plans.\n\nTake `resource_id` from a plan in the list profiles endpoint. A plan holds at most\n`limits.profiles_limit` profiles, and the profiles on one plan share its sending limits. Use\nthis when the customer wants a separate workspace, or when every existing profile is already\nused by another site, store or sending domain. Returns the new profile's `uuid`, which the\nother Reach endpoints take as `profileUuid`.\n\nFails with forbidden when the plan is not active or the API token is limited to one profile,\nwith not found when the plan is not the customer's, and with `422` when the plan already has\nthe maximum number of profiles. The new profile has no contacts, sending domain, connected\nsite or store - connect them with the connect endpoints. Profiles cannot be deleted through\nthe API.",
+    "method": "POST",
+    "path": "/api/reach/v1/profiles",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "resource_id": {
+          "type": "integer",
+          "description": "Resource ID of the plan, as returned by the list profiles endpoint."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain."
+        }
+      },
+      "required": [
+        "resource_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "resource_id",
+      "name"
+    ]
+  },
+  {
     "name": "reach_profiles_connected-sending-domain",
     "title": "Get connected sending domain",
     "annotations": {
@@ -2871,7 +2932,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `422` when the profile or another\nprofile already has the domain, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
+    "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
     "method": "POST",
     "path": "/api/reach/v1/profiles/{profileUuid}/domains",
     "inputSchema": {
@@ -3022,29 +3083,6 @@ export default [
       "required": [
         "profileUuid"
       ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "reach"
-  },
-  {
-    "name": "reach_profiles_list",
-    "title": "List Profiles",
-    "annotations": {
-      "title": "List Profiles",
-      "readOnlyHint": true,
-      "destructiveHint": false
-    },
-    "description": "This endpoint returns all profiles available to the client, including their basic information.",
-    "method": "GET",
-    "path": "/api/reach/v1/profiles",
-    "inputSchema": {
-      "type": "object",
-      "properties": {},
-      "required": []
     },
     "security": [
       {
@@ -3244,6 +3282,45 @@ export default [
     ]
   },
   {
+    "name": "reach_profiles_rename",
+    "title": "Rename profile",
+    "annotations": {
+      "title": "Rename profile",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Rename a profile (workspace).\n\nTake `profileUuid` from the list profiles endpoint. The name is only a label shown to the\ncustomer: it does not change the profile's sending domain, brand details, connected sites,\nstore or contacts. To change the brand details use the update profile settings endpoint.\nFails with not found when the profile is not the customer's.",
+    "method": "PATCH",
+    "path": "/api/reach/v1/profiles/{profileUuid}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "profileUuid": {
+          "type": "string",
+          "description": "Profile uuid parameter"
+        },
+        "name": {
+          "type": "string",
+          "description": "name parameter"
+        }
+      },
+      "required": [
+        "profileUuid",
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "reach",
+    "bodyParameters": [
+      "name"
+    ]
+  },
+  {
     "name": "reach_integrations_connect-ecommerce-store",
     "title": "Connect Ecommerce store",
     "annotations": {
@@ -3251,7 +3328,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Connect one of the customer's eCommerce stores to the profile, so Reach receives its\ncustomers and orders.\n\nTake `store_id` from the list eCommerce stores endpoint. Fails with not found\n(`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also\nwhen the eCommerce service cannot be reached. Fails with a conflict\n(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when the store is connected to any profile or this\nprofile already has a store - to move a store to another plan, disconnect it from the\nprofile that holds it first.",
+    "description": "Connect one of the customer's eCommerce stores to the profile, so Reach receives its\ncustomers and orders.\n\nTake `store_id` from the list eCommerce stores endpoint. Fails with not found\n(`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also\nwhen the eCommerce service cannot be reached. Fails with a conflict\n(`CONNECTED_TO_ANOTHER_PROFILE`) when the store is connected to another of the customer's\nprofiles - to move it, disconnect it from that profile first - and with a conflict\n(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when this profile already has a store or another\ncustomer has this store.",
     "method": "POST",
     "path": "/api/reach/v1/profiles/{profileUuid}/ecommerce/stores/{storeId}",
     "inputSchema": {
@@ -3490,7 +3567,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Connect an AI Website Builder site the customer built manually to the profile, so its\nsubscribers flow into Reach.\n\nFails with not found when the customer owns no AI Website Builder site with that domain.\nFails with `DOMAIN_ALREADY_EXISTS` when the domain is connected to any profile - to move a\nsite to another plan, disconnect it from the old profile first - and with\n`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has an AI Website Builder site.\nThe eCommerce store selling on the site, if it is not connected anywhere, is connected too.\nWordPress sites and sites made with the agentic AI Website Builder cannot be connected here.",
+    "description": "Connect an AI Website Builder site the customer built manually to the profile, so its\nsubscribers flow into Reach.\n\nFails with not found when the customer owns no AI Website Builder site with that domain.\nFails with a conflict (`CONNECTED_TO_ANOTHER_PROFILE`) when the site is connected to another\nof the customer's profiles - to move it, disconnect it from that profile first - with\n`DOMAIN_ALREADY_EXISTS` when this profile already has the site, and with\n`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has another AI Website Builder\nsite.\nThe eCommerce store selling on the site, if it is not connected anywhere, is connected too.\nWordPress sites and sites made with the agentic AI Website Builder cannot be connected here.",
     "method": "POST",
     "path": "/api/reach/v1/profiles/{profileUuid}/websites/website-builder",
     "inputSchema": {
