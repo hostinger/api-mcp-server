@@ -4,6 +4,15 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.4.0 — 2026-12-07
+
+### Also in this release
+
+- Release automation: `.github/workflows/build-release.yaml`
+- Documentation: `README.md`
+- Distribution manifests: `gemini-extension.json`
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v7.3.0 — 2026-12-07
 
 ### Operations

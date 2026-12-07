@@ -1,4 +1,4 @@
-# hostinger-api-mcp
+# @hostinger/mcp
 
 Model Context Protocol (MCP) server for Hostinger API.
 
@@ -126,14 +126,14 @@ Credentials are stored at:
 
 Credentials are shared across all Hostinger MCP binaries (`hostinger-api-mcp`, `hostinger-vps-mcp`, etc.).
 
-**Manual commands:**
+**Manual commands** (run them from your home folder: in a project, `npx` puts the project's `node_modules/.bin` first on `PATH`):
 
 ```bash
 # Run the OAuth sign-in flow immediately (don't wait for the first tool call)
-hostinger-api-mcp --login
+npx -y @hostinger/mcp --login
 
 # Revoke stored credentials
-hostinger-api-mcp --logout
+npx -y @hostinger/mcp --logout
 ```
 
 **HTTP transport note:** OAuth sign-in is not supported in `--http` mode. Set `HOSTINGER_API_TOKEN` before using `--http`.
@@ -169,14 +169,14 @@ The server can use standard input / output (stdio) transport (default). This pro
 
 #### Streamable HTTP Transport
 
-The server can use HTTP streaming transport. This provides bidirectional streaming over HTTP:
+The server can use HTTP streaming transport. This provides bidirectional streaming over HTTP. Start it from your home folder, as with the commands above:
 
 ```bash
 # Default HTTP transport on localhost:8100
-hostinger-api-mcp --http
+npx -y @hostinger/mcp --http
 
 # Specify custom host and port
-hostinger-api-mcp --http --host 0.0.0.0 --port 8150
+npx -y @hostinger/mcp --http --host 0.0.0.0 --port 8150
 ```
 
 #### Command Line Options
