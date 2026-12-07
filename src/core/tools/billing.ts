@@ -258,6 +258,59 @@ const tools: OpenApiTool[] = [
     "group": "billing"
   },
   {
+    "name": "billing_promotions_claim",
+    "title": "Claim promotion",
+    "annotations": {
+      "title": "Claim promotion",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Claims a promotion for the current account and creates a trial subscription.\nThis creates a real subscription; confirm with the user before calling.\n\nUse a `code` from the [claimable promotion list endpoint](#tag/billing-promotions).\nAn invalid, expired or fully redeemed code, or one this account has already claimed\nas many times as the promotion allows, is rejected with `422`.\n\nThe response is the new trial subscription; `trial_ends_at` is when the trial ends.\nIt then also appears in the [subscription list endpoint](#tag/billing-subscriptions).\n\nUse this endpoint to start a free trial from a promotion.",
+    "method": "POST",
+    "path": "/api/billing/v1/promotions/{promotionCode}/claim",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "promotionCode": {
+          "type": "string",
+          "description": "Promotion code, the `code` of a promotion from the claimable promotion list"
+        }
+      },
+      "required": [
+        "promotionCode"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "billing"
+  },
+  {
+    "name": "billing_promotions_claimable",
+    "title": "Get claimable promotion list",
+    "annotations": {
+      "title": "Get claimable promotion list",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns trial promotions the current account can claim right now.\nUse the `code` with the [claim promotion endpoint](#tag/billing-promotions).\n\nReturns at most 20 promotions, newest first. Each call checks a limited number of promotions,\nso the list can be incomplete, or empty while claimable promotions exist.\n\nUse this endpoint to find free trials available to your account.",
+    "method": "GET",
+    "path": "/api/billing/v1/promotions",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "billing"
+  },
+  {
     "name": "billing_subscriptions_list",
     "title": "Get subscription list",
     "annotations": {

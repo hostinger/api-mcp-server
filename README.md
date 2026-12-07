@@ -78,10 +78,10 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (427 total)
+- `hostinger-api-mcp` — unified server over every operation (429 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
-- `hostinger-billing-mcp` — 10 operations for billing
+- `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 10 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 33 operations for ecommerce
@@ -819,6 +819,36 @@ Use this endpoint to view available payment options before creating orders.
 
 - **Method**: `GET`
 - **Path**: `/api/billing/v1/payment-methods`
+
+#### billing_promotions_claim
+
+Claims a promotion for the current account and creates a trial subscription.
+This creates a real subscription; confirm with the user before calling.
+
+Use a `code` from the [claimable promotion list endpoint](#tag/billing-promotions).
+An invalid, expired or fully redeemed code, or one this account has already claimed
+as many times as the promotion allows, is rejected with `422`.
+
+The response is the new trial subscription; `trial_ends_at` is when the trial ends.
+It then also appears in the [subscription list endpoint](#tag/billing-subscriptions).
+
+Use this endpoint to start a free trial from a promotion.
+
+- **Method**: `POST`
+- **Path**: `/api/billing/v1/promotions/{promotionCode}/claim`
+
+#### billing_promotions_claimable
+
+Returns trial promotions the current account can claim right now.
+Use the `code` with the [claim promotion endpoint](#tag/billing-promotions).
+
+Returns at most 20 promotions, newest first. Each call checks a limited number of promotions,
+so the list can be incomplete, or empty while claimable promotions exist.
+
+Use this endpoint to find free trials available to your account.
+
+- **Method**: `GET`
+- **Path**: `/api/billing/v1/promotions`
 
 #### billing_subscriptions_list
 
