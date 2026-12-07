@@ -9266,6 +9266,36 @@ export default [
     ]
   },
   {
+    "name": "hosting_jobs_status",
+    "title": "Get job status",
+    "annotations": {
+      "title": "Get job status",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Get the status of a queued operation by its `job_id`. An endpoint that queues an\noperation, such as `Update WordPress core` or `Toggle maintenance mode`, returns the\n`job_id` in its 202 response, or in its 409 response when the same operation is already\nqueued or running.\n\n`status` moves from `queued` to `running`, then ends as `succeeded` or `failed`. Poll\nevery few seconds until it is `succeeded` or `failed`. A `failed` job carries the reason\nin `error.message`.\n\nThe status stays available for a limited time after the operation finishes. After that,\nand for an unknown job ID, the endpoint returns 404.",
+    "method": "GET",
+    "path": "/api/hosting/v1/jobs/{job_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "description": "Job ID returned when the operation was started"
+        }
+      },
+      "required": [
+        "job_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_nodejs_list-builds",
     "title": "List NodeJS builds",
     "annotations": {
@@ -19777,7 +19807,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update\njob has been queued.",
+    "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/update",
     "inputSchema": {
@@ -19965,7 +19995,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
     "method": "PATCH",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle",
     "inputSchema": {

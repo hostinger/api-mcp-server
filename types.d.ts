@@ -5091,6 +5091,29 @@ to it.
   };
 
   /**
+   * Get the status of a queued operation by its `job_id`. An endpoint that queues an
+operation, such as `Update WordPress core` or `Toggle maintenance mode`, returns the
+`job_id` in its 202 response, or in its 409 response when the same operation is already
+queued or running.
+
+`status` moves from `queued` to `running`, then ends as `succeeded` or `failed`. Poll
+every few seconds until it is `succeeded` or `failed`. A `failed` job carries the reason
+in `error.message`.
+
+The status stays available for a limited time after the operation finishes. After that,
+and for an unknown job ID, the endpoint returns 404.
+   */
+  "hosting_jobs_status": {
+    params: {
+      /**
+       * Job ID returned when the operation was started
+       */
+      job_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve a paginated list of Node.js build processes for a specific website.
 
 Each build represents a single run of the Node.js build pipeline. Use the `states`
@@ -11301,8 +11324,12 @@ specific version).
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
-This operation is asynchronous: a successful response only means the update
-job has been queued.
+This operation is asynchronous: the 202 response means the update is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.
+
+Returns 409 with a `job_id` while a core update of the same installation is already
+queued or running. Poll that job until it finishes, then retry the request.
    */
   "wordpress_installations_update-core": {
     params: {
@@ -11412,6 +11439,13 @@ based on the `enabled` flag.
 
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the change is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.
+
+Returns 409 with a `job_id` while a maintenance mode change of the same installation
+is already queued or running. Poll that job until it finishes, then retry the request.
    */
   "wordpress_maintenance_toggle": {
     params: {

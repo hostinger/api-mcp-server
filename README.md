@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (426 total)
+- `hostinger-api-mcp` — unified server over every operation (427 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 10 operations for billing
@@ -86,7 +86,7 @@ This package installs the following MCP server commands:
 - `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 33 operations for ecommerce
 - `hostinger-gpu-mcp` — 12 operations for gpu
-- `hostinger-hosting-mcp` — 61 operations for hosting
+- `hostinger-hosting-mcp` — 62 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
@@ -2468,6 +2468,23 @@ to it.
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/headless/agent-reports`
+
+#### hosting_jobs_status
+
+Get the status of a queued operation by its `job_id`. An endpoint that queues an
+operation, such as `Update WordPress core` or `Toggle maintenance mode`, returns the
+`job_id` in its 202 response, or in its 409 response when the same operation is already
+queued or running.
+
+`status` moves from `queued` to `running`, then ends as `succeeded` or `failed`. Poll
+every few seconds until it is `succeeded` or `failed`. A `failed` job carries the reason
+in `error.message`.
+
+The status stays available for a limited time after the operation finishes. After that,
+and for an unknown job ID, the endpoint returns 404.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/jobs/{job_id}`
 
 #### hosting_nodejs_list-environment-variables
 
@@ -5185,8 +5202,12 @@ specific version).
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
-This operation is asynchronous: a successful response only means the update
-job has been queued.
+This operation is asynchronous: the 202 response means the update is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.
+
+Returns 409 with a `job_id` while a core update of the same installation is already
+queued or running. Poll that job until it finishes, then retry the request.
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/update`
@@ -5238,6 +5259,13 @@ based on the `enabled` flag.
 
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the change is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.
+
+Returns 409 with a `job_id` while a maintenance mode change of the same installation
+is already queued or running. Poll that job until it finishes, then retry the request.
 
 - **Method**: `PATCH`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle`

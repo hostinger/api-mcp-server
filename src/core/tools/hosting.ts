@@ -2815,6 +2815,36 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "hosting_jobs_status",
+    "title": "Get job status",
+    "annotations": {
+      "title": "Get job status",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Get the status of a queued operation by its `job_id`. An endpoint that queues an\noperation, such as `Update WordPress core` or `Toggle maintenance mode`, returns the\n`job_id` in its 202 response, or in its 409 response when the same operation is already\nqueued or running.\n\n`status` moves from `queued` to `running`, then ends as `succeeded` or `failed`. Poll\nevery few seconds until it is `succeeded` or `failed`. A `failed` job carries the reason\nin `error.message`.\n\nThe status stays available for a limited time after the operation finishes. After that,\nand for an unknown job ID, the endpoint returns 404.",
+    "method": "GET",
+    "path": "/api/hosting/v1/jobs/{job_id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "description": "Job ID returned when the operation was started"
+        }
+      },
+      "required": [
+        "job_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_nodejs_list-builds",
     "title": "List NodeJS builds",
     "annotations": {

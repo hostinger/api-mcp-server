@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.0.0 — 2026-12-07
+
+### Operations
+
+- Added `hosting_jobs_status` — Get job status
+- Changed the description of `wordpress_installations_update-core`
+- Changed the description of `wordpress_maintenance_toggle`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v6.12.0 — 2026-12-07
 
 ### Operations
