@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.hostinger/hostinger-api-mcp",
   "title": "Hostinger",
-  "description": "MCP server for Hostinger API",
+  "description": "Manage Hostinger domains, hosting and VPS. Hosted server: mcp.hostinger.com (OAuth).",
   "websiteUrl": "https://www.hostinger.com/connector",
   "icons": [
     {
@@ -17,12 +17,12 @@
     "url": "https://github.com/hostinger/api-mcp-server",
     "source": "github"
   },
-  "version": "7.2.0",
+  "version": "7.2.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@hostinger/mcp",
-      "version": "7.2.0",
+      "version": "7.2.1",
       "transport": {
         "type": "stdio"
       },

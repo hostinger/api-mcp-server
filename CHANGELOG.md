@@ -4,6 +4,14 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.2.1 — 2026-12-07
+
+### Also in this release
+
+- Dependencies: `package.json`
+- Distribution manifests: `server.json`
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v7.2.0 — 2026-12-07
 
 ### Also in this release
