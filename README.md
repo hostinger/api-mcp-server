@@ -78,13 +78,14 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (429 total)
+- `hostinger-api-mcp` — unified server over every operation (430 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 10 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 33 operations for ecommerce
+- `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-hosting-mcp` — 62 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
@@ -1964,6 +1965,28 @@ List your store's subscriptions for external automation systems, without signing
 
 - **Method**: `GET`
 - **Path**: `/api/ecommerce/v1/stores/{store_id}/webhooks`
+
+### `hostinger-feedback-mcp`
+
+#### changelog_list-entries
+
+What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.
+
+- **Method**: `custom`
+- **Path**: `custom`
+
+#### feedback_agent_submit
+
+Sends feedback about Hostinger tools to the Hostinger team: a tool that failed or returned
+something wrong, a missing tool or option, a confusing response, wrong instructions, or
+something that worked well. Send one item per call, when it happens.
+
+Write the message in your own words. Do not include quotes, file contents, credentials,
+or personal data. The feedback is linked to the authenticated account, so do not add
+account details.
+
+- **Method**: `POST`
+- **Path**: `/api/feedback/v1/agent-feedback`
 
 ### `hostinger-gpu-mcp`
 

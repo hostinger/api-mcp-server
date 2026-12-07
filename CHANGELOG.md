@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.3.0 — 2026-12-07
+
+### Operations
+
+- Added `feedback_agent_submit` — Submit agent feedback
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`, `package.json`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+- Server entry points: `src/servers/feedback.js`, `src/servers/feedback.ts`
+
 ## v7.2.1 — 2026-12-07
 
 ### Also in this release

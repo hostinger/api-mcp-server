@@ -3626,6 +3626,33 @@ store currency. Returns the created variant.
   };
 
   /**
+   * Sends feedback about Hostinger tools to the Hostinger team: a tool that failed or returned
+something wrong, a missing tool or option, a confusing response, wrong instructions, or
+something that worked well. Send one item per call, when it happens.
+
+Write the message in your own words. Do not include quotes, file contents, credentials,
+or personal data. The feedback is linked to the authenticated account, so do not add
+account details.
+   */
+  "feedback_agent_submit": {
+    params: {
+      /**
+       * What kind of feedback this is
+       */
+      category: string;
+      /**
+       * Name of the Hostinger tool the feedback is about, if it is about one
+       */
+      tool?: string;
+      /**
+       * The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data.
+       */
+      message: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve detailed information about a specified GPU instance, including its SSH keys.
 
 Use this endpoint to follow the instance `status` after creating or deleting it.

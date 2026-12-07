@@ -6834,6 +6834,58 @@ const tools: OpenApiTool[] = [
     "group": "ecommerce"
   },
   {
+    "name": "feedback_agent_submit",
+    "title": "Submit agent feedback",
+    "annotations": {
+      "title": "Submit agent feedback",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Sends feedback about Hostinger tools to the Hostinger team: a tool that failed or returned\nsomething wrong, a missing tool or option, a confusing response, wrong instructions, or\nsomething that worked well. Send one item per call, when it happens.\n\nWrite the message in your own words. Do not include quotes, file contents, credentials,\nor personal data. The feedback is linked to the authenticated account, so do not add\naccount details.",
+    "method": "POST",
+    "path": "/api/feedback/v1/agent-feedback",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "description": "What kind of feedback this is",
+          "enum": [
+            "bug",
+            "missing_feature",
+            "confusing",
+            "wrong_docs",
+            "praise",
+            "other"
+          ]
+        },
+        "tool": {
+          "type": "string",
+          "description": "Name of the Hostinger tool the feedback is about, if it is about one"
+        },
+        "message": {
+          "type": "string",
+          "description": "The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data."
+        }
+      },
+      "required": [
+        "category",
+        "message"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "feedback",
+    "bodyParameters": [
+      "category",
+      "tool",
+      "message"
+    ]
+  },
+  {
     "name": "gpu_instances_get",
     "title": "Get instance details",
     "annotations": {
