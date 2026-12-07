@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.5.0 — 2026-12-07
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`
+- Server instructions: 4 files
+
 ## v7.4.0 — 2026-12-07
 
 ### Also in this release
