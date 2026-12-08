@@ -7518,6 +7518,47 @@ requests are rate limited upstream.
   };
 
   /**
+   * Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.
+
+Use this endpoint to choose a location before setting up a virtual machine.
+   */
+  "managed-apps_data-centers_list": {
+    params: {
+
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.
+
+Use this endpoint to follow the virtual machine `state` and `action_lock`.
+   */
+  "managed-apps_virtual-machines_get": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,
+IP addresses and installed apps. Virtual machines waiting for setup are included in the `initial` state,
+and destroyed ones stay listed in the `destroyed` state.
+
+Use this endpoint to find a virtual machine and the app running on it.
+   */
+  "managed-apps_virtual-machines_list": {
+    params: {
+
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Get a single automation with the counts of contacts that entered it, are moving through it,
 finished it or failed on the way.
 

@@ -1,6 +1,6 @@
 {
   "name": "@hostinger/mcp",
-  "version": "7.7.1",
+  "version": "7.8.0",
   "mcpName": "io.github.hostinger/hostinger-api-mcp",
   "description": "Manage Hostinger domains, hosting and VPS. Hosted server: mcp.hostinger.com (OAuth).",
   "repository": {
@@ -29,6 +29,7 @@
     "hostinger-gpu-mcp": "./src/servers/gpu.js",
     "hostinger-hosting-mcp": "./src/servers/hosting.js",
     "hostinger-mail-mcp": "./src/servers/mail.js",
+    "hostinger-managed-apps-mcp": "./src/servers/managed-apps.js",
     "hostinger-reach-mcp": "./src/servers/reach.js",
     "hostinger-vps-mcp": "./src/servers/vps.js",
     "hostinger-wordpress-mcp": "./src/servers/wordpress.js",

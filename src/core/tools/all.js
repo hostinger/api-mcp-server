@@ -13147,6 +13147,82 @@ export default [
     "group": "mail"
   },
   {
+    "name": "managed-apps_data-centers_list",
+    "title": "List data centers",
+    "annotations": {
+      "title": "List data centers",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.\n\nUse this endpoint to choose a location before setting up a virtual machine.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/data-centers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_virtual-machines_get",
+    "title": "Get virtual machine",
+    "annotations": {
+      "title": "Get virtual machine",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.\n\nUse this endpoint to follow the virtual machine `state` and `action_lock`.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_virtual-machines_list",
+    "title": "List virtual machines",
+    "annotations": {
+      "title": "List virtual machines",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,\nIP addresses and installed apps. Virtual machines waiting for setup are included in the `initial` state,\nand destroyed ones stay listed in the `destroyed` state.\n\nUse this endpoint to find a virtual machine and the app running on it.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "reach_automations_get",
     "title": "Get automation details",
     "annotations": {

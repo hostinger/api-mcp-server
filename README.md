@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (430 total)
+- `hostinger-api-mcp` — unified server over every operation (433 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -89,6 +89,7 @@ This package installs the following MCP server commands:
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-hosting-mcp` — 62 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
+- `hostinger-managed-apps-mcp` — 4 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3334,6 +3335,44 @@ requests are rate limited upstream.
 
 - **Method**: `POST`
 - **Path**: `/api/mail/v1/webhooks/{webhookId}/test`
+
+### `hostinger-managed-apps-mcp`
+
+#### changelog_list-entries
+
+What's new and what's coming at Hostinger: list entries of the public Hostinger changelog (release notes, product updates, recent changes, new features and improvements) and of the public roadmap (upcoming features not released yet). Released entries come newest first; upcoming items come soonest expected release first. Reads released changelog entries by default; pick upcoming for the roadmap or all for both. Filter by product or date. Each entry has its title, summary, product, URL, status (released or upcoming), and plan when the entry states one; released entries have their date, upcoming items their expected release date when set. Needs no API token.
+
+- **Method**: `custom`
+- **Path**: `custom`
+
+#### managed-apps_data-centers_list
+
+Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.
+
+Use this endpoint to choose a location before setting up a virtual machine.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/data-centers`
+
+#### managed-apps_virtual-machines_get
+
+Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.
+
+Use this endpoint to follow the virtual machine `state` and `action_lock`.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}`
+
+#### managed-apps_virtual-machines_list
+
+Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,
+IP addresses and installed apps. Virtual machines waiting for setup are included in the `initial` state,
+and destroyed ones stay listed in the `destroyed` state.
+
+Use this endpoint to find a virtual machine and the app running on it.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines`
 
 ### `hostinger-reach-mcp`
 
