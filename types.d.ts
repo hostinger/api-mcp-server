@@ -7518,6 +7518,44 @@ requests are rate limited upstream.
   };
 
   /**
+   * Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
+project name, state and catalog app.
+
+Use this endpoint to find the `project_name` of an installed app.
+   */
+  "managed-apps_applications_list": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Read an installed app's docker-compose.yaml and current .env from its virtual machine.
+Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
+come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+The virtual machine must be running.
+
+Use this endpoint to review an app's configuration before changing it.
+   */
+  "managed-apps_applications_settings": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.
 
 Use this endpoint to choose a location before setting up a virtual machine.
@@ -7554,6 +7592,27 @@ Use this endpoint to find a virtual machine and the app running on it.
   "managed-apps_virtual-machines_list": {
     params: {
 
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.
+A value is `null` when no data was collected for that interval.
+
+Use this endpoint to check whether an app is short of CPU, memory or disk.
+   */
+  "managed-apps_virtual-machines_metrics": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Trailing time range: `daily` (last 24 hours, 10-minute points), `weekly` (last 7 days, 1-hour points),
+`monthly` (last 30 days, 1-hour points) or `6months` (last 180 days, 1-day points)
+       */
+      period: string;
     };
     response: any; // Response structure will depend on the API
   };

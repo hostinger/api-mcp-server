@@ -1,6 +1,6 @@
 {
   "name": "@hostinger/mcp",
-  "version": "7.8.1",
+  "version": "7.9.0",
   "mcpName": "io.github.hostinger/hostinger-api-mcp",
   "description": "Manage Hostinger domains, hosting and VPS. Hosted server: mcp.hostinger.com (OAuth).",
   "repository": {

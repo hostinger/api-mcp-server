@@ -13167,6 +13167,71 @@ const tools: OpenApiTool[] = [
     "group": "mail"
   },
   {
+    "name": "managed-apps_applications_list",
+    "title": "List applications",
+    "annotations": {
+      "title": "List applications",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose\nproject name, state and catalog app.\n\nUse this endpoint to find the `project_name` of an installed app.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_settings",
+    "title": "Get application settings",
+    "annotations": {
+      "title": "Get application settings",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_data-centers_list",
     "title": "List data centers",
     "annotations": {
@@ -13234,6 +13299,47 @@ const tools: OpenApiTool[] = [
       "type": "object",
       "properties": {},
       "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_virtual-machines_metrics",
+    "title": "Get virtual machine metrics",
+    "annotations": {
+      "title": "Get virtual machine metrics",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.\nA value is `null` when no data was collected for that interval.\n\nUse this endpoint to check whether an app is short of CPU, memory or disk.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "period": {
+          "type": "string",
+          "description": "Trailing time range: `daily` (last 24 hours, 10-minute points), `weekly` (last 7 days, 1-hour points),\n`monthly` (last 30 days, 1-hour points) or `6months` (last 180 days, 1-day points)",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "6months"
+          ]
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "period"
+      ]
     },
     "security": [
       {

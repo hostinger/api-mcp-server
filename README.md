@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (433 total)
+- `hostinger-api-mcp` — unified server over every operation (436 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -89,7 +89,7 @@ This package installs the following MCP server commands:
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-hosting-mcp` — 62 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 4 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 7 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3345,6 +3345,28 @@ What's new and what's coming at Hostinger: list entries of the public Hostinger 
 - **Method**: `custom`
 - **Path**: `custom`
 
+#### managed-apps_applications_list
+
+Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
+project name, state and catalog app.
+
+Use this endpoint to find the `project_name` of an installed app.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications`
+
+#### managed-apps_applications_settings
+
+Read an installed app's docker-compose.yaml and current .env from its virtual machine.
+Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
+come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+The virtual machine must be running.
+
+Use this endpoint to review an app's configuration before changing it.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}`
+
 #### managed-apps_data-centers_list
 
 Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.
@@ -3373,6 +3395,16 @@ Use this endpoint to find a virtual machine and the app running on it.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines`
+
+#### managed-apps_virtual-machines_metrics
+
+Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.
+A value is `null` when no data was collected for that interval.
+
+Use this endpoint to check whether an app is short of CPU, memory or disk.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics`
 
 ### `hostinger-reach-mcp`
 

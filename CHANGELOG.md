@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.9.0 — 2026-12-08
+
+### Operations
+
+- Added `managed-apps_applications_list` — List applications
+- Added `managed-apps_applications_settings` — Get application settings
+- Added `managed-apps_virtual-machines_metrics` — Get virtual machine metrics
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v7.8.1 — 2026-12-08
 
 ### Also in this release
