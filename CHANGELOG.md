@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.8.1 — 2026-12-08
+
+### Also in this release
+
+- Bundled agent skills: `skills/deploy-to-hosting/SKILL.md`, `skills/headless/VERSION`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v7.8.0 — 2026-12-08
 
 ### Operations
