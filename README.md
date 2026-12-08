@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (444 total)
+- `hostinger-api-mcp` — unified server over every operation (448 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -90,7 +90,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 63 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 7 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 11 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3514,6 +3514,25 @@ What's new and what's coming at Hostinger: list entries of the public Hostinger 
 - **Method**: `custom`
 - **Path**: `custom`
 
+#### managed-apps_actions_get
+
+Retrieve one action run on a Managed apps virtual machine, with its state.
+
+Use this endpoint to follow an action you started until it reaches `success` or `error`.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions/{actionId}`
+
+#### managed-apps_actions_list
+
+Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and
+changes, newest first, 50 per page, each with its state.
+
+Use this endpoint to see what happened to a virtual machine and whether its last change finished.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions`
+
 #### managed-apps_applications_list
 
 Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
@@ -3535,6 +3554,26 @@ Use this endpoint to review an app's configuration before changing it.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}`
+
+#### managed-apps_catalog_get
+
+Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated
+for this virtual machine, such as a fresh access key, or the catalog default.
+
+Use this endpoint to see which variables an app needs before deploying it.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}`
+
+#### managed-apps_catalog_list
+
+Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every
+virtual machine.
+
+Use this endpoint to choose an app and find its catalog app ID.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog`
 
 #### managed-apps_data-centers_list
 

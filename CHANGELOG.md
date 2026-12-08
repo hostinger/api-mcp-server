@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.12.0 — 2026-12-08
+
+### Operations
+
+- Added `managed-apps_actions_get` — Get action
+- Added `managed-apps_actions_list` — List actions
+- Added `managed-apps_catalog_get` — Get catalog app
+- Added `managed-apps_catalog_list` — List catalog apps
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v7.11.0 — 2026-12-08
 
 ### Operations

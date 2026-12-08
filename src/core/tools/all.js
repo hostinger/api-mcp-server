@@ -13482,6 +13482,75 @@ export default [
     "group": "mail"
   },
   {
+    "name": "managed-apps_actions_get",
+    "title": "Get action",
+    "annotations": {
+      "title": "Get action",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve one action run on a Managed apps virtual machine, with its state.\n\nUse this endpoint to follow an action you started until it reaches `success` or `error`.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions/{actionId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "actionId": {
+          "type": "integer",
+          "description": "Action ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "actionId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_actions_list",
+    "title": "List actions",
+    "annotations": {
+      "title": "List actions",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and\nchanges, newest first, 50 per page, each with its state.\n\nUse this endpoint to see what happened to a virtual machine and whether its last change finished.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Page number"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_applications_list",
     "title": "List applications",
     "annotations": {
@@ -13537,6 +13606,71 @@ export default [
       "required": [
         "virtualMachineId",
         "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_catalog_get",
+    "title": "Get catalog app",
+    "annotations": {
+      "title": "Get catalog app",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated\nfor this virtual machine, such as a fresh access key, or the catalog default.\n\nUse this endpoint to see which variables an app needs before deploying it.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "catalogApplicationId": {
+          "type": "integer",
+          "description": "Catalog app ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "catalogApplicationId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_catalog_list",
+    "title": "List catalog apps",
+    "annotations": {
+      "title": "List catalog apps",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every\nvirtual machine.\n\nUse this endpoint to choose an app and find its catalog app ID.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
       ]
     },
     "security": [

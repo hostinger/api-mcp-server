@@ -7757,6 +7757,45 @@ requests are rate limited upstream.
   };
 
   /**
+   * Retrieve one action run on a Managed apps virtual machine, with its state.
+
+Use this endpoint to follow an action you started until it reaches `success` or `error`.
+   */
+  "managed-apps_actions_get": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Action ID
+       */
+      actionId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and
+changes, newest first, 50 per page, each with its state.
+
+Use this endpoint to see what happened to a virtual machine and whether its last change finished.
+   */
+  "managed-apps_actions_list": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Page number
+       */
+      page?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
 project name, state and catalog app.
 
@@ -7790,6 +7829,42 @@ Use this endpoint to review an app's configuration before changing it.
        * Docker Compose project name of the installed app
        */
       projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated
+for this virtual machine, such as a fresh access key, or the catalog default.
+
+Use this endpoint to see which variables an app needs before deploying it.
+   */
+  "managed-apps_catalog_get": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Catalog app ID
+       */
+      catalogApplicationId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every
+virtual machine.
+
+Use this endpoint to choose an app and find its catalog app ID.
+   */
+  "managed-apps_catalog_list": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
     };
     response: any; // Response structure will depend on the API
   };
