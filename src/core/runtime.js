@@ -22,7 +22,7 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import { Zip, ZipDeflate } from "fflate";
-import { META_TOOLS, searchOperations, renderSearch, findOperation, runSteps } from "./catalog.js";
+import { META_TOOLS, searchOperations, renderSearch, findOperation, checkSteps, runSteps } from "./catalog.js";
 
 /**
  * An upstream API call that came back as a failure. Carries the status and the
@@ -135,7 +135,7 @@ class MCPServer {
    * This runs before the server is connected, so don't log here
    */
   initializeTools() {
-    // The operations are the catalog behind search/execute; they are not listed as tools.
+    // The operations are the catalog behind search and the execute tools; they are not listed as tools.
     for (const tool of this.toolList) {
       this.operations.set(tool.name, tool);
     }
@@ -192,14 +192,17 @@ class MCPServer {
           return { content: [{ type: "text", text: renderSearch(args.query, results) }] };
         }
 
-        if (name === 'execute') {
-          const result = await this.executeOperation(args.operation, args.params ?? {});
+        // execute-<tier> and multi-execute-<tier> run operations at or below <tier>.
+        const tier = name.slice(name.lastIndexOf('-') + 1);
+        if (name.startsWith('execute-')) {
+          const result = await this.executeOperation(args.operation, args.params ?? {}, tier);
           return { content: [{ type: "text", text: JSON.stringify(result) }] };
         }
 
-        const batch = await runSteps(
+        // A batch with a step above the tool's tier is refused before any step runs.
+        const batch = checkSteps(this.operations, args.steps, tier) ?? await runSteps(
           args.steps,
-          (operation, params) => this.executeOperation(operation, params),
+          (operation, params) => this.executeOperation(operation, params, tier),
           (error) => this.formatToolError(error),
         );
         return {
@@ -269,11 +272,12 @@ class MCPServer {
   }
 
   /**
-   * Look an operation up in the catalog, check its required params, and run it
-   * as either a custom tool or a plain API call.
+   * Look an operation up in the catalog, check it is within the calling tool's
+   * tier (ceiling) and has its required params, and run it as either a custom
+   * tool or a plain API call.
    */
-  async executeOperation(operation, params) {
-    const tool = findOperation(this.operations, operation, params);
+  async executeOperation(operation, params, ceiling) {
+    const tool = findOperation(this.operations, operation, params, ceiling);
     if (tool.hidden) {
       this.log('warning', `Operation ${tool.name} is hidden from search and will be removed in a future release`);
     }
@@ -1595,7 +1599,7 @@ class MCPServer {
       skipped,
       ...('cachelessMode' in applied ? { note: 'cachelessMode takes effect in the background within a few minutes; hosting_websites_get-settings shows it once applied.' } : {}),
     };
-    // A failed setting is a tool error carrying the same JSON, so execute reports it and a
+    // A failed setting is a tool error carrying the same JSON, so an execute tool reports it and a
     // multi-execute batch stops at this step.
     if (failed) {
       throw new Error(JSON.stringify(result));
@@ -1722,7 +1726,7 @@ class MCPServer {
     }
 
     const result = { domain, applied, failed, skipped, ...(inProgress ? { inProgress } : {}) };
-    // A failed step is a tool error carrying the same JSON, so execute reports it and a
+    // A failed step is a tool error carrying the same JSON, so an execute tool reports it and a
     // multi-execute batch stops at this step.
     if (failed) {
       throw new Error(JSON.stringify(result));

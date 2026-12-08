@@ -10,7 +10,7 @@ The old host keeps serving the site until the copy on Hostinger is proven to wor
 ## Calling the operations
 
 - Read the `inputSchema` that `search` returns before the first call of each operation. If a name below is rejected as unknown, `search` for what the step does (e.g. "import wordpress").
-- Batch reads with `multi-execute`. Batches chain operations from one server only — the Hostinger Connector runs `hosting`, `wordpress`, `agency-hosting`, `domains` and `dns` as separate servers.
+- Batch reads with `multi-execute-read`. Batches chain operations from one server only — the Hostinger Connector runs `hosting`, `wordpress`, `agency-hosting`, `domains` and `dns` as separate servers.
 - Imports and deploys overwrite the target website's contents; confirm the target before each one.
 
 ## 1. What is being moved

@@ -4,6 +4,16 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.0.0 — 2026-12-08
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: 18 files
+- Request handling and authentication: 4 files
+- Server instructions: 4 files
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v7.13.1 — 2026-12-08
 
 ### Operations

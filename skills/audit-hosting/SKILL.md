@@ -10,7 +10,7 @@ Read-only from start to finish. The output is a report; every fix is a separate,
 ## Calling the operations
 
 - Read the `inputSchema` that `search` returns before the first call of each operation. If a name below is rejected as unknown, `search` for what the step does (e.g. "ssl status").
-- Batch reads with `multi-execute`, up to 20 steps a batch. Batches chain operations from one server only — the Hostinger Connector runs `hosting`, `wordpress`, `agency-hosting` and `billing` as separate servers. When a product group is switched off, skip its checks and say which were skipped.
+- Batch reads with `multi-execute-read`, up to 20 steps a batch. Batches chain operations from one server only — the Hostinger Connector runs `hosting`, `wordpress`, `agency-hosting` and `billing` as separate servers. When a product group is switched off, skip its checks and say which were skipped.
 - Page every list until `meta.total` is covered.
 - Leave `hosting_php_get` out — it is large and says nothing about account health.
 

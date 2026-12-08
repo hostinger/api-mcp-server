@@ -11,7 +11,7 @@ serves the result. **Out:** `deploy.json`.
 
 This is an **instance-barrier** step: run it only after `provision.status == "completed"` and validate
 has passed (on a first deploy that includes its dependency audit, even when the rest of validate is
-skipped). All operations go through the connector (`execute`).
+skipped). All operations go through the connector (its `execute-*` tools).
 
 > **Connected to the hosted server (`mcp.hostinger.com`)?** Its `hosting_deploy` deploys Git
 > repositories only and cannot read a local `path`. Run this step through the local

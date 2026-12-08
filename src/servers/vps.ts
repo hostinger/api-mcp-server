@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/vps.js';
 
-startServer({ name: 'hostinger-vps-mcp', version: '7.13.1', tools });
+startServer({ name: 'hostinger-vps-mcp', version: '8.0.0', tools });

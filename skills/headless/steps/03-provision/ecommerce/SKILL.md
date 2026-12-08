@@ -35,7 +35,7 @@ Provision a **Hostinger Ecommerce** backend for `<domain>` and prove it is ready
 > `ecommerce_stores_list` — before proceeding.
 > The authoritative, always-current build guide is `ecommerce_miscellaneous_custom-storefront-setup-instructions` — read it once per build.
 
-All website-lifecycle calls go through the `hosting` connector (`execute`); all store calls through the
+All website-lifecycle calls go through the `hosting` connector (its `execute-*` tools); all store calls through the
 `hostinger-ecommerce` MCP.
 
 ## Step 1 — The headless website (frontend host)

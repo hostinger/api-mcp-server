@@ -17,7 +17,7 @@ frontend that the frontend step builds and the deploy step ships as a Node.js ap
 > PocketBase build, and never install WordPress at `/cms`: Hostinger refuses a PocketBase backend on a
 > headless WordPress site. The app owns every route except `/api` and `/_`.
 
-All website operations below go through the Hostinger connector (`execute`). Read each operation's
+All website operations below go through the Hostinger connector (its `execute-*` tools). Read each operation's
 `inputSchema` (from `search`) before its first call.
 
 > **Fire vs join (background provision).** For a **fresh site**, the fire half is Step 2's

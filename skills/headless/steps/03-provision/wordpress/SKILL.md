@@ -9,7 +9,7 @@ Create the headless WordPress backend for `<domain>` and prove it is ready. One 
 every headless site out identically: WordPress in `public_html/cms`, Hostinger AI Assistant + MCP
 adapter, site marked `headless`. **Out:** `site.json`.
 
-All operations below go through the Hostinger connector (`execute`).
+All operations below go through the Hostinger connector (its `execute-*` tools).
 
 > **Fire vs join (background provision).** Step 1, plus the queuing call — `hosting_websites_create`
 > for a fresh site (Step 2) **or** `wordpress_installations_install` to swap an empty headless shell

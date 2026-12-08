@@ -18,7 +18,7 @@ The hosted server accepts only OAuth sign-in, not API tokens. For CI, scripts or
 claude mcp add --transport http hostinger https://mcp.hostinger.com
 ```
 
-This opens a browser window to authorize via OAuth. Once approved, the operations below are reachable through `execute` in your session.
+This opens a browser window to authorize via OAuth. Once approved, the operations below are reachable through the execute tools in your session.
 
 ### Codex
 
@@ -123,7 +123,7 @@ This package installs the following MCP server commands:
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
 
-Every binary exposes the same three tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
+Every binary exposes the same seven tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
 
 ### Configuration
 
@@ -254,9 +254,9 @@ await client.connect(transport);
 const { tools } = await client.listTools();
 console.log("Available tools:", tools);
 
-// Execute an operation
+// Run a read-only operation
 const result = await client.callTool({
-  name: "execute",
+  name: "execute-read",
   arguments: { operation: "billing_catalog_list", params: { category: "DOMAIN" } }
 });
 console.log("Tool result:", result);
@@ -264,17 +264,17 @@ console.log("Tool result:", result);
 
 ## Tools
 
-Every server exposes three tools:
+Every server exposes seven tools:
 
-- `search` — find operations by keyword; returns each match with its `inputSchema`.
-- `execute` — run one operation: `{ "operation": "<name>", "params": { ... } }`.
-- `multi-execute` — run up to 20 operations in order, stopping at the first failure. A params value that is exactly `"$steps.<i>.<path>"` is replaced by that value from an earlier step's result.
+- `search` — find operations by keyword; returns each match with its `inputSchema` and `tool`, the execute tool that runs it.
+- `execute-read`, `execute-write`, `execute-destructive` — run one operation: `{ "operation": "<name>", "params": { ... } }`. Each runs operations up to its risk tier (read < write < destructive) and refuses riskier ones, naming the tool to use, so a client can approve reads once and still confirm destructive calls.
+- `multi-execute-read`, `multi-execute-write`, `multi-execute-destructive` — run up to 20 operations in order, stopping at the first failure. A batch with a step above the tool's tier is refused before any step runs. A params value that is exactly `"$steps.<i>.<path>"` is replaced by that value from an earlier step's result.
 
 ## Operations
 
 The operations `search` offers, by binary:
 
-Operations that newer tools replace are hidden from `search`, and not documented, in every binary that also offers the replacing tool. Some keep working through `execute` until they are removed. Others only run inside the tool that replaced them: `execute` refuses them and names that tool.
+Operations that newer tools replace are hidden from `search`, and not documented, in every binary that also offers the replacing tool. Some keep working through the execute tools until they are removed. Others only run inside the tool that replaced them: the execute tools refuse them and name that tool.
 
 ### `hostinger-agency-hosting-mcp`
 

@@ -34,7 +34,7 @@ reuse existing ids. For each product in the helper:
 - Digital goods: `ecommerce_products_create-digital` (takes a `download_url`).
 - Multiple variants (sizes/flavours): `ecommerce_product-variants_create { store_id, product_id,
   options:[{name,value}], prices:[{amount}] }`.
-- Batch several creates with `multi-execute` to keep it fast.
+- Batch several creates with `multi-execute-write` to keep it fast.
 
 ## Step 2 — Product images
 
