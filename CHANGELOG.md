@@ -4,6 +4,26 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.10.0 — 2026-12-08
+
+### Operations
+
+- Added `horizons_websites_clone` — Clone website
+- Added `horizons_websites_list` — Get website list
+- Added `horizons_websites_create` — Create website
+- Added `horizons_websites_edit` — Edit website
+- Added `horizons_websites_publish` — Publish website
+- Added `horizons_websites_get` — Get website
+- Added `horizons_websites_build-task` — Get website build task
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`, `package.json`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+- Server entry points: `src/servers/horizons.js`, `src/servers/horizons.ts`
+
 ## v7.9.0 — 2026-12-08
 
 ### Operations

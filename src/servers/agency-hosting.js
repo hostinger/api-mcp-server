@@ -4,4 +4,4 @@ import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/agency-hosting.js';
 import instructions from '../core/instructions.agency-hosting.js';
 
-startServer({ name: 'hostinger-agency-hosting-mcp', version: '7.9.0', tools, instructions });
+startServer({ name: 'hostinger-agency-hosting-mcp', version: '7.10.0', tools, instructions });
