@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.7.0 — 2026-12-08
+
+### Operations
+
+- Changed the description of `hosting_deploy`
+- Changed the description of `hosting_php_update`
+- Changed the description of `hosting_websites_remove-domain`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Server instructions: 4 files
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v7.6.1 — 2026-12-08
 
 ### Also in this release

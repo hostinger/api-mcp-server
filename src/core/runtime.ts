@@ -713,6 +713,47 @@ class MCPServer {
     return this.executeApiCall(tool, params);
   }
 
+  // A v2 write queues a job and answers with its job_id. Wait for the job so the tool can report how it ended:
+  // return the job once it succeeds, throw its error when it fails. The limit covers the p95 of the slowest
+  // queued operations (about 16 s); a job still running past it comes back unfinished, and the caller hands
+  // its job_id to the agent through jobInProgress. So does a job whose status cannot be read: the write was
+  // accepted, and a failure would have the agent send it again.
+  private async waitForJob(accepted: any): Promise<any> {
+    const jobId = accepted && accepted.job_id;
+    if (typeof jobId !== 'string') {
+      throw new Error('The API did not return a job_id for the queued operation');
+    }
+    const limitMs = Number(process.env.JOB_WAIT_TIMEOUT_MS) || 45000;
+    const deadline = Date.now() + limitMs;
+    for (let delay = 1000; ; delay += 1000) {
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.min(delay, deadline - Date.now()))));
+      let job;
+      try {
+        job = await this.callOperation('hosting_jobs_status', { job_id: jobId });
+      } catch (error) {
+        this.log('warning', 'Reading the status of job ' + jobId + ' failed: ' + (error instanceof Error ? error.message : String(error)));
+        return { id: jobId, status: 'unknown' };
+      }
+      if (job.status === 'succeeded') {
+        return job;
+      }
+      if (job.status === 'failed') {
+        throw new Error((job.error && job.error.message) || 'The queued operation failed');
+      }
+      if (Date.now() >= deadline) {
+        return job;
+      }
+    }
+  }
+
+  private jobInProgress(job: any): { status: 'in_progress'; job_id: string; message: string } {
+    return {
+      status: 'in_progress',
+      job_id: job.id,
+      message: 'The operation is still running. Poll hosting_jobs_status with this job_id until its status is succeeded or failed.',
+    };
+  }
+
   // The website for a domain, matched exactly. The list endpoint filters by substring and pages its
   // results, so a short domain can match many sites: read pages until the exact one turns up or a page
   // comes back short, up to a limit.
@@ -1009,8 +1050,8 @@ class MCPServer {
   // whose catalog holds the hosting group only, so it cannot look these operations up.
   private hosting_deploy_wordpressEndpoints: Record<string, string> = {
     import: '/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/import',
-    plugin: '/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/plugins/deploy',
-    theme: '/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/themes/deploy',
+    plugin: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy',
+    theme: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy',
   };
 
   private async hosting_deploy_callWordpress(kind: string, params: Record<string, any>): Promise<any> {
@@ -1127,10 +1168,12 @@ class MCPServer {
       relativePath: remoteRoot + '/' + relativePath,
     })));
 
-    if (isPlugin) {
-      await this.hosting_deploy_callWordpress('plugin', { username, domain, slug, plugin_path: uploadDirName });
-    } else {
-      await this.hosting_deploy_callWordpress('theme', { username, domain, slug, theme_path: uploadDirName, is_activated: params.activate === true });
+    const accepted = isPlugin
+      ? await this.hosting_deploy_callWordpress('plugin', { username, domain, slug, plugin_path: uploadDirName })
+      : await this.hosting_deploy_callWordpress('theme', { username, domain, slug, theme_path: uploadDirName, is_activated: params.activate === true });
+    const job = await this.waitForJob(accepted);
+    if (job.status !== 'succeeded') {
+      return this.hosting_deploy_withSkipped({ type, domain, source: 'path', slug, files: files.length, ...this.jobInProgress(job) }, skipped);
     }
 
     return this.hosting_deploy_withSkipped({
@@ -1172,8 +1215,12 @@ class MCPServer {
       await this.hosting_deploy_upload(username, domain, uploads);
 
       if (type === 'static') {
-        const result = await this.callOperation('hosting_websites_deploy-static-site-archive', { username, domain, archive_path: archiveName });
-        return this.hosting_deploy_withSkipped({ type, domain, source: 'path', status: 'deployed', message: result?.message }, prepared.skipped);
+        const accepted = await this.callOperation('hosting_websites_deploy-static-site-archive', { username, domain, archive_path: archiveName });
+        const job = await this.waitForJob(accepted);
+        if (job.status !== 'succeeded') {
+          return this.hosting_deploy_withSkipped({ type, domain, source: 'path', ...this.jobInProgress(job) }, prepared.skipped);
+        }
+        return this.hosting_deploy_withSkipped({ type, domain, source: 'path', status: 'deployed' }, prepared.skipped);
       }
 
       if (type === 'wordpress-site') {
@@ -1626,7 +1673,7 @@ class MCPServer {
 
   // Application order, and how each step maps to its operation.
   private hosting_phpUpdate_steps: Array<{ setting: string; run: (target: { username: string; domain: string }, value: any) => Promise<any> }> = [
-    { setting: 'version', run: (target, value) => this.callOperation('hosting_php_update-version', { ...target, version: value }) },
+    { setting: 'version', run: async (target, value) => this.waitForJob(await this.callOperation('hosting_php_update-version', { ...target, version: value })) },
     { setting: 'resetExtensions', run: (target) => this.callOperation('hosting_php_reset-extensions', target) },
     { setting: 'extensions', run: (target, value) => this.callOperation('hosting_php_update-extensions', { ...target, ...this.hosting_phpUpdate_extensionLists(value) }) },
     { setting: 'options', run: (target, value) => this.callOperation('hosting_php_update-options', { ...target, options: value }) },
@@ -1694,14 +1741,20 @@ class MCPServer {
     const applied: Record<string, any> = {};
     let failed: { setting: string; error: string } | null = null;
     const skipped: string[] = [];
+    let inProgress: Record<string, any> | null = null;
     for (const step of requested) {
       const value = params[step.setting];
-      if (failed) {
+      if (failed || inProgress) {
         skipped.push(step.setting);
         continue;
       }
       try {
-        await step.run(target, value);
+        const outcome = await step.run(target, value);
+        // The version switch is queued. Until it finishes, later steps would be undone by it, so they wait or are skipped.
+        if (step.setting === 'version' && outcome.status !== 'succeeded') {
+          inProgress = { setting: 'version', ...this.jobInProgress(outcome) };
+          continue;
+        }
         // What was sent: for extensions, only the non-empty lists.
         applied[step.setting] = step.setting === 'extensions' ? this.hosting_phpUpdate_extensionLists(value) : value;
       } catch (error) {
@@ -1709,7 +1762,7 @@ class MCPServer {
       }
     }
 
-    const result = { domain, applied, failed, skipped };
+    const result = { domain, applied, failed, skipped, ...(inProgress ? { inProgress } : {}) };
     // A failed step is a tool error carrying the same JSON, so execute reports it and a
     // multi-execute batch stops at this step.
     if (failed) {
@@ -1841,8 +1894,12 @@ class MCPServer {
     const subdomain = subdomains.find((item: any) => (typeof item.domain === 'string' && item.domain.toLowerCase() === wanted)
       || (typeof item.subdomain === 'string' && item.subdomain.toLowerCase() === wanted));
     if (subdomain) {
-      const response = await this.callOperation('hosting_domains_delete-website-subdomain', { ...target, subdomain: subdomain.subdomain });
-      return { domain, type: 'subdomain', name: subdomain.domain, response };
+      const accepted = await this.callOperation('hosting_domains_delete-website-subdomain', { ...target, subdomain: subdomain.subdomain });
+      const job = await this.waitForJob(accepted);
+      if (job.status !== 'succeeded') {
+        return { domain, type: 'subdomain', name: subdomain.domain, ...this.jobInProgress(job) };
+      }
+      return { domain, type: 'subdomain', name: subdomain.domain, response: job };
     }
 
     const listed = (items: any[]): string => items.map((item: any) => item.domain).filter(Boolean).join(', ') || 'none';
