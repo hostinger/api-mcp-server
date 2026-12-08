@@ -4680,29 +4680,6 @@ website public directory to use as the subdomain root.
   };
 
   /**
-   * Delete an existing subdomain from the selected website.
-
-Use this endpoint to remove subdomains that are no longer needed.
-   */
-  "hosting_domains_delete-website-subdomain": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * Domain name
-       */
-      domain: string;
-      /**
-       * subdomain parameter
-       */
-      subdomain: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Verify ownership of a single domain and return the verification status.
 
 Use this endpoint to check if a domain is accessible for you before using it for new websites.
@@ -5988,29 +5965,6 @@ with a smaller applied value. Call the Get PHP details endpoint afterwards to re
   };
 
   /**
-   * Changes the PHP version of the website.
-
-Use the Get PHP details endpoint to see the versions available for the website.
-   */
-  "hosting_php_update-version": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * Domain name
-       */
-      domain: string;
-      /**
-       * PHP version to switch the website to.
-       */
-      version: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Returns the PocketBase backend of a website: its REST API and dashboard URLs, live state
 and version. A PocketBase backend gives the website a database, authentication, file
 storage and a realtime REST API, served from the website's own domain under `/api` and
@@ -6471,38 +6425,6 @@ completed` before uploading files, deploying or creating databases. While the se
   };
 
   /**
-   * Deploy a static application from an archive file.
-
-WARNING: this overwrites the website's existing contents and cannot be undone —
-verify this is intended before calling this endpoint.
-
-This endpoint allows you to deploy a static application from an archive
-file that has been uploaded to the website's directory.
-
-This only works for static sites (pre-built HTML/CSS/JS with no build step). For
-Node.js applications, use `Create NodeJS build from archive` instead, or
-`Start Node.js build` if the archive is already uploaded. For WordPress sites,
-use `Import WordPress website`.
-   */
-  "hosting_websites_deploy-static-site-archive": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * Domain name
-       */
-      domain: string;
-      /**
-       * Relative path to the archive file from website root directory
-       */
-      archive_path: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * This endpoint permanently removes a website and all of its data. This action
 cannot be undone. Before calling it, make sure the user understands the
 consequences and explicitly confirms that they want to proceed.
@@ -6527,6 +6449,112 @@ complete. The response returns before the removal finishes.
        * Domain name
        */
       domain: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Delete an existing subdomain from the selected website.
+
+Use this endpoint to remove subdomains that are no longer needed.
+
+This operation is asynchronous: the 202 response means the deletion is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deletion of the same subdomain is already
+queued or running. Poll that job until it finishes, then retry the request.
+
+Deleting a subdomain that does not exist also ends as `succeeded`. Check
+List website subdomains first if the name may be wrong.
+   */
+  "hosting_domains_delete-website-subdomain": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * subdomain parameter
+       */
+      subdomain: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Changes the PHP version of the website.
+
+Use the Get PHP details endpoint to see the versions available for the website.
+
+This operation is asynchronous: the 202 response means the change is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a PHP version change of the same website is
+already queued or running. Poll that job until it finishes, then retry the
+request.
+   */
+  "hosting_php_update-version": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * PHP version to switch the website to.
+       */
+      version: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Deploy a static application from an archive file.
+
+WARNING: this overwrites the website's existing contents and cannot be undone —
+verify this is intended before calling this endpoint.
+
+This endpoint allows you to deploy a static application from an archive
+file that has been uploaded to the website's directory.
+
+This only works for static sites (pre-built HTML/CSS/JS with no build step). For
+Node.js applications, use `Create NodeJS build from archive` instead, or
+`Start Node.js build` if the archive is already uploaded. For WordPress sites,
+use `Import WordPress website`.
+
+This operation is asynchronous: the 202 response means the deploy is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deploy to the same website is already queued
+or running. Poll that job until it finishes, then retry the request.
+   */
+  "hosting_websites_deploy-static-site-archive": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Relative path to the archive file from website root directory
+       */
+      archive_path: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -11124,36 +11152,6 @@ field).
   };
 
   /**
-   * Delete the specified WordPress installation, with optional file and database
-removal. This removes all associated components including plugins, themes,
-staging websites and any other related data.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-   */
-  "wordpress_installations_delete": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Delete installation files from disk.
-       */
-      delete_files?: boolean;
-      /**
-       * Delete the installation database.
-       */
-      delete_database?: boolean;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Trigger a background scan to detect WordPress installations for the account.
 
 This operation is asynchronous: a successful response only means the scan has
@@ -11553,58 +11551,6 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
   };
 
   /**
-   * Activate or deactivate the Memcached object cache for the specified WordPress
-installation, based on the `enabled` flag.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-   */
-  "wordpress_object-cache_toggle-memcached": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Activate (true) or deactivate (false) the Memcached object cache for the WordPress installation.
-       */
-      enabled: boolean;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Activate an installed plugin on a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the activation
-job has been queued.
-   */
-  "wordpress_plugins_activate": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Slug of the installed plugin to activate.
-       */
-      plugin: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Deactivate an installed plugin on a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
@@ -11627,34 +11573,6 @@ deactivation job has been queued.
        * Slug of the installed plugin to deactivate.
        */
       plugin: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Deploy a WordPress plugin from an already uploaded directory.
-
-This endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.
-The plugin will be activated and made available in the WordPress admin panel.
-   */
-  "wordpress_plugins_deploy": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * Domain name
-       */
-      domain: string;
-      /**
-       * Slug of the plugin
-       */
-      slug: string;
-      /**
-       * Relative path to the plugin directory from wp-content/plugins
-       */
-      plugin_path: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -11781,60 +11699,6 @@ domain. Optionally filter by domain to scope the check.
   };
 
   /**
-   * Uninstall one or more plugins from a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the uninstall
-job has been queued.
-   */
-  "wordpress_plugins_uninstall": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Slugs of the installed plugins to uninstall.
-       */
-      plugins: array;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Update a Hostinger plugin to its latest version on a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the update job
-has been queued.
-   */
-  "wordpress_plugins_update-hostinger": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Slug of the Hostinger plugin to update to its latest version.
-       */
-      slug: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Update one or more installed plugins to their latest version on a WordPress
 installation.
 
@@ -11885,38 +11749,6 @@ job has been queued.
        * Slug of the installed theme to activate.
        */
       theme: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
-   * Deploy a WordPress theme from an already uploaded directory.
-
-This endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.
-The theme can be optionally activated after deployment.
-   */
-  "wordpress_themes_deploy": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * Domain name
-       */
-      domain: string;
-      /**
-       * Slug of the theme
-       */
-      slug: string;
-      /**
-       * Relative path to the theme directory from wp-content/themes
-       */
-      theme_path: string;
-      /**
-       * Whether to activate the theme after deployment
-       */
-      is_activated?: boolean;
     };
     response: any; // Response structure will depend on the API
   };
@@ -12008,33 +11840,6 @@ POST /api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install.
   };
 
   /**
-   * Uninstall one or more themes from a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the uninstall
-job has been queued.
-   */
-  "wordpress_themes_uninstall": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Slugs of the installed themes to uninstall.
-       */
-      themes: array;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Update one or more installed themes to their latest version on a WordPress
 installation.
 
@@ -12056,6 +11861,291 @@ has been queued.
       software: string;
       /**
        * Slugs of the installed themes to update to their latest version.
+       */
+      themes: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Delete the specified WordPress installation, with optional file and database
+removal. This removes all associated components including plugins, themes,
+staging websites and any other related data.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the deletion is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deletion of the same installation is already
+queued or running. Poll that job until it finishes, then retry the request.
+
+The deletion job fails if another change to the installation, such as a core
+update, is still running. Wait for that job to finish, then retry the deletion.
+   */
+  "wordpress_installations_delete": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Delete installation files from disk.
+       */
+      delete_files?: boolean;
+      /**
+       * Delete the installation database.
+       */
+      delete_database?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Activate or deactivate the Memcached object cache for the specified WordPress
+installation, based on the `enabled` flag.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the change is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a Memcached change of the same installation is
+already queued or running. Poll that job until it finishes, then retry the
+request.
+   */
+  "wordpress_object-cache_toggle-memcached": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Activate (true) or deactivate (false) the Memcached object cache for the WordPress installation.
+       */
+      enabled: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Activate an installed plugin on a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the activation is queued,
+not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
+few seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an activation of the same plugin on the same
+installation is already queued or running. Poll that job until it finishes, then
+retry the request.
+   */
+  "wordpress_plugins_activate": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Slug of the installed plugin to activate.
+       */
+      plugin: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Deploy a WordPress plugin from an already uploaded directory.
+
+This endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.
+The plugin will be activated and made available in the WordPress admin panel.
+
+This operation is asynchronous: the 202 response means the deploy is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deploy of the same plugin to the same website
+is already queued or running. Poll that job until it finishes, then retry the
+request.
+   */
+  "wordpress_plugins_deploy": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Slug of the plugin
+       */
+      slug: string;
+      /**
+       * Relative path to the plugin directory from wp-content/plugins
+       */
+      plugin_path: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Uninstall one or more plugins from a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the uninstall is queued,
+not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
+few seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an uninstall of the same set of plugins on the
+same installation is already queued or running. Poll that job until it finishes,
+then retry the request.
+   */
+  "wordpress_plugins_uninstall": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Slugs of the installed plugins to uninstall.
+       */
+      plugins: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Update a Hostinger plugin to its latest version on a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the update is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an update of the same plugin on the same
+installation is already queued or running. Poll that job until it finishes, then
+retry the request.
+   */
+  "wordpress_plugins_update-hostinger": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Slug of the Hostinger plugin to update to its latest version.
+       */
+      slug: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Deploy a WordPress theme from an already uploaded directory.
+
+This endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.
+The theme can be optionally activated after deployment.
+
+This operation is asynchronous: the 202 response means the deploy is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deploy of the same theme to the same website
+is already queued or running. Poll that job until it finishes, then retry the
+request.
+   */
+  "wordpress_themes_deploy": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Slug of the theme
+       */
+      slug: string;
+      /**
+       * Relative path to the theme directory from wp-content/themes
+       */
+      theme_path: string;
+      /**
+       * Whether to activate the theme after deployment
+       */
+      is_activated?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Uninstall one or more themes from a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the uninstall is queued,
+not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
+few seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an uninstall of the same set of themes on the
+same installation is already queued or running. Poll that job until it finishes,
+then retry the request.
+   */
+  "wordpress_themes_uninstall": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Slugs of the installed themes to uninstall.
        */
       themes: array;
     };

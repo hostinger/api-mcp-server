@@ -4,6 +4,30 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.6.0 — 2026-12-08
+
+### Operations
+
+- Changed the description and endpoint path of `hosting_domains_delete-website-subdomain`
+- Changed the description and endpoint path of `hosting_php_update-version`
+- Changed the description and endpoint path of `hosting_websites_deploy-static-site-archive`
+- Changed the description and endpoint path of `wordpress_installations_delete`
+- Changed the description and endpoint path of `wordpress_object-cache_toggle-memcached`
+- Changed the description and endpoint path of `wordpress_plugins_activate`
+- Changed the description and endpoint path of `wordpress_plugins_deploy`
+- Changed the description and endpoint path of `wordpress_plugins_uninstall`
+- Changed the description and endpoint path of `wordpress_plugins_update-hostinger`
+- Changed the description and endpoint path of `wordpress_themes_deploy`
+- Changed the description and endpoint path of `wordpress_themes_uninstall`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v7.5.0 — 2026-12-07
 
 ### Also in this release

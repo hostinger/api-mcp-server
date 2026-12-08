@@ -1979,48 +1979,6 @@ const tools: OpenApiTool[] = [
     "hidden": true
   },
   {
-    "name": "hosting_domains_delete-website-subdomain",
-    "title": "Delete website subdomain",
-    "annotations": {
-      "title": "Delete website subdomain",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.",
-    "method": "DELETE",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/subdomains/{subdomain}",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        },
-        "subdomain": {
-          "type": "string",
-          "description": "subdomain parameter"
-        }
-      },
-      "required": [
-        "username",
-        "domain",
-        "subdomain"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "hosting",
-    "hidden": true
-  },
-  {
     "name": "hosting_domains_verify-ownership",
     "title": "Verify domain ownership",
     "annotations": {
@@ -4189,51 +4147,6 @@ const tools: OpenApiTool[] = [
     "hidden": true
   },
   {
-    "name": "hosting_php_update-version",
-    "title": "Update PHP version",
-    "annotations": {
-      "title": "Update PHP version",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.",
-    "method": "PATCH",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/php/version",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        },
-        "version": {
-          "type": "string",
-          "description": "PHP version to switch the website to."
-        }
-      },
-      "required": [
-        "username",
-        "domain",
-        "version"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "hosting",
-    "bodyParameters": [
-      "version"
-    ],
-    "hidden": true
-  },
-  {
     "name": "hosting_pocketbase_backend",
     "title": "Get PocketBase backend",
     "annotations": {
@@ -4827,6 +4740,124 @@ const tools: OpenApiTool[] = [
     "hidden": true
   },
   {
+    "name": "hosting_websites_delete",
+    "title": "Delete website",
+    "annotations": {
+      "title": "Delete website",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "This endpoint permanently removes a website and all of its data. This action\ncannot be undone. Before calling it, make sure the user understands the\nconsequences and explicitly confirms that they want to proceed.\n\nAll website files, databases and related configuration will be removed.\nThe hosting plan itself is kept, so a new website can be created on it afterwards.\n\nSupported websites: main and addon domain websites on web hosting plans, and\nWebsite Builder websites. Parked domains and subdomains cannot be deleted with\nthis endpoint. The domain must be the exact website domain, not a preview\ndomain or an alias.\n\nReturns 404 when the domain does not exist or does not belong to the\nauthenticated client.\n\nWebsite removal is processed asynchronously and can take a few minutes to\ncomplete. The response returns before the removal finishes.",
+    "method": "DELETE",
+    "path": "/api/hosting/v1/websites/{domain}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        }
+      },
+      "required": [
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_domains_delete-website-subdomain",
+    "title": "Delete website subdomain",
+    "annotations": {
+      "title": "Delete website subdomain",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same subdomain is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nDeleting a subdomain that does not exist also ends as `succeeded`. Check\nList website subdomains first if the name may be wrong.",
+    "method": "DELETE",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/subdomains/{subdomain}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "subdomain": {
+          "type": "string",
+          "description": "subdomain parameter"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "subdomain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "hidden": true
+  },
+  {
+    "name": "hosting_php_update-version",
+    "title": "Update PHP version",
+    "annotations": {
+      "title": "Update PHP version",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a PHP version change of the same website is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "method": "PATCH",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/php/version",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "version": {
+          "type": "string",
+          "description": "PHP version to switch the website to."
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "version"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "bodyParameters": [
+      "version"
+    ],
+    "hidden": true
+  },
+  {
     "name": "hosting_websites_deploy-static-site-archive",
     "title": "Deploy static site archive",
     "annotations": {
@@ -4834,9 +4865,9 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.",
+    "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
     "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/deploy",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/deploy",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -4871,37 +4902,6 @@ const tools: OpenApiTool[] = [
     "hidden": true,
     "internal": true,
     "replacedBy": "hosting_deploy"
-  },
-  {
-    "name": "hosting_websites_delete",
-    "title": "Delete website",
-    "annotations": {
-      "title": "Delete website",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "This endpoint permanently removes a website and all of its data. This action\ncannot be undone. Before calling it, make sure the user understands the\nconsequences and explicitly confirms that they want to proceed.\n\nAll website files, databases and related configuration will be removed.\nThe hosting plan itself is kept, so a new website can be created on it afterwards.\n\nSupported websites: main and addon domain websites on web hosting plans, and\nWebsite Builder websites. Parked domains and subdomains cannot be deleted with\nthis endpoint. The domain must be the exact website domain, not a preview\ndomain or an alias.\n\nReturns 404 when the domain does not exist or does not belong to the\nauthenticated client.\n\nWebsite removal is processed asynchronously and can take a few minutes to\ncomplete. The response returns before the removal finishes.",
-    "method": "DELETE",
-    "path": "/api/hosting/v1/websites/{domain}",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        }
-      },
-      "required": [
-        "domain"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "hosting"
   }
 ];
 export default tools;

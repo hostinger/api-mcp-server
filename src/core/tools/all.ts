@@ -8555,48 +8555,6 @@ const tools: OpenApiTool[] = [
     "hidden": true
   },
   {
-    "name": "hosting_domains_delete-website-subdomain",
-    "title": "Delete website subdomain",
-    "annotations": {
-      "title": "Delete website subdomain",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.",
-    "method": "DELETE",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/subdomains/{subdomain}",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        },
-        "subdomain": {
-          "type": "string",
-          "description": "subdomain parameter"
-        }
-      },
-      "required": [
-        "username",
-        "domain",
-        "subdomain"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "hosting",
-    "hidden": true
-  },
-  {
     "name": "hosting_domains_verify-ownership",
     "title": "Verify domain ownership",
     "annotations": {
@@ -10765,51 +10723,6 @@ const tools: OpenApiTool[] = [
     "hidden": true
   },
   {
-    "name": "hosting_php_update-version",
-    "title": "Update PHP version",
-    "annotations": {
-      "title": "Update PHP version",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.",
-    "method": "PATCH",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/php/version",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        },
-        "version": {
-          "type": "string",
-          "description": "PHP version to switch the website to."
-        }
-      },
-      "required": [
-        "username",
-        "domain",
-        "version"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "hosting",
-    "bodyParameters": [
-      "version"
-    ],
-    "hidden": true
-  },
-  {
     "name": "hosting_pocketbase_backend",
     "title": "Get PocketBase backend",
     "annotations": {
@@ -11403,6 +11316,124 @@ const tools: OpenApiTool[] = [
     "hidden": true
   },
   {
+    "name": "hosting_websites_delete",
+    "title": "Delete website",
+    "annotations": {
+      "title": "Delete website",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "This endpoint permanently removes a website and all of its data. This action\ncannot be undone. Before calling it, make sure the user understands the\nconsequences and explicitly confirms that they want to proceed.\n\nAll website files, databases and related configuration will be removed.\nThe hosting plan itself is kept, so a new website can be created on it afterwards.\n\nSupported websites: main and addon domain websites on web hosting plans, and\nWebsite Builder websites. Parked domains and subdomains cannot be deleted with\nthis endpoint. The domain must be the exact website domain, not a preview\ndomain or an alias.\n\nReturns 404 when the domain does not exist or does not belong to the\nauthenticated client.\n\nWebsite removal is processed asynchronously and can take a few minutes to\ncomplete. The response returns before the removal finishes.",
+    "method": "DELETE",
+    "path": "/api/hosting/v1/websites/{domain}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        }
+      },
+      "required": [
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_domains_delete-website-subdomain",
+    "title": "Delete website subdomain",
+    "annotations": {
+      "title": "Delete website subdomain",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same subdomain is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nDeleting a subdomain that does not exist also ends as `succeeded`. Check\nList website subdomains first if the name may be wrong.",
+    "method": "DELETE",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/subdomains/{subdomain}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "subdomain": {
+          "type": "string",
+          "description": "subdomain parameter"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "subdomain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "hidden": true
+  },
+  {
+    "name": "hosting_php_update-version",
+    "title": "Update PHP version",
+    "annotations": {
+      "title": "Update PHP version",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a PHP version change of the same website is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "method": "PATCH",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/php/version",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "version": {
+          "type": "string",
+          "description": "PHP version to switch the website to."
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "version"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting",
+    "bodyParameters": [
+      "version"
+    ],
+    "hidden": true
+  },
+  {
     "name": "hosting_websites_deploy-static-site-archive",
     "title": "Deploy static site archive",
     "annotations": {
@@ -11410,9 +11441,9 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.",
+    "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
     "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/deploy",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/deploy",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -11447,37 +11478,6 @@ const tools: OpenApiTool[] = [
     "hidden": true,
     "internal": true,
     "replacedBy": "hosting_deploy"
-  },
-  {
-    "name": "hosting_websites_delete",
-    "title": "Delete website",
-    "annotations": {
-      "title": "Delete website",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "This endpoint permanently removes a website and all of its data. This action\ncannot be undone. Before calling it, make sure the user understands the\nconsequences and explicitly confirms that they want to proceed.\n\nAll website files, databases and related configuration will be removed.\nThe hosting plan itself is kept, so a new website can be created on it afterwards.\n\nSupported websites: main and addon domain websites on web hosting plans, and\nWebsite Builder websites. Parked domains and subdomains cannot be deleted with\nthis endpoint. The domain must be the exact website domain, not a preview\ndomain or an alias.\n\nReturns 404 when the domain does not exist or does not belong to the\nauthenticated client.\n\nWebsite removal is processed asynchronously and can take a few minutes to\ncomplete. The response returns before the removal finishes.",
-    "method": "DELETE",
-    "path": "/api/hosting/v1/websites/{domain}",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        }
-      },
-      "required": [
-        "domain"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "hosting"
   },
   {
     "name": "mail_aliases_create-alias",
@@ -19526,54 +19526,6 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
-    "name": "wordpress_installations_delete",
-    "title": "Delete WordPress installation",
-    "annotations": {
-      "title": "Delete WordPress installation",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
-    "method": "DELETE",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "delete_files": {
-          "type": "boolean",
-          "description": "Delete installation files from disk."
-        },
-        "delete_database": {
-          "type": "boolean",
-          "description": "Delete the installation database."
-        }
-      },
-      "required": [
-        "username",
-        "software"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "delete_files",
-      "delete_database"
-    ]
-  },
-  {
     "name": "wordpress_installations_detect",
     "title": "Detect WordPress installations",
     "annotations": {
@@ -20191,93 +20143,6 @@ const tools: OpenApiTool[] = [
     "group": "wordpress"
   },
   {
-    "name": "wordpress_object-cache_toggle-memcached",
-    "title": "Toggle Memcached object cache",
-    "annotations": {
-      "title": "Toggle Memcached object cache",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": true
-    },
-    "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
-    "method": "PATCH",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/toggle",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "enabled": {
-          "type": "boolean",
-          "description": "Activate (true) or deactivate (false) the Memcached object cache for the WordPress installation."
-        }
-      },
-      "required": [
-        "username",
-        "software",
-        "enabled"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "enabled"
-    ]
-  },
-  {
-    "name": "wordpress_plugins_activate",
-    "title": "Activate WordPress plugin",
-    "annotations": {
-      "title": "Activate WordPress plugin",
-      "readOnlyHint": false,
-      "destructiveHint": false
-    },
-    "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the activation\njob has been queued.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/activate",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "plugin": {
-          "type": "string",
-          "description": "Slug of the installed plugin to activate."
-        }
-      },
-      "required": [
-        "username",
-        "software",
-        "plugin"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "plugin"
-    ]
-  },
-  {
     "name": "wordpress_plugins_deactivate",
     "title": "Deactivate WordPress plugin",
     "annotations": {
@@ -20319,58 +20184,6 @@ const tools: OpenApiTool[] = [
     "bodyParameters": [
       "plugin"
     ]
-  },
-  {
-    "name": "wordpress_plugins_deploy",
-    "title": "Deploy WordPress plugin",
-    "annotations": {
-      "title": "Deploy WordPress plugin",
-      "readOnlyHint": false,
-      "destructiveHint": true
-    },
-    "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/plugins/deploy",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        },
-        "slug": {
-          "type": "string",
-          "description": "Slug of the plugin"
-        },
-        "plugin_path": {
-          "type": "string",
-          "description": "Relative path to the plugin directory from wp-content/plugins"
-        }
-      },
-      "required": [
-        "username",
-        "domain",
-        "slug",
-        "plugin_path"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "slug",
-      "plugin_path"
-    ],
-    "hidden": true,
-    "internal": true,
-    "replacedBy": "hosting_deploy"
   },
   {
     "name": "wordpress_plugins_install",
@@ -20583,103 +20396,6 @@ const tools: OpenApiTool[] = [
     "group": "wordpress"
   },
   {
-    "name": "wordpress_plugins_uninstall",
-    "title": "Uninstall WordPress plugins",
-    "annotations": {
-      "title": "Uninstall WordPress plugins",
-      "readOnlyHint": false,
-      "destructiveHint": true
-    },
-    "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the uninstall\njob has been queued.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/uninstall",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "plugins": {
-          "type": "array",
-          "description": "Slugs of the installed plugins to uninstall.",
-          "items": {
-            "type": "string",
-            "description": "Plugin slug"
-          }
-        }
-      },
-      "required": [
-        "username",
-        "software",
-        "plugins"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "plugins"
-    ]
-  },
-  {
-    "name": "wordpress_plugins_update-hostinger",
-    "title": "Update Hostinger WordPress plugin",
-    "annotations": {
-      "title": "Update Hostinger WordPress plugin",
-      "readOnlyHint": false,
-      "destructiveHint": false
-    },
-    "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/hostinger/update",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "slug": {
-          "type": "string",
-          "description": "Slug of the Hostinger plugin to update to its latest version.",
-          "enum": [
-            "hostinger",
-            "hostinger-ai-assistant",
-            "hostinger-affiliate-plugin",
-            "hostinger-easy-onboarding",
-            "hostinger-reach"
-          ]
-        }
-      },
-      "required": [
-        "username",
-        "software",
-        "slug"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "slug"
-    ]
-  },
-  {
     "name": "wordpress_plugins_update",
     "title": "Update WordPress plugins",
     "annotations": {
@@ -20768,63 +20484,6 @@ const tools: OpenApiTool[] = [
     "bodyParameters": [
       "theme"
     ]
-  },
-  {
-    "name": "wordpress_themes_deploy",
-    "title": "Deploy WordPress theme",
-    "annotations": {
-      "title": "Deploy WordPress theme",
-      "readOnlyHint": false,
-      "destructiveHint": true
-    },
-    "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/themes/deploy",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Domain name"
-        },
-        "slug": {
-          "type": "string",
-          "description": "Slug of the theme"
-        },
-        "theme_path": {
-          "type": "string",
-          "description": "Relative path to the theme directory from wp-content/themes"
-        },
-        "is_activated": {
-          "type": "boolean",
-          "description": "Whether to activate the theme after deployment"
-        }
-      },
-      "required": [
-        "username",
-        "domain",
-        "slug",
-        "theme_path"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "slug",
-      "theme_path",
-      "is_activated"
-    ],
-    "hidden": true,
-    "internal": true,
-    "replacedBy": "hosting_deploy"
   },
   {
     "name": "wordpress_themes_install",
@@ -20960,53 +20619,6 @@ const tools: OpenApiTool[] = [
     "group": "wordpress"
   },
   {
-    "name": "wordpress_themes_uninstall",
-    "title": "Uninstall WordPress themes",
-    "annotations": {
-      "title": "Uninstall WordPress themes",
-      "readOnlyHint": false,
-      "destructiveHint": true
-    },
-    "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the uninstall\njob has been queued.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/uninstall",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "themes": {
-          "type": "array",
-          "description": "Slugs of the installed themes to uninstall.",
-          "items": {
-            "type": "string",
-            "description": "Theme slug"
-          }
-        }
-      },
-      "required": [
-        "username",
-        "software",
-        "themes"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "themes"
-    ]
-  },
-  {
     "name": "wordpress_themes_update",
     "title": "Update WordPress themes",
     "annotations": {
@@ -21031,6 +20643,394 @@ const tools: OpenApiTool[] = [
         "themes": {
           "type": "array",
           "description": "Slugs of the installed themes to update to their latest version.",
+          "items": {
+            "type": "string",
+            "description": "Theme slug"
+          }
+        }
+      },
+      "required": [
+        "username",
+        "software",
+        "themes"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "themes"
+    ]
+  },
+  {
+    "name": "wordpress_installations_delete",
+    "title": "Delete WordPress installation",
+    "annotations": {
+      "title": "Delete WordPress installation",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
+    "method": "DELETE",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "delete_files": {
+          "type": "boolean",
+          "description": "Delete installation files from disk."
+        },
+        "delete_database": {
+          "type": "boolean",
+          "description": "Delete the installation database."
+        }
+      },
+      "required": [
+        "username",
+        "software"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "delete_files",
+      "delete_database"
+    ]
+  },
+  {
+    "name": "wordpress_object-cache_toggle-memcached",
+    "title": "Toggle Memcached object cache",
+    "annotations": {
+      "title": "Toggle Memcached object cache",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "method": "PATCH",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Activate (true) or deactivate (false) the Memcached object cache for the WordPress installation."
+        }
+      },
+      "required": [
+        "username",
+        "software",
+        "enabled"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "enabled"
+    ]
+  },
+  {
+    "name": "wordpress_plugins_activate",
+    "title": "Activate WordPress plugin",
+    "annotations": {
+      "title": "Activate WordPress plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "plugin": {
+          "type": "string",
+          "description": "Slug of the installed plugin to activate."
+        }
+      },
+      "required": [
+        "username",
+        "software",
+        "plugin"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "plugin"
+    ]
+  },
+  {
+    "name": "wordpress_plugins_deploy",
+    "title": "Deploy WordPress plugin",
+    "annotations": {
+      "title": "Deploy WordPress plugin",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Slug of the plugin"
+        },
+        "plugin_path": {
+          "type": "string",
+          "description": "Relative path to the plugin directory from wp-content/plugins"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "slug",
+        "plugin_path"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "slug",
+      "plugin_path"
+    ],
+    "hidden": true,
+    "internal": true,
+    "replacedBy": "hosting_deploy"
+  },
+  {
+    "name": "wordpress_plugins_uninstall",
+    "title": "Uninstall WordPress plugins",
+    "annotations": {
+      "title": "Uninstall WordPress plugins",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "plugins": {
+          "type": "array",
+          "description": "Slugs of the installed plugins to uninstall.",
+          "items": {
+            "type": "string",
+            "description": "Plugin slug"
+          }
+        }
+      },
+      "required": [
+        "username",
+        "software",
+        "plugins"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "plugins"
+    ]
+  },
+  {
+    "name": "wordpress_plugins_update-hostinger",
+    "title": "Update Hostinger WordPress plugin",
+    "annotations": {
+      "title": "Update Hostinger WordPress plugin",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Slug of the Hostinger plugin to update to its latest version.",
+          "enum": [
+            "hostinger",
+            "hostinger-ai-assistant",
+            "hostinger-affiliate-plugin",
+            "hostinger-easy-onboarding",
+            "hostinger-reach"
+          ]
+        }
+      },
+      "required": [
+        "username",
+        "software",
+        "slug"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "slug"
+    ]
+  },
+  {
+    "name": "wordpress_themes_deploy",
+    "title": "Deploy WordPress theme",
+    "annotations": {
+      "title": "Deploy WordPress theme",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Slug of the theme"
+        },
+        "theme_path": {
+          "type": "string",
+          "description": "Relative path to the theme directory from wp-content/themes"
+        },
+        "is_activated": {
+          "type": "boolean",
+          "description": "Whether to activate the theme after deployment"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "slug",
+        "theme_path"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "slug",
+      "theme_path",
+      "is_activated"
+    ],
+    "hidden": true,
+    "internal": true,
+    "replacedBy": "hosting_deploy"
+  },
+  {
+    "name": "wordpress_themes_uninstall",
+    "title": "Uninstall WordPress themes",
+    "annotations": {
+      "title": "Uninstall WordPress themes",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "themes": {
+          "type": "array",
+          "description": "Slugs of the installed themes to uninstall.",
           "items": {
             "type": "string",
             "description": "Theme slug"

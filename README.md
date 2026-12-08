@@ -5119,18 +5119,6 @@ field).
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/installations/check-is-valid`
 
-#### wordpress_installations_delete
-
-Delete the specified WordPress installation, with optional file and database
-removal. This removes all associated components including plugins, themes,
-staging websites and any other related data.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-- **Method**: `DELETE`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}`
-
 #### wordpress_installations_detect
 
 Trigger a background scan to detect WordPress installations for the account.
@@ -5334,30 +5322,6 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/status`
 
-#### wordpress_object-cache_toggle-memcached
-
-Activate or deactivate the Memcached object cache for the specified WordPress
-installation, based on the `enabled` flag.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-- **Method**: `PATCH`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/toggle`
-
-#### wordpress_plugins_activate
-
-Activate an installed plugin on a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the activation
-job has been queued.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/activate`
-
 #### wordpress_plugins_deactivate
 
 Deactivate an installed plugin on a WordPress installation.
@@ -5370,16 +5334,6 @@ deactivation job has been queued.
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/deactivate`
-
-#### wordpress_plugins_deploy
-
-Deploy a WordPress plugin from an already uploaded directory.
-
-This endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.
-The plugin will be activated and made available in the WordPress admin panel.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/plugins/deploy`
 
 #### wordpress_plugins_install
 
@@ -5446,32 +5400,6 @@ domain. Optionally filter by domain to scope the check.
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/plugins/is-woocommerce-installed`
 
-#### wordpress_plugins_uninstall
-
-Uninstall one or more plugins from a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the uninstall
-job has been queued.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/uninstall`
-
-#### wordpress_plugins_update-hostinger
-
-Update a Hostinger plugin to its latest version on a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the update job
-has been queued.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/hostinger/update`
-
 #### wordpress_plugins_update
 
 Update one or more installed plugins to their latest version on a WordPress
@@ -5498,16 +5426,6 @@ job has been queued.
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/activate`
-
-#### wordpress_themes_deploy
-
-Deploy a WordPress theme from an already uploaded directory.
-
-This endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.
-The theme can be optionally activated after deployment.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/themes/deploy`
 
 #### wordpress_themes_install
 
@@ -5549,19 +5467,6 @@ POST /api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install.
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/themes`
 
-#### wordpress_themes_uninstall
-
-Uninstall one or more themes from a WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
-
-This operation is asynchronous: a successful response only means the uninstall
-job has been queued.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/uninstall`
-
 #### wordpress_themes_update
 
 Update one or more installed themes to their latest version on a WordPress
@@ -5575,3 +5480,160 @@ has been queued.
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/update`
+
+#### wordpress_installations_delete
+
+Delete the specified WordPress installation, with optional file and database
+removal. This removes all associated components including plugins, themes,
+staging websites and any other related data.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the deletion is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deletion of the same installation is already
+queued or running. Poll that job until it finishes, then retry the request.
+
+The deletion job fails if another change to the installation, such as a core
+update, is still running. Wait for that job to finish, then retry the deletion.
+
+- **Method**: `DELETE`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}`
+
+#### wordpress_object-cache_toggle-memcached
+
+Activate or deactivate the Memcached object cache for the specified WordPress
+installation, based on the `enabled` flag.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the change is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a Memcached change of the same installation is
+already queued or running. Poll that job until it finishes, then retry the
+request.
+
+- **Method**: `PATCH`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle`
+
+#### wordpress_plugins_activate
+
+Activate an installed plugin on a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the activation is queued,
+not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
+few seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an activation of the same plugin on the same
+installation is already queued or running. Poll that job until it finishes, then
+retry the request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate`
+
+#### wordpress_plugins_deploy
+
+Deploy a WordPress plugin from an already uploaded directory.
+
+This endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.
+The plugin will be activated and made available in the WordPress admin panel.
+
+This operation is asynchronous: the 202 response means the deploy is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deploy of the same plugin to the same website
+is already queued or running. Poll that job until it finishes, then retry the
+request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy`
+
+#### wordpress_plugins_uninstall
+
+Uninstall one or more plugins from a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the uninstall is queued,
+not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
+few seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an uninstall of the same set of plugins on the
+same installation is already queued or running. Poll that job until it finishes,
+then retry the request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall`
+
+#### wordpress_plugins_update-hostinger
+
+Update a Hostinger plugin to its latest version on a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the update is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an update of the same plugin on the same
+installation is already queued or running. Poll that job until it finishes, then
+retry the request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update`
+
+#### wordpress_themes_deploy
+
+Deploy a WordPress theme from an already uploaded directory.
+
+This endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.
+The theme can be optionally activated after deployment.
+
+This operation is asynchronous: the 202 response means the deploy is queued, not
+finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while a deploy of the same theme to the same website
+is already queued or running. Poll that job until it finishes, then retry the
+request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy`
+
+#### wordpress_themes_uninstall
+
+Uninstall one or more themes from a WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+This operation is asynchronous: the 202 response means the uninstall is queued,
+not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
+few seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an uninstall of the same set of themes on the
+same installation is already queued or running. Poll that job until it finishes,
+then retry the request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall`
