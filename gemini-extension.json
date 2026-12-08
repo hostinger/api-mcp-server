@@ -1,26 +1,10 @@
 {
   "name": "hostinger",
-  "version": "7.12.0",
+  "version": "7.13.0",
   "description": "Hostinger API — manage domains, DNS, hosting, VPS, billing and more from Gemini CLI.",
   "mcpServers": {
     "hostinger": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@hostinger/mcp"
-      ],
-      "cwd": "${extensionPath}",
-      "env": {
-        "HOSTINGER_API_TOKEN": "${HOSTINGER_API_TOKEN}"
-      }
+      "httpUrl": "https://mcp.hostinger.com"
     }
-  },
-  "settings": [
-    {
-      "name": "Hostinger API Token",
-      "description": "Hostinger API token from hpanel.hostinger.com/profile/api. Optional — when unset, the server falls back to interactive OAuth sign-in in stdio mode.",
-      "envVar": "HOSTINGER_API_TOKEN",
-      "sensitive": true
-    }
-  ]
+  }
 }

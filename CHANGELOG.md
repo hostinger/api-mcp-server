@@ -4,6 +4,14 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.13.0 — 2026-12-08
+
+### Also in this release
+
+- Documentation: `README.md`
+- Distribution manifests: `gemini-extension.json`
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v7.12.0 — 2026-12-08
 
 ### Operations

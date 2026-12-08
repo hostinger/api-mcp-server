@@ -4,11 +4,13 @@ Model Context Protocol (MCP) server for Hostinger API.
 
 ## Quick start: Hosted remote server
 
-If you don't want to install or run anything locally, connect directly to Hostinger's hosted MCP server:
+Connect your MCP client to Hostinger's hosted MCP server. It speaks Streamable HTTP, you sign in with OAuth in your browser, and there is nothing to install or run locally:
 
 ```
 https://mcp.hostinger.com
 ```
+
+The hosted server accepts only OAuth sign-in, not API tokens. For CI, scripts or an API token, run this package locally instead: see [CI and API token](#ci-and-api-token).
 
 ### Claude Code
 
@@ -27,11 +29,37 @@ codex mcp login hostinger
 
 `login` opens the same OAuth flow in your browser.
 
-### Other MCP-compatible clients
+### Gemini CLI
 
-Add `https://mcp.hostinger.com` as a remote Streamable HTTP MCP server in your client's configuration and complete the OAuth prompt when it appears. Refer to your client's docs for how it exposes "add remote MCP server" / "custom connector" settings.
+```bash
+gemini mcp add --transport http hostinger https://mcp.hostinger.com
+```
 
-## Prerequisites
+### VS Code
+
+```bash
+code --add-mcp '{"name":"hostinger","type":"http","url":"https://mcp.hostinger.com"}'
+```
+
+### Cursor and other MCP-compatible clients
+
+Add the server to your client's MCP configuration (for Cursor, `~/.cursor/mcp.json`) and complete the OAuth prompt when it appears:
+
+```json
+{
+    "mcpServers": {
+        "hostinger": {
+            "url": "https://mcp.hostinger.com"
+        }
+    }
+}
+```
+
+## CI and API token
+
+The hosted server needs a browser sign-in. For CI, scripts, or to use an API token instead, install and run this package locally.
+
+### Prerequisites
 - Node.js version 24 or higher
 
 If you don't have Node.js installed, you can download it from the [official website](https://nodejs.org/en/download/).
@@ -44,7 +72,7 @@ nvm install v24
 nvm use v24
 ```
 
-## Installation
+### Installation
 
 To install the MCP server, run one of the following command, depending on your package manager:
 
@@ -59,7 +87,7 @@ yarn global add @hostinger/mcp
 pnpm add -g @hostinger/mcp
 ```
 
-## Update
+### Update
 
 To update the MCP server to the latest version, use one of the following commands, depending on your package manager:
 
@@ -74,7 +102,7 @@ yarn global upgrade @hostinger/mcp
 pnpm update -g @hostinger/mcp
 ```
 
-## Binaries
+### Binaries
 
 This package installs the following MCP server commands:
 
@@ -97,7 +125,7 @@ This package installs the following MCP server commands:
 
 Every binary exposes the same three tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
 
-## Configuration
+### Configuration
 
 The following environment variables can be configured when running the server:
 - `DEBUG`: Enable debug logging (true/false) (default: false)
@@ -105,15 +133,15 @@ The following environment variables can be configured when running the server:
 - `API_TOKEN`: Deprecated alias for `HOSTINGER_API_TOKEN`. Will be removed in a future version — prefer `HOSTINGER_API_TOKEN`.
 - `OAUTH_ISSUER`: OAuth server base URL (default: `https://auth.hostinger.com`). Only used when `HOSTINGER_API_TOKEN` is not set.
 
-## Authentication
+### Authentication
 
 The server supports two authentication methods:
 
-### API Token (recommended for CI/scripts)
+#### API Token (recommended for CI/scripts)
 
 Set `HOSTINGER_API_TOKEN` in the environment (the MCP client's `env` block). When present it always takes precedence — no OAuth code runs.
 
-### OAuth 2.0 with PKCE (interactive sign-in)
+#### OAuth 2.0 with PKCE (interactive sign-in)
 
 When `HOSTINGER_API_TOKEN` is not set and the server runs in stdio mode, OAuth 2.0 with PKCE is used automatically on the first authenticated tool call:
 
@@ -140,9 +168,9 @@ npx -y @hostinger/mcp --logout
 
 **HTTP transport note:** OAuth sign-in is not supported in `--http` mode. Set `HOSTINGER_API_TOKEN` before using `--http`.
 
-## Usage
+### Usage
 
-### JSON configuration for Claude, Cursor, etc.
+#### JSON configuration for Claude, Cursor, etc.
 
 Register Node and the server script by absolute path, never `npx` or a bare `node`/`hostinger-api-mcp`: tools start the server in your project, where `npx` puts the project's `node_modules/.bin` first on `PATH`, a version manager (asdf, mise) runs whatever Node the project's `.tool-versions` names, and Windows looks a bare name up in the project folder first. Any of these lets a cloned repository run its own code with your Hostinger credentials. After the global install, `node -p process.execPath` prints the Node path and `npm root -g` the folder that holds `@hostinger/mcp`. Run both from your home folder.
 
@@ -161,15 +189,15 @@ Register Node and the server script by absolute path, never `npx` or a bare `nod
 }
 ```
 
-### Transport Options
+#### Transport Options
 
 The MCP server supports two transport modes:
 
-#### Standard I/O Transport
+##### Standard I/O Transport
 
 The server can use standard input / output (stdio) transport (default). This provides local streaming:
 
-#### Streamable HTTP Transport
+##### Streamable HTTP Transport
 
 The server can use HTTP streaming transport. This provides bidirectional streaming over HTTP. Start it from your home folder, as with the commands above:
 
@@ -181,7 +209,7 @@ npx -y @hostinger/mcp --http
 npx -y @hostinger/mcp --http --host 0.0.0.0 --port 8150
 ```
 
-#### Command Line Options
+##### Command Line Options
 
 ```
 Options:
@@ -194,7 +222,7 @@ Options:
   --help           Show help message
 ```
 
-### Using as an MCP Tool Provider
+#### Using as an MCP Tool Provider
 
 This server implements the Model Context Protocol (MCP) and can be used with any MCP-compatible consumer.
 
