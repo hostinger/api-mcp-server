@@ -171,6 +171,41 @@ const tools: OpenApiTool[] = [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_applications_restart",
+    "title": "Restart application",
+    "annotations": {
+      "title": "Restart application",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Restart an installed app's containers on its virtual machine. The containers are kept,\nso changes to the .env or images are not applied; save the settings or update the app for that.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_applications_settings",
     "title": "Get application settings",
     "annotations": {
@@ -181,6 +216,76 @@ const tools: OpenApiTool[] = [
     "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
     "method": "GET",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_start",
+    "title": "Start application",
+    "annotations": {
+      "title": "Start application",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Start an installed app's stopped containers on its virtual machine.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_stop",
+    "title": "Stop application",
+    "annotations": {
+      "title": "Stop application",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop",
     "inputSchema": {
       "type": "object",
       "properties": {

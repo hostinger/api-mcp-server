@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (448 total)
+- `hostinger-api-mcp` — unified server over every operation (451 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -118,7 +118,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 63 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 11 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 14 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3571,6 +3571,18 @@ Use this endpoint to find the `project_name` of an installed app.
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications`
 
+#### managed-apps_applications_restart
+
+Restart an installed app's containers on its virtual machine. The containers are kept,
+so changes to the .env or images are not applied; save the settings or update the app for that.
+The virtual machine must be running.
+
+The action finishes once the app is ready to use, which can take a few minutes.
+Follow it with the returned action ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart`
+
 #### managed-apps_applications_settings
 
 Read an installed app's docker-compose.yaml and current .env from its virtual machine.
@@ -3582,6 +3594,28 @@ Use this endpoint to review an app's configuration before changing it.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}`
+
+#### managed-apps_applications_start
+
+Start an installed app's stopped containers on its virtual machine.
+The virtual machine must be running.
+
+The action finishes once the app is ready to use, which can take a few minutes.
+Follow it with the returned action ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start`
+
+#### managed-apps_applications_stop
+
+Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,
+and a stopped app stays stopped when the virtual machine restarts.
+The virtual machine must be running.
+
+Follow the returned action ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop`
 
 #### managed-apps_catalog_get
 

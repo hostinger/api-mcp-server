@@ -7818,6 +7818,28 @@ Use this endpoint to find the `project_name` of an installed app.
   };
 
   /**
+   * Restart an installed app's containers on its virtual machine. The containers are kept,
+so changes to the .env or images are not applied; save the settings or update the app for that.
+The virtual machine must be running.
+
+The action finishes once the app is ready to use, which can take a few minutes.
+Follow it with the returned action ID until it reaches `success` or `error`.
+   */
+  "managed-apps_applications_restart": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Read an installed app's docker-compose.yaml and current .env from its virtual machine.
 Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
 come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
@@ -7826,6 +7848,48 @@ The virtual machine must be running.
 Use this endpoint to review an app's configuration before changing it.
    */
   "managed-apps_applications_settings": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Start an installed app's stopped containers on its virtual machine.
+The virtual machine must be running.
+
+The action finishes once the app is ready to use, which can take a few minutes.
+Follow it with the returned action ID until it reaches `success` or `error`.
+   */
+  "managed-apps_applications_start": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,
+and a stopped app stays stopped when the virtual machine restarts.
+The virtual machine must be running.
+
+Follow the returned action ID until it reaches `success` or `error`.
+   */
+  "managed-apps_applications_stop": {
     params: {
       /**
        * Virtual machine ID
