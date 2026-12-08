@@ -5434,7 +5434,9 @@ the `Get Node.js Build Logs` endpoint.
        */
       build_script: string;
       /**
-       * The main entry point file for the application
+       * The main entry point file for the application.
+It can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).
+A TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.
        */
       entry_file?: string;
       /**
@@ -5444,6 +5446,7 @@ the `Get Node.js Build Logs` endpoint.
       /**
        * JavaScript runtime that runs the application. Install and build steps still use Node.js.
 Omit it to keep the runtime stored in the build settings (node when none are stored).
+Use bun for a TypeScript entry file.
        */
       runtime?: string;
       /**
@@ -5529,7 +5532,9 @@ Omit it, or send ".", for public_html itself.
       build_script?: string;
       /**
        * The main entry point file for the application
-(required for express, fastify, nest, nuxt and hono app types)
+(required for express, fastify, nest, nuxt and hono app types).
+It can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).
+A TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.
        */
       entry_file?: string;
       /**
@@ -5539,6 +5544,7 @@ Omit it, or send ".", for public_html itself.
       /**
        * JavaScript runtime that runs the application. Install and build steps still use Node.js.
 Omit it to keep the stored value (node for new settings).
+Use bun for a TypeScript entry file.
        */
       runtime?: string;
     };

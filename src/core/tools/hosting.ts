@@ -2933,7 +2933,7 @@ const tools: OpenApiTool[] = [
         },
         "entry_file": {
           "type": "string",
-          "description": "The main entry point file for the application"
+          "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript."
         },
         "package_manager": {
           "type": "string",
@@ -2947,7 +2947,7 @@ const tools: OpenApiTool[] = [
         },
         "runtime": {
           "type": "string",
-          "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the runtime stored in the build settings (node when none are stored).",
+          "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the runtime stored in the build settings (node when none are stored).\nUse bun for a TypeScript entry file.",
           "enum": [
             "node",
             "bun"
@@ -3136,7 +3136,7 @@ const tools: OpenApiTool[] = [
         },
         "entry_file": {
           "type": "string",
-          "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types)"
+          "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types).\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript."
         },
         "package_manager": {
           "type": "string",
@@ -3150,7 +3150,7 @@ const tools: OpenApiTool[] = [
         },
         "runtime": {
           "type": "string",
-          "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the stored value (node for new settings).",
+          "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the stored value (node for new settings).\nUse bun for a TypeScript entry file.",
           "enum": [
             "node",
             "bun"
