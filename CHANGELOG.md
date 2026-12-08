@@ -4,6 +4,18 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v7.11.0 — 2026-12-08
+
+### Operations
+
+- Added `hosting_service-notices_list` — List service notices
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v7.10.0 — 2026-12-08
 
 ### Operations

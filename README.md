@@ -78,7 +78,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (443 total)
+- `hostinger-api-mcp` — unified server over every operation (444 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -88,7 +88,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 8 operations for horizons
-- `hostinger-hosting-mcp` — 62 operations for hosting
+- `hostinger-hosting-mcp` — 63 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 7 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
@@ -3049,6 +3049,26 @@ Pass the `from` value exactly as returned by the list redirects endpoint.
 
 - **Method**: `DELETE`
 - **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/redirects`
+
+#### hosting_service-notices_list
+
+Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated
+client owns or has full access to. It answers why a website is down, unreachable, suspended or
+showing a visitor check (captcha), and every parameter is optional.
+
+Each item has a `type`: `recaptcha` (visitors pass a check before the website opens),
+`temporary_block` (requests are answered with HTTP 408 for a while), `ip_drop` (traffic to the
+server IP is dropped), `database_restriction` (the database's users cannot connect for a while)
+or `suspension` (one website or the whole plan is suspended). `scope` tells what it applies to,
+`is_in_effect` whether it applies right now, and `note` carries the message from Hostinger about
+it; for a suspension it explains the reason when there is a message for it.
+
+Items in effect come first, then the newest. Ended ones are included; suspensions are listed
+from November 2026. Use `website_domains` to get what affects the given websites: their own
+items and the plan-wide ones (whole plan, account, server IP, database).
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/service-notices`
 
 #### hosting_ssl_install
 

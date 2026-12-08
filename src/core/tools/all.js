@@ -11300,6 +11300,73 @@ export default [
     "group": "hosting"
   },
   {
+    "name": "hosting_service-notices_list",
+    "title": "List service notices",
+    "annotations": {
+      "title": "List service notices",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated\nclient owns or has full access to. It answers why a website is down, unreachable, suspended or\nshowing a visitor check (captcha), and every parameter is optional.\n\nEach item has a `type`: `recaptcha` (visitors pass a check before the website opens),\n`temporary_block` (requests are answered with HTTP 408 for a while), `ip_drop` (traffic to the\nserver IP is dropped), `database_restriction` (the database's users cannot connect for a while)\nor `suspension` (one website or the whole plan is suspended). `scope` tells what it applies to,\n`is_in_effect` whether it applies right now, and `note` carries the message from Hostinger about\nit; for a suspension it explains the reason when there is a message for it.\n\nItems in effect come first, then the newest. Ended ones are included; suspensions are listed\nfrom November 2026. Use `website_domains` to get what affects the given websites: their own\nitems and the plan-wide ones (whole plan, account, server IP, database).",
+    "method": "GET",
+    "path": "/api/hosting/v1/service-notices",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page number"
+        },
+        "per_page": {
+          "type": "integer",
+          "description": "Number of items per page"
+        },
+        "order_ids": {
+          "type": "array",
+          "description": "Only notices of these orders",
+          "items": {
+            "type": "integer",
+            "description": "order_ids parameter"
+          }
+        },
+        "types": {
+          "type": "array",
+          "description": "Only notices of these types",
+          "items": {
+            "type": "string",
+            "description": "types parameter",
+            "enum": [
+              "recaptcha",
+              "temporary_block",
+              "ip_drop",
+              "suspension",
+              "database_restriction"
+            ]
+          }
+        },
+        "website_domains": {
+          "type": "array",
+          "description": "Only what affects these websites: the notices on them and every notice of their plans (whole\nplan, account, server IP and database ones). Exact domains, a leading www. is ignored. At most 10.",
+          "items": {
+            "type": "string",
+            "description": "website_domains parameter"
+          }
+        },
+        "is_in_effect": {
+          "type": "boolean",
+          "description": "When true, returns only the notices that apply right now. When false, only the others. When omitted, all."
+        }
+      },
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_ssl_install",
     "title": "Install SSL",
     "annotations": {

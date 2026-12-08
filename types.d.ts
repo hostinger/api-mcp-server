@@ -6418,6 +6418,53 @@ Pass the `from` value exactly as returned by the list redirects endpoint.
   };
 
   /**
+   * Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated
+client owns or has full access to. It answers why a website is down, unreachable, suspended or
+showing a visitor check (captcha), and every parameter is optional.
+
+Each item has a `type`: `recaptcha` (visitors pass a check before the website opens),
+`temporary_block` (requests are answered with HTTP 408 for a while), `ip_drop` (traffic to the
+server IP is dropped), `database_restriction` (the database's users cannot connect for a while)
+or `suspension` (one website or the whole plan is suspended). `scope` tells what it applies to,
+`is_in_effect` whether it applies right now, and `note` carries the message from Hostinger about
+it; for a suspension it explains the reason when there is a message for it.
+
+Items in effect come first, then the newest. Ended ones are included; suspensions are listed
+from November 2026. Use `website_domains` to get what affects the given websites: their own
+items and the plan-wide ones (whole plan, account, server IP, database).
+   */
+  "hosting_service-notices_list": {
+    params: {
+      /**
+       * Page number
+       */
+      page?: number;
+      /**
+       * Number of items per page
+       */
+      per_page?: number;
+      /**
+       * Only notices of these orders
+       */
+      order_ids?: array;
+      /**
+       * Only notices of these types
+       */
+      types?: array;
+      /**
+       * Only what affects these websites: the notices on them and every notice of their plans (whole
+plan, account, server IP and database ones). Exact domains, a leading www. is ignored. At most 10.
+       */
+      website_domains?: array;
+      /**
+       * When true, returns only the notices that apply right now. When false, only the others. When omitted, all.
+       */
+      is_in_effect?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Requests a lifetime SSL certificate for the website. The installation runs in the background;
 `Get SSL status` reports `active` or `failed` when it ends. An `active` lifetime certificate
 does not block the request: a new installation is requested, which is how a certificate is
