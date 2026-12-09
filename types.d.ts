@@ -367,6 +367,121 @@ export interface APITools {
   };
 
   /**
+   * Delete a specified AI Router API key.
+
+The key stops working immediately: every request made with it is rejected from then on. This cannot
+be undone, and a deleted key cannot be restored. Create a new key if you need access again.
+
+Use this endpoint to revoke a key that is no longer needed or may have leaked.
+   */
+  "ai-router_api-keys_delete": {
+    params: {
+      /**
+       * AI Router API key ID
+       */
+      keyId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set the limits of a specified AI Router API key: its daily and monthly spend caps in credits
+(1 credit = $0.01), blocked models, expiry date, whether it is the default key and whether unsupported
+request parameters are stripped.
+
+Only the fields you send are changed. Send `null` to clear a cap, the blocked models or the expiry.
+A key's name cannot be changed.
+
+Use this endpoint to cap spending or restrict models on an existing key.
+   */
+  "ai-router_api-keys_set-limits": {
+    params: {
+      /**
+       * AI Router API key ID
+       */
+      keyId: number;
+      /**
+       * Daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1
+       */
+      budget_daily?: number;
+      /**
+       * Monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`
+       */
+      budget_monthly?: number;
+      /**
+       * Model codes this key cannot call, from the AI Router model catalog. Replaces the current list; `null` clears it
+       */
+      blocked_models?: array;
+      /**
+       * When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires
+       */
+      expires_at?: string;
+      /**
+       * `true` makes this the account's default key and unsets the previous one; `false` on the current default key leaves the account without one
+       */
+      is_default?: boolean;
+      /**
+       * Strip request parameters the model does not support before it is called
+       */
+      is_strict_parameter_mode?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve all AI Router API keys of your account, newest first, with their spend caps, blocked models
+and expiry. Plaintext keys are never included; each key shows a masked version for display.
+
+Use this endpoint to review the keys that can call the AI Router and the limits set on each.
+   */
+  "ai-router_api-keys_list": {
+    params: {
+
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Create a new AI Router API key, optionally with daily and monthly spend caps in credits
+(1 credit = $0.01), blocked models and an expiry date.
+
+The response contains the plaintext key in `api_key`. Store it securely: pass it as a Bearer token in
+the `Authorization` header of your AI Router requests. The first key of an account becomes its
+default key. An account can have up to 256 keys.
+
+Use this endpoint to give an application or teammate its own key to the AI Router.
+   */
+  "ai-router_api-keys_create": {
+    params: {
+      /**
+       * API key name
+       */
+      name: string;
+      /**
+       * Daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1
+       */
+      budget_daily?: number;
+      /**
+       * Monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1
+       */
+      budget_monthly?: number;
+      /**
+       * Model codes this key cannot call, from the AI Router model catalog
+       */
+      blocked_models?: array;
+      /**
+       * When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires
+       */
+      expires_at?: string;
+      /**
+       * Strip request parameters the model does not support before it is called
+       */
+      is_strict_parameter_mode?: boolean;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Lists the datacenters available for provisioning a new website on the given Agency Plan
 hosting order.
 

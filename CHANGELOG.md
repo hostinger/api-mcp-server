@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.10.0 — 2026-12-09
+
+### Operations
+
+- Added `ai-router_api-keys_delete` — Delete AI Router API key
+- Added `ai-router_api-keys_set-limits` — Set AI Router API key limits
+- Added `ai-router_api-keys_list` — Get AI Router API keys
+- Added `ai-router_api-keys_create` — Create AI Router API key
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`, `package.json`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+- Server entry points: `src/servers/ai-router.js`, `src/servers/ai-router.ts`
+
 ## v8.9.0 — 2026-12-09
 
 ### Operations
