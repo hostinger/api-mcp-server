@@ -14195,6 +14195,98 @@ export default [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_virtual-machines_change-application",
+    "title": "Change virtual machine application",
+    "annotations": {
+      "title": "Change virtual machine application",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "catalog_application_id": {
+          "type": "integer",
+          "description": "Catalog app to deploy on the recreated virtual machine; may be the app it already runs"
+        },
+        "environment": {
+          "type": "string",
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "catalog_application_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "catalog_application_id",
+      "environment"
+    ]
+  },
+  {
+    "name": "managed-apps_virtual-machines_setup",
+    "title": "Setup virtual machine",
+    "annotations": {
+      "title": "Setup virtual machine",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.\nThe virtual machine is created first and the app is deployed once it is running; settings the catalog\ngenerates are filled in, and the time zone comes from the data center.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "data_center_id": {
+          "type": "integer",
+          "description": "Data center to create the virtual machine in"
+        },
+        "catalog_application_id": {
+          "type": "integer",
+          "description": "Catalog app to deploy once the virtual machine is running"
+        },
+        "environment": {
+          "type": "string",
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "data_center_id",
+        "catalog_application_id"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "data_center_id",
+      "catalog_application_id",
+      "environment"
+    ]
+  },
+  {
     "name": "reach_automations_get",
     "title": "Get automation details",
     "annotations": {

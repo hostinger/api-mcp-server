@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.8.0 — 2026-12-09
+
+### Operations
+
+- Added `managed-apps_virtual-machines_change-application` — Change virtual machine application
+- Added `managed-apps_virtual-machines_setup` — Setup virtual machine
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.7.1 — 2026-12-09
 
 ### Also in this release

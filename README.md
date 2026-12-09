@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (459 total)
+- `hostinger-api-mcp` — unified server over every operation (461 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -118,7 +118,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 66 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 19 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 21 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3791,6 +3791,30 @@ Use this endpoint to check whether an app is short of CPU, memory or disk.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics`
+
+#### managed-apps_virtual-machines_change-application
+
+Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the
+catalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the
+snapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.
+
+Returns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy
+runs as a second action after it, listed in the virtual machine's actions.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate`
+
+#### managed-apps_virtual-machines_setup
+
+Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.
+The virtual machine is created first and the app is deployed once it is running; settings the catalog
+generates are filled in, and the time zone comes from the data center.
+
+Returns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy
+runs as a second action after it, listed in the virtual machine's actions.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup`
 
 ### `hostinger-reach-mcp`
 

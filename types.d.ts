@@ -8195,6 +8195,62 @@ Use this endpoint to check whether an app is short of CPU, memory or disk.
   };
 
   /**
+   * Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the
+catalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the
+snapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.
+
+Returns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy
+runs as a second action after it, listed in the virtual machine's actions.
+   */
+  "managed-apps_virtual-machines_change-application": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Catalog app to deploy on the recreated virtual machine; may be the app it already runs
+       */
+      catalog_application_id: number;
+      /**
+       * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs
+       */
+      environment?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.
+The virtual machine is created first and the app is deployed once it is running; settings the catalog
+generates are filled in, and the time zone comes from the data center.
+
+Returns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy
+runs as a second action after it, listed in the virtual machine's actions.
+   */
+  "managed-apps_virtual-machines_setup": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Data center to create the virtual machine in
+       */
+      data_center_id: number;
+      /**
+       * Catalog app to deploy once the virtual machine is running
+       */
+      catalog_application_id: number;
+      /**
+       * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs
+       */
+      environment?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Get a single automation with the counts of contacts that entered it, are moving through it,
 finished it or failed on the way.
 
