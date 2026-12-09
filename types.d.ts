@@ -367,6 +367,46 @@ export interface APITools {
   };
 
   /**
+   * Retrieve the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all
+API keys together, on top of each key's own caps.
+
+Returns 404 until the account has created its first API key.
+
+Use this endpoint to check how much the account can spend through the AI Router.
+   */
+  "ai-router_budget_get": {
+    params: {
+
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all API
+keys together, on top of each key's own caps.
+
+Send both fields every time: this replaces both caps. Send `0` or `null` to make a cap unlimited.
+The daily cap must not exceed the monthly cap.
+
+Returns 404 until the account has created its first API key.
+
+Use this endpoint to cap what the whole account can spend through the AI Router.
+   */
+  "ai-router_budget_set": {
+    params: {
+      /**
+       * Account-wide daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1
+       */
+      budget_daily: number;
+      /**
+       * Account-wide monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`
+       */
+      budget_monthly: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Delete a specified AI Router API key.
 
 The key stops working immediately: every request made with it is rejected from then on. This cannot
@@ -514,6 +554,57 @@ Use this endpoint to replace a key that may have leaked.
        * AI Router API key ID
        */
       keyId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the models available through the AI Router, with their context size, token limits, supported
+endpoints and parameters, and per-token prices in credits (1 credit = $0.01).
+
+Use this endpoint to pick a model code to call, or to list in an API key's `blocked_models`.
+   */
+  "ai-router_models_list": {
+    params: {
+
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve AI Router usage of a specified API key over a trailing period: requests, errors, token counts,
+average latency and credits charged (1 credit = $0.01). The response holds totals for the period and
+hourly or daily buckets, each broken down per model.
+
+Use this endpoint to see what a single application or teammate spends through its key.
+   */
+  "ai-router_usage_api-key": {
+    params: {
+      /**
+       * AI Router API key ID
+       */
+      keyId: number;
+      /**
+       * Trailing time range ending now: `1h` or `24h` (hourly buckets), `7d` or `30d` (daily buckets)
+       */
+      period?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve AI Router usage of your whole account over a trailing period: requests, errors, token counts,
+average latency and credits charged (1 credit = $0.01). The response holds totals for the period and
+hourly or daily buckets, each broken down per model.
+
+Use this endpoint to track spending and traffic across all of your API keys.
+   */
+  "ai-router_usage_get": {
+    params: {
+      /**
+       * Trailing time range ending now: `1h` or `24h` (hourly buckets), `7d` or `30d` (daily buckets)
+       */
+      period?: string;
     };
     response: any; // Response structure will depend on the API
   };

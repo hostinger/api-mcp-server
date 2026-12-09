@@ -106,10 +106,10 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (469 total)
+- `hostinger-api-mcp` — unified server over every operation (474 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
-- `hostinger-ai-router-mcp` — 7 operations for ai-router
+- `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
 - `hostinger-dns-mcp` — 10 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
@@ -786,6 +786,33 @@ What's new and what's coming at Hostinger: list entries of the public Hostinger 
 - **Method**: `custom`
 - **Path**: `custom`
 
+#### ai-router_budget_get
+
+Retrieve the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all
+API keys together, on top of each key's own caps.
+
+Returns 404 until the account has created its first API key.
+
+Use this endpoint to check how much the account can spend through the AI Router.
+
+- **Method**: `GET`
+- **Path**: `/api/ai-router/v1/budget`
+
+#### ai-router_budget_set
+
+Set the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all API
+keys together, on top of each key's own caps.
+
+Send both fields every time: this replaces both caps. Send `0` or `null` to make a cap unlimited.
+The daily cap must not exceed the monthly cap.
+
+Returns 404 until the account has created its first API key.
+
+Use this endpoint to cap what the whole account can spend through the AI Router.
+
+- **Method**: `PUT`
+- **Path**: `/api/ai-router/v1/budget`
+
 #### ai-router_api-keys_delete
 
 Delete a specified AI Router API key.
@@ -860,6 +887,38 @@ Use this endpoint to replace a key that may have leaked.
 
 - **Method**: `POST`
 - **Path**: `/api/ai-router/v1/keys/{keyId}/rotate`
+
+#### ai-router_models_list
+
+Retrieve the models available through the AI Router, with their context size, token limits, supported
+endpoints and parameters, and per-token prices in credits (1 credit = $0.01).
+
+Use this endpoint to pick a model code to call, or to list in an API key's `blocked_models`.
+
+- **Method**: `GET`
+- **Path**: `/api/ai-router/v1/models`
+
+#### ai-router_usage_api-key
+
+Retrieve AI Router usage of a specified API key over a trailing period: requests, errors, token counts,
+average latency and credits charged (1 credit = $0.01). The response holds totals for the period and
+hourly or daily buckets, each broken down per model.
+
+Use this endpoint to see what a single application or teammate spends through its key.
+
+- **Method**: `GET`
+- **Path**: `/api/ai-router/v1/usage/keys/{keyId}`
+
+#### ai-router_usage_get
+
+Retrieve AI Router usage of your whole account over a trailing period: requests, errors, token counts,
+average latency and credits charged (1 credit = $0.01). The response holds totals for the period and
+hourly or daily buckets, each broken down per model.
+
+Use this endpoint to track spending and traffic across all of your API keys.
+
+- **Method**: `GET`
+- **Path**: `/api/ai-router/v1/usage`
 
 ### `hostinger-billing-mcp`
 

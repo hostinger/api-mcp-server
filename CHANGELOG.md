@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.13.0 — 2026-12-09
+
+### Operations
+
+- Added `ai-router_budget_get` — Get AI Router account budget
+- Added `ai-router_budget_set` — Set AI Router account budget
+- Added `ai-router_models_list` — Get AI Router models
+- Added `ai-router_usage_api-key` — Get AI Router API key usage
+- Added `ai-router_usage_get` — Get AI Router account usage
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.12.0 — 2026-12-09
 
 ### Operations

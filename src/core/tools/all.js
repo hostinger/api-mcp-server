@@ -756,6 +756,69 @@ export default [
     "group": "hosting"
   },
   {
+    "name": "ai-router_budget_get",
+    "title": "Get AI Router account budget",
+    "annotations": {
+      "title": "Get AI Router account budget",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all\nAPI keys together, on top of each key's own caps.\n\nReturns 404 until the account has created its first API key.\n\nUse this endpoint to check how much the account can spend through the AI Router.",
+    "method": "GET",
+    "path": "/api/ai-router/v1/budget",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router"
+  },
+  {
+    "name": "ai-router_budget_set",
+    "title": "Set AI Router account budget",
+    "annotations": {
+      "title": "Set AI Router account budget",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Set the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all API\nkeys together, on top of each key's own caps.\n\nSend both fields every time: this replaces both caps. Send `0` or `null` to make a cap unlimited.\nThe daily cap must not exceed the monthly cap.\n\nReturns 404 until the account has created its first API key.\n\nUse this endpoint to cap what the whole account can spend through the AI Router.",
+    "method": "PUT",
+    "path": "/api/ai-router/v1/budget",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "budget_daily": {
+          "type": "number",
+          "description": "Account-wide daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1"
+        },
+        "budget_monthly": {
+          "type": "number",
+          "description": "Account-wide monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`"
+        }
+      },
+      "required": [
+        "budget_daily",
+        "budget_monthly"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router",
+    "bodyParameters": [
+      "budget_daily",
+      "budget_monthly"
+    ]
+  },
+  {
     "name": "ai-router_api-keys_delete",
     "title": "Delete AI Router API key",
     "annotations": {
@@ -990,6 +1053,103 @@ export default [
       "required": [
         "keyId"
       ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router"
+  },
+  {
+    "name": "ai-router_models_list",
+    "title": "Get AI Router models",
+    "annotations": {
+      "title": "Get AI Router models",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the models available through the AI Router, with their context size, token limits, supported\nendpoints and parameters, and per-token prices in credits (1 credit = $0.01).\n\nUse this endpoint to pick a model code to call, or to list in an API key's `blocked_models`.",
+    "method": "GET",
+    "path": "/api/ai-router/v1/models",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router"
+  },
+  {
+    "name": "ai-router_usage_api-key",
+    "title": "Get AI Router API key usage",
+    "annotations": {
+      "title": "Get AI Router API key usage",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve AI Router usage of a specified API key over a trailing period: requests, errors, token counts,\naverage latency and credits charged (1 credit = $0.01). The response holds totals for the period and\nhourly or daily buckets, each broken down per model.\n\nUse this endpoint to see what a single application or teammate spends through its key.",
+    "method": "GET",
+    "path": "/api/ai-router/v1/usage/keys/{keyId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "integer",
+          "description": "AI Router API key ID"
+        },
+        "period": {
+          "type": "string",
+          "description": "Trailing time range ending now: `1h` or `24h` (hourly buckets), `7d` or `30d` (daily buckets)",
+          "enum": [
+            "1h",
+            "24h",
+            "7d",
+            "30d"
+          ]
+        }
+      },
+      "required": [
+        "keyId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router"
+  },
+  {
+    "name": "ai-router_usage_get",
+    "title": "Get AI Router account usage",
+    "annotations": {
+      "title": "Get AI Router account usage",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve AI Router usage of your whole account over a trailing period: requests, errors, token counts,\naverage latency and credits charged (1 credit = $0.01). The response holds totals for the period and\nhourly or daily buckets, each broken down per model.\n\nUse this endpoint to track spending and traffic across all of your API keys.",
+    "method": "GET",
+    "path": "/api/ai-router/v1/usage",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "description": "Trailing time range ending now: `1h` or `24h` (hourly buckets), `7d` or `30d` (daily buckets)",
+          "enum": [
+            "1h",
+            "24h",
+            "7d",
+            "30d"
+          ]
+        }
+      },
+      "required": []
     },
     "security": [
       {
