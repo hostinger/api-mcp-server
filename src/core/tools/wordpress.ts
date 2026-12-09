@@ -702,7 +702,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
+    "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/update",
     "inputSchema": {
@@ -890,7 +890,7 @@ const tools: OpenApiTool[] = [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
+    "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
     "method": "PATCH",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle",
     "inputSchema": {
@@ -1492,7 +1492,7 @@ const tools: OpenApiTool[] = [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
+    "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
     "method": "DELETE",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}",
     "inputSchema": {
@@ -1540,7 +1540,7 @@ const tools: OpenApiTool[] = [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "PATCH",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle",
     "inputSchema": {
@@ -1583,7 +1583,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+    "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate",
     "inputSchema": {
@@ -1626,7 +1626,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy",
     "inputSchema": {
@@ -1675,7 +1675,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall",
     "inputSchema": {
@@ -1722,7 +1722,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+    "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update",
     "inputSchema": {
@@ -1772,7 +1772,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy",
     "inputSchema": {
@@ -1826,7 +1826,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall",
     "inputSchema": {

@@ -6704,9 +6704,8 @@ complete. The response returns before the removal finishes.
 Use this endpoint to remove subdomains that are no longer needed.
 
 This operation is asynchronous: the 202 response means the deletion is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a deletion of the same subdomain is already
 queued or running. Poll that job until it finishes, then retry the request.
@@ -6738,9 +6737,8 @@ List website subdomains first if the name may be wrong.
 Use the Get PHP details endpoint to see the versions available for the website.
 
 This operation is asynchronous: the 202 response means the change is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a PHP version change of the same website is
 already queued or running. Poll that job until it finishes, then retry the
@@ -6779,9 +6777,8 @@ Node.js applications, use `Create NodeJS build from archive` instead, or
 use `Import WordPress website`.
 
 This operation is asynchronous: the 202 response means the deploy is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a deploy to the same website is already queued
 or running. Poll that job until it finishes, then retry the request.
@@ -11873,8 +11870,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the update is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a core update of the same installation is already
 queued or running. Poll that job until it finishes, then retry the request.
@@ -11989,8 +11986,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the change is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a maintenance mode change of the same installation
 is already queued or running. Poll that job until it finishes, then retry the request.
@@ -12360,9 +12357,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the deletion is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a deletion of the same installation is already
 queued or running. Poll that job until it finishes, then retry the request.
@@ -12400,9 +12396,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the change is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a Memcached change of the same installation is
 already queued or running. Poll that job until it finishes, then retry the
@@ -12433,8 +12428,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the activation is queued,
-not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
-few seconds until `status` is `succeeded`, or `failed` with the reason in
+not finished, and returns a `job_id`. Poll `Get job status` with it every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
 `error.message`.
 
 Returns 409 with a `job_id` while an activation of the same plugin on the same
@@ -12466,9 +12461,8 @@ This endpoint allows you to deploy a WordPress plugin that has been uploaded to 
 The plugin will be activated and made available in the WordPress admin panel.
 
 This operation is asynchronous: the 202 response means the deploy is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a deploy of the same plugin to the same website
 is already queued or running. Poll that job until it finishes, then retry the
@@ -12503,8 +12497,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the uninstall is queued,
-not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
-few seconds until `status` is `succeeded`, or `failed` with the reason in
+not finished, and returns a `job_id`. Poll `Get job status` with it every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
 `error.message`.
 
 Returns 409 with a `job_id` while an uninstall of the same set of plugins on the
@@ -12536,9 +12530,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the update is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while an update of the same plugin on the same
 installation is already queued or running. Poll that job until it finishes, then
@@ -12569,9 +12562,8 @@ This endpoint allows you to deploy a WordPress theme that has been uploaded to t
 The theme can be optionally activated after deployment.
 
 This operation is asynchronous: the 202 response means the deploy is queued, not
-finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few
-seconds until `status` is `succeeded`, or `failed` with the reason in
-`error.message`.
+finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
+until `status` is `succeeded`, or `failed` with the reason in `error.message`.
 
 Returns 409 with a `job_id` while a deploy of the same theme to the same website
 is already queued or running. Poll that job until it finishes, then retry the
@@ -12610,8 +12602,8 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 This operation is asynchronous: the 202 response means the uninstall is queued,
-not finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every
-few seconds until `status` is `succeeded`, or `failed` with the reason in
+not finished, and returns a `job_id`. Poll `Get job status` with it every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
 `error.message`.
 
 Returns 409 with a `job_id` while an uninstall of the same set of themes on the
