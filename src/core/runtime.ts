@@ -621,7 +621,6 @@ class MCPServer {
     return new Promise(async (resolve, reject) => {
       try {
         const stats = fs.statSync(filePath);
-        const fileStream = fs.createReadStream(filePath);
         
         this.assertSafeUploadPath(relativePath);
         const cleanUploadUrl = uploadUrl.replace(new RegExp('/$'), '');
@@ -637,6 +636,12 @@ class MCPServer {
           'upload-offset': '0'
         };
 
+        // The upload server forgets an upload once it is complete: a HEAD or PATCH on it then
+        // answers 404, and tus-js-client gives up on a 4xx. That happens when a retry follows a
+        // finished upload whose response was lost, so on a 404 the upload is created again and
+        // sent from the start (override=true replaces the file), at most twice.
+        const startUpload = async (restartsLeft: number) => {
+        const fileStream = fs.createReadStream(filePath);
         try {
           this.log('debug', `Making pre-upload POST request to ${uploadUrlWithFile}`);
           await axios.post(uploadUrlWithFile, '', {
@@ -683,6 +688,13 @@ class MCPServer {
             filename: path.basename(relativePath)
           },
           onError: (error: Error) => {
+            const status = (error as any).originalResponse?.getStatus();
+            if (status === 404 && restartsLeft > 0) {
+              this.log('warning', `TUS upload for ${relativePath} is gone (404), uploading it again`);
+              fileStream.destroy();
+              startUpload(restartsLeft - 1).catch(reject);
+              return;
+            }
             this.log('error', `TUS upload error for ${relativePath}`, { error: error.message });
             reject(new Error(`Upload failed: ${error.message}`));
           },
@@ -696,6 +708,8 @@ class MCPServer {
         });
 
         upload.start();
+        };
+        startUpload(2).catch(reject);
 
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -2173,7 +2187,6 @@ class MCPServer {
     return new Promise(async (resolve, reject) => {
       try {
         const stats = fs.statSync(filePath);
-        const fileStream = fs.createReadStream(filePath);
 
         const cleanUploadUrl = uploadUrl.replace(new RegExp('/$'), '');
         const normalizedPath = this.agencyHosting_normalizePath(relativePath);
@@ -2186,6 +2199,12 @@ class MCPServer {
           'upload-offset': '0'
         };
 
+        // The upload server forgets an upload once it is complete: a HEAD or PATCH on it then
+        // answers 404, and tus-js-client gives up on a 4xx. That happens when a retry follows a
+        // finished upload whose response was lost, so on a 404 the upload is created again and
+        // sent from the start (override=true replaces the file), at most twice.
+        const startUpload = async (restartsLeft: number) => {
+        const fileStream = fs.createReadStream(filePath);
         try {
           this.log('debug', `Making pre-upload POST request to ${uploadUrlWithFile}`);
           await axios.post(uploadUrlWithFile, '', {
@@ -2232,6 +2251,13 @@ class MCPServer {
             filename: path.basename(relativePath)
           },
           onError: (error: Error) => {
+            const status = (error as any).originalResponse?.getStatus();
+            if (status === 404 && restartsLeft > 0) {
+              this.log('warning', `TUS upload for ${relativePath} is gone (404), uploading it again`);
+              fileStream.destroy();
+              startUpload(restartsLeft - 1).catch(reject);
+              return;
+            }
             this.log('error', `TUS upload error for ${relativePath}`, { error: error.message });
             reject(new Error(`Upload failed: ${error.message}`));
           },
@@ -2245,6 +2271,8 @@ class MCPServer {
         });
 
         upload.start();
+        };
+        startUpload(2).catch(reject);
 
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
