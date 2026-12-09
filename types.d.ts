@@ -482,6 +482,43 @@ Use this endpoint to give an application or teammate its own key to the AI Route
   };
 
   /**
+   * Retrieve the plaintext value of a specified AI Router API key in `api_key`.
+
+Returns 404 when the key does not exist or its plaintext value is not stored. A key without a stored
+plaintext value has `masked_api_key` set to `null` in the key list; rotate it to get a new plaintext value.
+
+Use this endpoint to copy an existing key into another application or integration.
+   */
+  "ai-router_api-keys_reveal": {
+    params: {
+      /**
+       * AI Router API key ID
+       */
+      keyId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Generate a new plaintext value for a specified AI Router API key, keeping its name, limits and ID.
+
+The current key stops working immediately: every request made with it is rejected from then on. This
+cannot be undone, and the old key cannot be restored. The response contains the new plaintext key in
+`api_key`; update every application that used the old key.
+
+Use this endpoint to replace a key that may have leaked.
+   */
+  "ai-router_api-keys_rotate": {
+    params: {
+      /**
+       * AI Router API key ID
+       */
+      keyId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Lists the datacenters available for provisioning a new website on the given Agency Plan
 hosting order.
 

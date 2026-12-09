@@ -253,6 +253,66 @@ const tools: OpenApiTool[] = [
       "expires_at",
       "is_strict_parameter_mode"
     ]
+  },
+  {
+    "name": "ai-router_api-keys_reveal",
+    "title": "Reveal AI Router API key",
+    "annotations": {
+      "title": "Reveal AI Router API key",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the plaintext value of a specified AI Router API key in `api_key`.\n\nReturns 404 when the key does not exist or its plaintext value is not stored. A key without a stored\nplaintext value has `masked_api_key` set to `null` in the key list; rotate it to get a new plaintext value.\n\nUse this endpoint to copy an existing key into another application or integration.",
+    "method": "GET",
+    "path": "/api/ai-router/v1/keys/{keyId}/reveal",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "integer",
+          "description": "AI Router API key ID"
+        }
+      },
+      "required": [
+        "keyId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router"
+  },
+  {
+    "name": "ai-router_api-keys_rotate",
+    "title": "Rotate AI Router API key",
+    "annotations": {
+      "title": "Rotate AI Router API key",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Generate a new plaintext value for a specified AI Router API key, keeping its name, limits and ID.\n\nThe current key stops working immediately: every request made with it is rejected from then on. This\ncannot be undone, and the old key cannot be restored. The response contains the new plaintext key in\n`api_key`; update every application that used the old key.\n\nUse this endpoint to replace a key that may have leaked.",
+    "method": "POST",
+    "path": "/api/ai-router/v1/keys/{keyId}/rotate",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "integer",
+          "description": "AI Router API key ID"
+        }
+      },
+      "required": [
+        "keyId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "ai-router"
   }
 ];
 export default tools;

@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/domains.js';
 
-startServer({ name: 'hostinger-domains-mcp', version: '8.11.0', tools });
+startServer({ name: 'hostinger-domains-mcp', version: '8.12.0', tools });

@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.12.0 — 2026-12-09
+
+### Operations
+
+- Added `ai-router_api-keys_reveal` — Reveal AI Router API key
+- Added `ai-router_api-keys_rotate` — Rotate AI Router API key
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.11.0 — 2026-12-09
 
 ### Also in this release
