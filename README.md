@@ -3371,7 +3371,8 @@ this endpoint. The domain must be the exact website domain, not a preview
 domain or an alias.
 
 Returns 404 when the domain does not exist or does not belong to the
-authenticated client.
+authenticated client. Returns 409 while the website is still being set up,
+or while its domain is being changed; retry after the `Retry-After` header.
 
 Website removal is processed asynchronously and can take a few minutes to
 complete. The response returns before the removal finishes.
