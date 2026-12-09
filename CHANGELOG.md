@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.4.0 — 2026-12-09
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`, `skills/maintain-wordpress/SKILL.md`, `skills/troubleshoot-website/SKILL.md`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v8.3.3 — 2026-12-09
 
 ### Also in this release
