@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (451 total)
+- `hostinger-api-mcp` — unified server over every operation (454 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -116,7 +116,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 8 operations for horizons
-- `hostinger-hosting-mcp` — 63 operations for hosting
+- `hostinger-hosting-mcp` — 66 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 14 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
@@ -2380,6 +2380,63 @@ Tell Hostinger that something happened on this website, so Hostinger services su
 
 - **Method**: `custom`
 - **Path**: `custom`
+
+#### hosting_backups_create
+
+Requests a new backup of the whole hosting account: its files and databases. Use it to
+take a fresh backup before changing a website, such as updating WordPress or its plugins.
+
+The backup is created in the background: the response returns right away with the backup
+request in `status: pending`. Poll
+GET /api/hosting/v1/accounts/{username}/backups/requests every minute or so and find the
+request by its `id`: it becomes `completed` with the `archive_id` of the new backup, or
+`failed` with the reason in `error`. Requests are listed for a few hours only.
+
+Only one backup of an account can be created at a time: while one is pending the endpoint
+returns 409 with its `backup_request_id`; follow that request instead of retrying.
+
+A backup cannot be requested within 24 hours of the previous manual backup, or within
+1 hour of an automatic one: the endpoint then returns 429 with a `Retry-After` header
+giving the seconds to wait. Do not retry before then.
+
+Returns 422 when the hosting plan does not include manual backups: they come with Business
+and higher plans, not with Starter, Premium or free trial plans.
+Provide the hosting account username in the path; it can be obtained from
+GET /api/hosting/v1/websites (the `username` field).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/backups`
+
+#### hosting_backups_list-requests
+
+Returns the recent backup requests of the hosting account, newest first. Use it to follow a
+backup requested with POST /api/hosting/v1/accounts/{username}/backups: find the request by
+its `id`. It stays `pending` while the backup is created, then becomes `completed` with the
+`archive_id` of the new backup, or `failed` with the reason in `error`.
+
+Backups requested through this API have the type `create`. The list can also contain
+`download_prepare` requests, which follow a backup being prepared for download in hPanel.
+
+Requests are listed for a few hours only; a request that no longer appears is not running.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/backups/requests`
+
+#### hosting_backups_list-restores
+
+Returns the 10 most recent backup restores of the hosting account, newest first, in any
+status. Use it to check whether a restore is still `processing`, has `completed`, or has
+`failed`; a failed restore gives the reason in `error` and `error_code` when one was
+recorded. A restore of the account is running when any listed restore is `processing`.
+
+Each restore says what it restored: `domain` for a website, `paths` for files and
+`database_name` for a database. Website and WordPress restores list their files and
+database steps under `children`, each with its own status.
+
+Use `types` to list only restores of some types, e.g. `types=files,databases`.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/backups/restores`
 
 #### hosting_websites_generate-images
 

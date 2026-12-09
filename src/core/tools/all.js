@@ -7520,6 +7520,110 @@ export default [
     "group": "horizons"
   },
   {
+    "name": "hosting_backups_create",
+    "title": "Create account backup",
+    "annotations": {
+      "title": "Create account backup",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Requests a new backup of the whole hosting account: its files and databases. Use it to\ntake a fresh backup before changing a website, such as updating WordPress or its plugins.\n\nThe backup is created in the background: the response returns right away with the backup\nrequest in `status: pending`. Poll\nGET /api/hosting/v1/accounts/{username}/backups/requests every minute or so and find the\nrequest by its `id`: it becomes `completed` with the `archive_id` of the new backup, or\n`failed` with the reason in `error`. Requests are listed for a few hours only.\n\nOnly one backup of an account can be created at a time: while one is pending the endpoint\nreturns 409 with its `backup_request_id`; follow that request instead of retrying.\n\nA backup cannot be requested within 24 hours of the previous manual backup, or within\n1 hour of an automatic one: the endpoint then returns 429 with a `Retry-After` header\ngiving the seconds to wait. Do not retry before then.\n\nReturns 422 when the hosting plan does not include manual backups: they come with Business\nand higher plans, not with Starter, Premium or free trial plans.\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/backups",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_backups_list-requests",
+    "title": "List account backup requests",
+    "annotations": {
+      "title": "List account backup requests",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the recent backup requests of the hosting account, newest first. Use it to follow a\nbackup requested with POST /api/hosting/v1/accounts/{username}/backups: find the request by\nits `id`. It stays `pending` while the backup is created, then becomes `completed` with the\n`archive_id` of the new backup, or `failed` with the reason in `error`.\n\nBackups requested through this API have the type `create`. The list can also contain\n`download_prepare` requests, which follow a backup being prepared for download in hPanel.\n\nRequests are listed for a few hours only; a request that no longer appears is not running.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/backups/requests",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_backups_list-restores",
+    "title": "List account backup restores",
+    "annotations": {
+      "title": "List account backup restores",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the 10 most recent backup restores of the hosting account, newest first, in any\nstatus. Use it to check whether a restore is still `processing`, has `completed`, or has\n`failed`; a failed restore gives the reason in `error` and `error_code` when one was\nrecorded. A restore of the account is running when any listed restore is `processing`.\n\nEach restore says what it restored: `domain` for a website, `paths` for files and\n`database_name` for a database. Website and WordPress restores list their files and\ndatabase steps under `children`, each with its own status.\n\nUse `types` to list only restores of some types, e.g. `types=files,databases`.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/backups/restores",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "types": {
+          "type": "array",
+          "description": "Filter by restore type, e.g. files,databases. Accepts a comma-separated list. When omitted, restores of every type are listed.",
+          "items": {
+            "type": "string",
+            "description": "types parameter",
+            "enum": [
+              "files",
+              "databases",
+              "websites",
+              "wordpress"
+            ]
+          }
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_cache_clear-website",
     "title": "Clear website cache",
     "annotations": {

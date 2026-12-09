@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.3.0 — 2026-12-09
+
+### Operations
+
+- Added `hosting_backups_create` — Create account backup
+- Added `hosting_backups_list-requests` — List account backup requests
+- Added `hosting_backups_list-restores` — List account backup restores
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.2.1 — 2026-12-09
 
 ### Also in this release
