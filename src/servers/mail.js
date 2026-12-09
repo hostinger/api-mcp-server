@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/mail.js';
 
-startServer({ name: 'hostinger-mail-mcp', version: '8.8.0', tools });
+startServer({ name: 'hostinger-mail-mcp', version: '8.9.0', tools });

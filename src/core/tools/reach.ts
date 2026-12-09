@@ -2641,7 +2641,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Get a paginated list of the signup forms in a profile.\n\nEach form carries a reference to the template that renders it. Get the form details for a\ndirectly usable template URL and for the tags the form puts on the contacts it captures.",
+    "description": "Get a paginated list of the signup forms in a profile.\n\nEach form carries a reference to the template that renders it. Get the form details for a\ndirectly usable template URL and for the tags the form puts on the contacts it captures.\n\nInline forms are listed by default. Set `type` to `popup` to list popups instead, with each\npopup's `variant` and the `websites` it shows on.",
     "method": "GET",
     "path": "/api/reach/v1/profiles/{profileUuid}/forms",
     "inputSchema": {
@@ -2666,6 +2666,14 @@ const tools: OpenApiTool[] = [
             "active",
             "paused",
             "draft"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "description": "Return only forms of this type. Defaults to `form`.",
+          "enum": [
+            "form",
+            "popup"
           ]
         }
       },

@@ -7943,6 +7943,35 @@ the app is then gone from the installed apps.
   };
 
   /**
+   * Deploy a catalog app on a Managed apps virtual machine that has no app,
+or redeploy the installed app with a new .env.
+A virtual machine runs one app, so do not deploy a different app next to the installed one:
+to switch apps, change the virtual machine's app instead.
+A redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates
+get a new value when left out, so send the full current .env on a redeploy. A `__REDACTED__` value
+keeps the current one on a redeploy and is refused on a new install.
+
+Follow the returned action ID until it reaches `success` or `error`.
+   */
+  "managed-apps_applications_deploy": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Catalog app ID
+       */
+      catalogApplicationId: number;
+      /**
+       * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs
+       */
+      environment?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
 project name, state and catalog app.
 
@@ -7998,6 +8027,45 @@ Follow it with the returned action ID until it reaches `success` or `error`.
        * Docker Compose project name of the installed app
        */
       projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Run one action inside an installed app and get the app's answer, within about 45 seconds.
+
+- OpenClaw: `gateway.status`, `gateway.restart`, `channels.{telegram|whatsapp}.status`,
+  `channels.{telegram|whatsapp}.settings.get`, `channels.{telegram|whatsapp}.settings.update`,
+  `channels.{telegram|whatsapp}.disconnect`, `channels.telegram.pairing.list`,
+  `channels.telegram.pairing.approve` (`params.code`) and `channels.whatsapp.pairing.{start|poll|cancel}`.
+- Hermes: `gateway.status` and `channels.telegram.{status|settings.get|settings.update|disconnect}`.
+- OpenClaw and Hermes: `models.auth.openai.{start|status|cancel|logout}`, the ChatGPT sign-in.
+- n8n: `gateway.status` and `owner.reset` (`params.email`, `params.password`: the owner's new sign-in;
+  the app is redeployed with it).
+- Paperclip: `gateway.status`.
+
+`gateway.status` answers `offline` instead of an error when the virtual machine or the app is not running;
+other actions need a running virtual machine. A change waits up to 5 seconds for another change to the
+same app to finish.
+   */
+  "managed-apps_applications_run-action": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+      /**
+       * Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`
+       */
+      applicationAction: string;
+      /**
+       * Action parameters, such as `code` for `channels.telegram.pairing.approve`; checked per action, unknown keys are dropped
+       */
+      params?: object;
     };
     response: any; // Response structure will depend on the API
   };
@@ -9568,6 +9636,9 @@ copy is not live until its status is set to `active`.
 
 Each form carries a reference to the template that renders it. Get the form details for a
 directly usable template URL and for the tags the form puts on the contacts it captures.
+
+Inline forms are listed by default. Set `type` to `popup` to list popups instead, with each
+popup's `variant` and the `websites` it shows on.
    */
   "reach_forms_list": {
     params: {
@@ -9587,6 +9658,10 @@ directly usable template URL and for the tags the form puts on the contacts it c
        * Return only forms with this status.
        */
       status?: string;
+      /**
+       * Return only forms of this type. Defaults to `form`.
+       */
+      type?: string;
     };
     response: any; // Response structure will depend on the API
   };

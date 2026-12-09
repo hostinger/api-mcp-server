@@ -247,6 +247,48 @@ const tools: OpenApiTool[] = [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_applications_deploy",
+    "title": "Deploy application",
+    "annotations": {
+      "title": "Deploy application",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Deploy a catalog app on a Managed apps virtual machine that has no app,\nor redeploy the installed app with a new .env.\nA virtual machine runs one app, so do not deploy a different app next to the installed one:\nto switch apps, change the virtual machine's app instead.\nA redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates\nget a new value when left out, so send the full current .env on a redeploy. A `__REDACTED__` value\nkeeps the current one on a redeploy and is refused on a new install.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "catalogApplicationId": {
+          "type": "integer",
+          "description": "Catalog app ID"
+        },
+        "environment": {
+          "type": "string",
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "catalogApplicationId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "environment"
+    ]
+  },
+  {
     "name": "managed-apps_applications_list",
     "title": "List applications",
     "annotations": {
@@ -345,6 +387,54 @@ const tools: OpenApiTool[] = [
       }
     ],
     "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_run-action",
+    "title": "Run application action",
+    "annotations": {
+      "title": "Run application action",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Run one action inside an installed app and get the app's answer, within about 45 seconds.\n\n- OpenClaw: `gateway.status`, `gateway.restart`, `channels.{telegram|whatsapp}.status`,\n  `channels.{telegram|whatsapp}.settings.get`, `channels.{telegram|whatsapp}.settings.update`,\n  `channels.{telegram|whatsapp}.disconnect`, `channels.telegram.pairing.list`,\n  `channels.telegram.pairing.approve` (`params.code`) and `channels.whatsapp.pairing.{start|poll|cancel}`.\n- Hermes: `gateway.status` and `channels.telegram.{status|settings.get|settings.update|disconnect}`.\n- OpenClaw and Hermes: `models.auth.openai.{start|status|cancel|logout}`, the ChatGPT sign-in.\n- n8n: `gateway.status` and `owner.reset` (`params.email`, `params.password`: the owner's new sign-in;\n  the app is redeployed with it).\n- Paperclip: `gateway.status`.\n\n`gateway.status` answers `offline` instead of an error when the virtual machine or the app is not running;\nother actions need a running virtual machine. A change waits up to 5 seconds for another change to the\nsame app to finish.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/actions/{applicationAction}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        },
+        "applicationAction": {
+          "type": "string",
+          "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`"
+        },
+        "params": {
+          "type": "object",
+          "description": "Action parameters, such as `code` for `channels.telegram.pairing.approve`; checked per action, unknown keys are dropped",
+          "properties": {}
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName",
+        "applicationAction"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "params"
+    ]
   },
   {
     "name": "managed-apps_applications_save-settings",
