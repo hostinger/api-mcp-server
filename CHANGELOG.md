@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.5.0 — 2026-12-09
+
+### Operations
+
+- Added `managed-apps_applications_delete` — Delete application
+- Added `managed-apps_applications_save-settings` — Save application settings
+- Added `managed-apps_applications_update` — Update application
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/deploy-to-hosting/SKILL.md`, `skills/headless/VERSION`, `skills/migrate-to-hosting/SKILL.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.4.0 — 2026-12-09
 
 ### Also in this release

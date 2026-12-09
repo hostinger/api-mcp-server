@@ -7878,6 +7878,50 @@ Use this endpoint to see what happened to a virtual machine and whether its last
   };
 
   /**
+   * Read an installed app's docker-compose.yaml and current .env from its virtual machine.
+Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
+come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+The virtual machine must be running.
+
+Use this endpoint to review an app's configuration before changing it.
+   */
+  "managed-apps_applications_settings": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Remove an installed app from its virtual machine with its containers, data volumes and project files,
+the .env included. The data cannot be restored.
+The virtual machine must be running.
+
+Follow the returned action ID until it reaches `success` or `error`;
+the app is then gone from the installed apps.
+   */
+  "managed-apps_applications_delete": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
 project name, state and catalog app.
 
@@ -7916,14 +7960,15 @@ Follow it with the returned action ID until it reaches `success` or `error`.
   };
 
   /**
-   * Read an installed app's docker-compose.yaml and current .env from its virtual machine.
-Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
-come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+   * Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.
+Read both with Get application settings first and send each file whole, `__REDACTED__` values unchanged.
 The virtual machine must be running.
 
-Use this endpoint to review an app's configuration before changing it.
+All containers are recreated, so the app is down for a few seconds; data volumes keep their data.
+Follow the returned action ID until it reaches `success` or `error`: on `error` the files are
+saved but the deploy failed, and the app's logs say why.
    */
-  "managed-apps_applications_settings": {
+  "managed-apps_applications_save-settings": {
     params: {
       /**
        * Virtual machine ID
@@ -7933,6 +7978,14 @@ Use this endpoint to review an app's configuration before changing it.
        * Docker Compose project name of the installed app
        */
       projectName: string;
+      /**
+       * The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`"8080:3000"`); that service gets public port 80
+       */
+      content?: string;
+      /**
+       * The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key
+       */
+      environment?: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -7966,6 +8019,27 @@ The virtual machine must be running.
 Follow the returned action ID until it reaches `success` or `error`.
    */
   "managed-apps_applications_stop": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Pull the latest images of an installed app and recreate its containers. Settings are not changed,
+and services pinned to an image tag keep that tag.
+The virtual machine must be running.
+
+Follow the returned action ID until it reaches `success` or `error`.
+   */
+  "managed-apps_applications_update": {
     params: {
       /**
        * Virtual machine ID

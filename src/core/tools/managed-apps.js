@@ -121,6 +121,77 @@ export default [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_applications_settings",
+    "title": "Get application settings",
+    "annotations": {
+      "title": "Get application settings",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_delete",
+    "title": "Delete application",
+    "annotations": {
+      "title": "Delete application",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Remove an installed app from its virtual machine with its containers, data volumes and project files,\nthe .env included. The data cannot be restored.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`;\nthe app is then gone from the installed apps.",
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_applications_list",
     "title": "List applications",
     "annotations": {
@@ -186,16 +257,16 @@ export default [
     "group": "managed-apps"
   },
   {
-    "name": "managed-apps_applications_settings",
-    "title": "Get application settings",
+    "name": "managed-apps_applications_save-settings",
+    "title": "Save application settings",
     "annotations": {
-      "title": "Get application settings",
-      "readOnlyHint": true,
+      "title": "Save application settings",
+      "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
-    "method": "GET",
-    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}",
+    "description": "Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.\nRead both with Get application settings first and send each file whole, `__REDACTED__` values unchanged.\nThe virtual machine must be running.\n\nAll containers are recreated, so the app is down for a few seconds; data volumes keep their data.\nFollow the returned action ID until it reaches `success` or `error`: on `error` the files are\nsaved but the deploy failed, and the app's logs say why.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -206,6 +277,14 @@ export default [
         "projectName": {
           "type": "string",
           "description": "Docker Compose project name of the installed app"
+        },
+        "content": {
+          "type": "string",
+          "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80"
+        },
+        "environment": {
+          "type": "string",
+          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key"
         }
       },
       "required": [
@@ -218,7 +297,11 @@ export default [
         "apiToken": []
       }
     ],
-    "group": "managed-apps"
+    "group": "managed-apps",
+    "bodyParameters": [
+      "content",
+      "environment"
+    ]
   },
   {
     "name": "managed-apps_applications_start",
@@ -266,6 +349,41 @@ export default [
     "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_update",
+    "title": "Update application",
+    "annotations": {
+      "title": "Update application",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Pull the latest images of an installed app and recreate its containers. Settings are not changed,\nand services pinned to an image tag keep that tag.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update",
     "inputSchema": {
       "type": "object",
       "properties": {

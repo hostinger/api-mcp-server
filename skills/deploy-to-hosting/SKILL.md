@@ -1,11 +1,20 @@
 ---
 name: deploy-to-hosting
-description: "Deploy an existing project to a website on Hostinger web hosting (Shared, Cloud or Agency plans) and keep it deployed: picks the right deploy for static sites, Node.js apps (Next.js, Nuxt, Express, Vite and similar), PHP apps and WordPress plugins or themes, sets up auto-deploy from GitHub or GitLab, manages Node.js environment variables and MySQL databases, and verifies the live site. Triggers: deploy this project, deploy to Hostinger, push my app live, redeploy, set up auto-deploy, connect my GitHub repo, add environment variables, my app needs a database, deploy my WordPress plugin or theme."
+description: "Deploy an existing project to a website on Hostinger web hosting (Shared, Cloud or Agency plans) and keep it deployed: picks the right deploy for static sites, Node.js apps (Next.js, Nuxt, Express, Vite and similar), PHP apps and WordPress plugins or themes, sets up auto-deploy from GitHub or GitLab, manages Node.js environment variables and MySQL databases, and verifies the live site. Triggers: deploy this project, deploy to Hostinger, host this file or HTML page on Hostinger, publish this page, push my app live, redeploy, set up auto-deploy, connect my GitHub repo, add environment variables, my app needs a database, deploy my WordPress plugin or theme."
 ---
 
 # Deploy to hosting
 
 Ship a project that already exists — on disk or in a Git repository — to a Hostinger website. Building a new site from a prompt (design, store, blog) is the `hostinger-headless` skill; this one takes code as it is.
+
+## Pick the path first
+
+| You have | On | Use |
+| --- | --- | --- |
+| One file or a few: an HTML page, a stylesheet, a config file | the hosted server (`mcp.hostinger.com`, the Hostinger Connector), Shared and Cloud | `hosting_files_upload`, one call per file, with the file's content. No shell, no upload URL, no archive (step 2) |
+| A project directory | the local `hostinger-api-mcp` server, or a shell with the Hostinger CLI; Shared and Cloud | `hosting_deploy` with `path` (step 2), or `hostinger up` (step 0) |
+| A Git repository | either server; Shared and Cloud | `hosting_deploy` with `git` (step 4) |
+| A whole local site on the hosted server, or any Agency site (Agency has no Git and no `hosting_files_upload`) | either server | Step 2: on the local server the `agency-hosting_deploy-*` operations; otherwise upload it, then deploy it ("Without the local deploy operations"), which needs a shell that can reach the file server |
 
 ## Calling the operations
 
@@ -64,7 +73,11 @@ Archive rules for Agency (name archives `name_YYYYMMDD_HHMMSS.zip`) and for arch
 
 `hosting_deploy` with `path` and the `agency-hosting_deploy-*` operations read files from this machine, so only the local server has them. The hosted server (`mcp.hostinger.com`) has `hosting_deploy` for Git repositories only (step 4) and `hosting_get-deployment` (step 3); to deploy files from this machine there, upload them yourself as below.
 
+**One file or a few, on the hosted server (Shared and Cloud):** `hosting_files_upload` with `domain`, `path` (relative to `public_html`, e.g. `assets/site.css`) and `content` writes the file in one call and returns its live `url`; pass `encoding: "base64"` for binary files, at most 5 MB each. It adds or replaces only that file and leaves the rest of the site alone, and keeps an existing file unless `overwrite: true`. The server does the upload, so there is no upload URL, no `curl` and no archive. Use the steps below only for a whole site, an archive or larger files.
+
 ### Without the local deploy operations (local files on the hosted server; Agency on either server)
+
+These steps upload from your own shell to the website's file server (`srvNNNN-files.hstgr.io`, a different host per server). A sandboxed shell without network access to it cannot run them: on Shared and Cloud use `hosting_files_upload` or a Git deploy (step 4) instead; otherwise, as on Agency, ask the user to allow that host.
 
 1. Get upload credentials: `hosting_files_generate-upload-url` (`username`, `domain`); Agency: `agency-hosting_files_generate-upload-url` (`website_uid`). Both return `url`, `auth_key` and `rest_auth_key`, which authenticate the upload instead of the API token.
 2. Upload each file with TUS, where `DEST` is its path in the website's storage:

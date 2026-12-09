@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (454 total)
+- `hostinger-api-mcp` — unified server over every operation (457 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -118,7 +118,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 66 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 14 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 17 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3618,6 +3618,30 @@ Use this endpoint to see what happened to a virtual machine and whether its last
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions`
 
+#### managed-apps_applications_settings
+
+Read an installed app's docker-compose.yaml and current .env from its virtual machine.
+Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
+come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+The virtual machine must be running.
+
+Use this endpoint to review an app's configuration before changing it.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}`
+
+#### managed-apps_applications_delete
+
+Remove an installed app from its virtual machine with its containers, data volumes and project files,
+the .env included. The data cannot be restored.
+The virtual machine must be running.
+
+Follow the returned action ID until it reaches `success` or `error`;
+the app is then gone from the installed apps.
+
+- **Method**: `DELETE`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}`
+
 #### managed-apps_applications_list
 
 Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose
@@ -3640,17 +3664,18 @@ Follow it with the returned action ID until it reaches `success` or `error`.
 - **Method**: `POST`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart`
 
-#### managed-apps_applications_settings
+#### managed-apps_applications_save-settings
 
-Read an installed app's docker-compose.yaml and current .env from its virtual machine.
-Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
-come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.
+Read both with Get application settings first and send each file whole, `__REDACTED__` values unchanged.
 The virtual machine must be running.
 
-Use this endpoint to review an app's configuration before changing it.
+All containers are recreated, so the app is down for a few seconds; data volumes keep their data.
+Follow the returned action ID until it reaches `success` or `error`: on `error` the files are
+saved but the deploy failed, and the app's logs say why.
 
-- **Method**: `GET`
-- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}`
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy`
 
 #### managed-apps_applications_start
 
@@ -3673,6 +3698,17 @@ Follow the returned action ID until it reaches `success` or `error`.
 
 - **Method**: `POST`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop`
+
+#### managed-apps_applications_update
+
+Pull the latest images of an installed app and recreate its containers. Settings are not changed,
+and services pinned to an image tag keep that tag.
+The virtual machine must be running.
+
+Follow the returned action ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update`
 
 #### managed-apps_catalog_get
 
