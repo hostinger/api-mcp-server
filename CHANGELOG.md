@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.15.1 — 2026-12-09
+
+### Also in this release
+
+- Release automation: `.github/workflows/build-release.yaml`
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v8.15.0 — 2026-12-09
 
 ### Operations
