@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/managed-apps.js';
 
-startServer({ name: 'hostinger-managed-apps-mcp', version: '8.3.1', tools });
+startServer({ name: 'hostinger-managed-apps-mcp', version: '8.3.2', tools });

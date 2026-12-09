@@ -10177,6 +10177,13 @@ master branch. Any other URL provided must return docker-compose.yaml
 file contents.
 
 If project with the same name already exists, existing project will be replaced.
+
+Images must be prebuilt: services with a `build` section are not supported and fail to deploy.
+Use `image` instead.
+
+This operation is asynchronous and returns an action. A `success` action does not yet guarantee
+that the containers are running: after the action finishes, check the project with the
+`Get project containers` endpoint. An empty container list means the deploy failed.
    */
   "vps_docker_create": {
     params: {

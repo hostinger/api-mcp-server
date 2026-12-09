@@ -1,6 +1,6 @@
 {
   "name": "hostinger",
-  "version": "8.3.1",
+  "version": "8.3.2",
   "description": "Hostinger API — manage domains, DNS, hosting, VPS, billing and more from Gemini CLI.",
   "mcpServers": {
     "hostinger": {
