@@ -9516,6 +9516,62 @@ const tools: OpenApiTool[] = [
     "group": "hosting"
   },
   {
+    "name": "hosting_git_list-auto-deployments",
+    "title": "List Git auto-deployments",
+    "annotations": {
+      "title": "List Git auto-deployments",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Lists the Git auto-deployments of the website, newest first. Saving the auto-deployment\nsettings with `is_enabled` true starts one, and so does every push to the configured branch.\nA deployment is listed once it starts, which can take a few minutes.\n\n`state` is `deploying`, then `completed` or `failed` with `error_message`;\n`Get Git auto-deployment logs` returns its log. Match a push by `details.commit.hash`. A\ndeployment started by saving the settings has no commit: match it by `created_at`.\n\nNode.js websites, including headless ones with build settings, and Website Builder websites\nget no auto-deployments. On Node.js a push starts a build instead: see `List NodeJS builds`.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Page number"
+        },
+        "per_page": {
+          "type": "integer",
+          "description": "Number of items per page"
+        },
+        "states": {
+          "type": "array",
+          "description": "Only deployments in these states. Accepts a comma-separated list.",
+          "items": {
+            "type": "string",
+            "description": "states parameter",
+            "enum": [
+              "deploying",
+              "completed",
+              "failed"
+            ]
+          }
+        }
+      },
+      "required": [
+        "username",
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_git_auto-deployment-settings",
     "title": "Get Git auto-deployment settings",
     "annotations": {
@@ -9562,7 +9618,7 @@ const tools: OpenApiTool[] = [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. For Node.js and Website Builder websites saving\ndoes not clone anything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
+    "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. Follow each deployment with\n`List Git auto-deployments`. For Node.js and Website Builder websites saving does not clone\nanything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
     "method": "PUT",
     "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings",
     "inputSchema": {
@@ -9653,6 +9709,46 @@ const tools: OpenApiTool[] = [
       "required": [
         "username",
         "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_git_auto-deployment-logs",
+    "title": "Get Git auto-deployment logs",
+    "annotations": {
+      "title": "Get Git auto-deployment logs",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the log of a Git auto-deployment from `List Git auto-deployments`. Read it when a\ndeployment failed to see which step broke. `logs` is null when no log is available for the\ndeployment.\n\nReturns 404 when the deployment does not belong to the website. Limited to 30 calls per minute\n(429 above that). To wait for a deployment, poll\n`List Git auto-deployments` and read the log once `state` is `failed`.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/{uuid}/logs",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "uuid": {
+          "type": "string",
+          "description": "Auto-deployment UUID from `List Git auto-deployments`"
+        }
+      },
+      "required": [
+        "username",
+        "domain",
+        "uuid"
       ]
     },
     "security": [

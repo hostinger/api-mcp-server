@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.15.0 — 2026-12-09
+
+### Operations
+
+- Added `hosting_git_list-auto-deployments` — List Git auto-deployments
+- Added `hosting_git_auto-deployment-logs` — Get Git auto-deployment logs
+- Changed the description of `hosting_git_update-auto-deployment-settings`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.14.2 — 2026-12-09
 
 ### Operations

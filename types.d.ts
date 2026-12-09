@@ -5343,6 +5343,44 @@ containing secrets (e.g. credential files) — none of these are returned by thi
   };
 
   /**
+   * Lists the Git auto-deployments of the website, newest first. Saving the auto-deployment
+settings with `is_enabled` true starts one, and so does every push to the configured branch.
+A deployment is listed once it starts, which can take a few minutes.
+
+`state` is `deploying`, then `completed` or `failed` with `error_message`;
+`Get Git auto-deployment logs` returns its log. Match a push by `details.commit.hash`. A
+deployment started by saving the settings has no commit: match it by `created_at`.
+
+Node.js websites, including headless ones with build settings, and Website Builder websites
+get no auto-deployments. On Node.js a push starts a build instead: see `List NodeJS builds`.
+   */
+  "hosting_git_list-auto-deployments": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Page number
+       */
+      page?: number;
+      /**
+       * Number of items per page
+       */
+      per_page?: number;
+      /**
+       * Only deployments in these states. Accepts a comma-separated list.
+       */
+      states?: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Returns the Git auto-deployment settings of the website: which repository and branch deploy
 into which directory, and whether pushes trigger a deployment. `is_enabled` false keeps the
 repository link but ignores pushes.
@@ -5372,8 +5410,9 @@ be an installation from `List Git installations` that belongs to the same custom
 website.
 
 For PHP and static websites, saving with `is_enabled` true deploys the branch right away and
-every later push to that branch deploys again. For Node.js and Website Builder websites saving
-does not clone anything. On a Node.js website start the first deploy with
+every later push to that branch deploys again. Follow each deployment with
+`List Git auto-deployments`. For Node.js and Website Builder websites saving does not clone
+anything. On a Node.js website start the first deploy with
 `Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build
 settings stored for the website.
    */
@@ -5432,6 +5471,33 @@ configured.
        * Domain name
        */
       domain: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Returns the log of a Git auto-deployment from `List Git auto-deployments`. Read it when a
+deployment failed to see which step broke. `logs` is null when no log is available for the
+deployment.
+
+Returns 404 when the deployment does not belong to the website. Limited to 30 calls per minute
+(429 above that). To wait for a deployment, poll
+`List Git auto-deployments` and read the log once `state` is `failed`.
+   */
+  "hosting_git_auto-deployment-logs": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Auto-deployment UUID from `List Git auto-deployments`
+       */
+      uuid: string;
     };
     response: any; // Response structure will depend on the API
   };

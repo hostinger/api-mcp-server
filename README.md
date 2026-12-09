@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (477 total)
+- `hostinger-api-mcp` — unified server over every operation (479 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -117,7 +117,7 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 8 operations for horizons
-- `hostinger-hosting-mcp` — 66 operations for hosting
+- `hostinger-hosting-mcp` — 68 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 26 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
@@ -2831,6 +2831,22 @@ containing secrets (e.g. credential files) — none of these are returned by thi
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/domains/{domain}/files/content`
 
+#### hosting_git_list-auto-deployments
+
+Lists the Git auto-deployments of the website, newest first. Saving the auto-deployment
+settings with `is_enabled` true starts one, and so does every push to the configured branch.
+A deployment is listed once it starts, which can take a few minutes.
+
+`state` is `deploying`, then `completed` or `failed` with `error_message`;
+`Get Git auto-deployment logs` returns its log. Match a push by `details.commit.hash`. A
+deployment started by saving the settings has no commit: match it by `created_at`.
+
+Node.js websites, including headless ones with build settings, and Website Builder websites
+get no auto-deployments. On Node.js a push starts a build instead: see `List NodeJS builds`.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments`
+
 #### hosting_git_delete-auto-deployment-settings
 
 Removes the Git auto-deployment settings of the website. Files already deployed stay on the
@@ -2839,6 +2855,19 @@ configured.
 
 - **Method**: `DELETE`
 - **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings`
+
+#### hosting_git_auto-deployment-logs
+
+Returns the log of a Git auto-deployment from `List Git auto-deployments`. Read it when a
+deployment failed to see which step broke. `logs` is null when no log is available for the
+deployment.
+
+Returns 404 when the deployment does not belong to the website. Limited to 30 calls per minute
+(429 above that). To wait for a deployment, poll
+`List Git auto-deployments` and read the log once `state` is `failed`.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/{uuid}/logs`
 
 #### hosting_git_deploy-website-repository
 
