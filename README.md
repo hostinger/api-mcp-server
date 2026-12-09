@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (457 total)
+- `hostinger-api-mcp` — unified server over every operation (459 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-billing-mcp` — 12 operations for billing
@@ -118,7 +118,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 66 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 17 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 19 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3618,6 +3618,17 @@ Use this endpoint to see what happened to a virtual machine and whether its last
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions`
 
+#### managed-apps_applications_containers
+
+Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.
+The main service decides whether the app is ready; other services never fail an app action.
+The virtual machine must be running.
+
+Use this endpoint to find which service keeps an app from working.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/containers`
+
 #### managed-apps_applications_settings
 
 Read an installed app's docker-compose.yaml and current .env from its virtual machine.
@@ -3651,6 +3662,18 @@ Use this endpoint to find the `project_name` of an installed app.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications`
+
+#### managed-apps_applications_logs
+
+Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.
+When the logs are too large, a container keeps only its most recent lines behind a truncation notice;
+when Docker could not read them, an `[error]` item says why.
+The virtual machine must be running.
+
+Use this endpoint to find out why an app does not start or misbehaves.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/logs`
 
 #### managed-apps_applications_restart
 

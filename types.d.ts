@@ -7878,6 +7878,27 @@ Use this endpoint to see what happened to a virtual machine and whether its last
   };
 
   /**
+   * Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.
+The main service decides whether the app is ready; other services never fail an app action.
+The virtual machine must be running.
+
+Use this endpoint to find which service keeps an app from working.
+   */
+  "managed-apps_applications_containers": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Read an installed app's docker-compose.yaml and current .env from its virtual machine.
 Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
 come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
@@ -7933,6 +7954,28 @@ Use this endpoint to find the `project_name` of an installed app.
        * Virtual machine ID
        */
       virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.
+When the logs are too large, a container keeps only its most recent lines behind a truncation notice;
+when Docker could not read them, an `[error]` item says why.
+The virtual machine must be running.
+
+Use this endpoint to find out why an app does not start or misbehaves.
+   */
+  "managed-apps_applications_logs": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Docker Compose project name of the installed app
+       */
+      projectName: string;
     };
     response: any; // Response structure will depend on the API
   };

@@ -13655,6 +13655,41 @@ export default [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_applications_containers",
+    "title": "Get application containers",
+    "annotations": {
+      "title": "Get application containers",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.\nThe main service decides whether the app is ready; other services never fail an app action.\nThe virtual machine must be running.\n\nUse this endpoint to find which service keeps an app from working.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/containers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_applications_settings",
     "title": "Get application settings",
     "annotations": {
@@ -13746,6 +13781,41 @@ export default [
       },
       "required": [
         "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_applications_logs",
+    "title": "Get application logs",
+    "annotations": {
+      "title": "Get application logs",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.\nWhen the logs are too large, a container keeps only its most recent lines behind a truncation notice;\nwhen Docker could not read them, an `[error]` item says why.\nThe virtual machine must be running.\n\nUse this endpoint to find out why an app does not start or misbehaves.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/logs",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Docker Compose project name of the installed app"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "projectName"
       ]
     },
     "security": [
