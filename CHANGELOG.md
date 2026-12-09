@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.14.0 — 2026-12-09
+
+### Operations
+
+- Added `managed-apps_virtual-machines_reboot` — Reboot virtual machine
+- Added `managed-apps_virtual-machines_set-root-password` — Set virtual machine root password
+- Added `managed-apps_virtual-machines_power-on` — Power on virtual machine
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.13.0 — 2026-12-09
 
 ### Operations

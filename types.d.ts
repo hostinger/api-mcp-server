@@ -8532,6 +8532,45 @@ runs as a second action after it, listed in the virtual machine's actions.
   };
 
   /**
+   * Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,
+so work they have not saved is lost. A stopped virtual machine is started.
+
+Returns the restart action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_virtual-machines_reboot": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Set the password of the `root` user on a Managed apps virtual machine. The virtual machine must be running.
+A password that does not meet the rules, or that appears in known data leaks, is refused before anything
+changes.
+
+Returns the action that sets the password. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_virtual-machines_set-root-password": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Root password for the virtual machine.
+12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and
+at least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.
+       */
+      password: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.
 The virtual machine is created first and the app is deployed once it is running; settings the catalog
 generates are filled in, and the time zone comes from the data center.
@@ -8557,6 +8596,21 @@ runs as a second action after it, listed in the virtual machine's actions.
        * .env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs
        */
       environment?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Start a stopped Managed apps virtual machine. Its apps start with it.
+
+Returns the start action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_virtual-machines_power-on": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
     };
     response: any; // Response structure will depend on the API
   };

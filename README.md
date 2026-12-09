@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (474 total)
+- `hostinger-api-mcp` — unified server over every operation (477 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -119,7 +119,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 66 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 23 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 26 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3984,6 +3984,27 @@ runs as a second action after it, listed in the virtual machine's actions.
 - **Method**: `POST`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate`
 
+#### managed-apps_virtual-machines_reboot
+
+Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,
+so work they have not saved is lost. A stopped virtual machine is started.
+
+Returns the restart action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/restart`
+
+#### managed-apps_virtual-machines_set-root-password
+
+Set the password of the `root` user on a Managed apps virtual machine. The virtual machine must be running.
+A password that does not meet the rules, or that appears in known data leaks, is refused before anything
+changes.
+
+Returns the action that sets the password. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `PUT`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/root-password`
+
 #### managed-apps_virtual-machines_setup
 
 Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.
@@ -3995,6 +4016,15 @@ runs as a second action after it, listed in the virtual machine's actions.
 
 - **Method**: `POST`
 - **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup`
+
+#### managed-apps_virtual-machines_power-on
+
+Start a stopped Managed apps virtual machine. Its apps start with it.
+
+Returns the start action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start`
 
 ### `hostinger-reach-mcp`
 

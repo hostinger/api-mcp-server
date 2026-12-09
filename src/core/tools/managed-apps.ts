@@ -814,6 +814,75 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "managed-apps_virtual-machines_reboot",
+    "title": "Reboot virtual machine",
+    "annotations": {
+      "title": "Reboot virtual machine",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,\nso work they have not saved is lost. A stopped virtual machine is started.\n\nReturns the restart action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/restart",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_virtual-machines_set-root-password",
+    "title": "Set virtual machine root password",
+    "annotations": {
+      "title": "Set virtual machine root password",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Set the password of the `root` user on a Managed apps virtual machine. The virtual machine must be running.\nA password that does not meet the rules, or that appears in known data leaks, is refused before anything\nchanges.\n\nReturns the action that sets the password. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "PUT",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/root-password",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "password": {
+          "type": "string",
+          "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "password"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "password"
+    ]
+  },
+  {
     "name": "managed-apps_virtual-machines_setup",
     "title": "Setup virtual machine",
     "annotations": {
@@ -861,6 +930,36 @@ const tools: OpenApiTool[] = [
       "catalog_application_id",
       "environment"
     ]
+  },
+  {
+    "name": "managed-apps_virtual-machines_power-on",
+    "title": "Power on virtual machine",
+    "annotations": {
+      "title": "Power on virtual machine",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Start a stopped Managed apps virtual machine. Its apps start with it.\n\nReturns the start action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
   }
 ];
 export default tools;
