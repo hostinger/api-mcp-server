@@ -957,8 +957,8 @@ class MCPServer {
   // the settings detected from an archive or stored for the site. Only the framework is required.
   // An app that runs straight from source (plain-JavaScript Express) has no build script or output
   // directory, and the API stores them as null, so a missing one is sent as null. Detection supplies
-  // the build script but only guesses a root-level entry file, so a compiled app (TypeScript) must
-  // pass entryFile.
+  // the build script, the entry file and the runtime: bun for a TypeScript entry, node for the built
+  // file a compiled app's start script runs.
   // An explicit null for outputDirectory, buildScript or entryFile clears the stored value, so an app
   // can drop a build step it no longer has.
   // storedSettings tells base apart: settings stored for the site or detected from a Git branch (Git

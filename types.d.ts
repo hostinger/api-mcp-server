@@ -58,7 +58,7 @@ export interface APITools {
        */
       buildScript?: string | null;
       /**
-       * Entry file of a server app. Relative to the root directory for express, fastify, hono, react-router and other; for a compiled (TypeScript) app give the built file, e.g. dist/server.js, because detection guesses a root-level file. Relative to the output directory for nest, nuxt, nitro, astro and svelte-kit (main.js, not dist/main.js). Ignored for next. Pass null to clear a stored value.
+       * Entry file of a server app. Relative to the root directory for express, fastify, hono, react-router and other. Detected when omitted: app, index or server in the root or src/ (JavaScript before TypeScript), main in package.json, or the built file the start script runs with node (e.g. dist/server.js). A TypeScript file (.ts, .mts, .tsx) needs runtime bun. Relative to the output directory for nest, nuxt, nitro, astro and svelte-kit (main.js, not dist/main.js). Ignored for next. Pass null to clear a stored value.
        */
       entryFile?: string | null;
       /**
@@ -66,7 +66,7 @@ export interface APITools {
        */
       packageManager?: string;
       /**
-       * Runtime that runs the app: node (default) or bun
+       * Runtime that runs the app: node or bun. Bun runs a TypeScript entryFile with no build; Node.js needs JavaScript. When omitted: the stored runtime, else the detected one (bun for a TypeScript entry), else node.
        */
       runtime?: string;
       /**
