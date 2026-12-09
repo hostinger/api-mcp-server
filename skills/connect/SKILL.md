@@ -1,6 +1,6 @@
 ---
 name: hostinger-connect
-description: "Connect your coding agent to your Hostinger account: signs in, adds the Hostinger MCP server to Claude Code, Codex, Cursor or VS Code (or gives the remote server URL for any other tool), and tells the user when it's ready. Only sets up the connection; for building, deploying or changing a site use the other Hostinger skills. Triggers: connect my agent to Hostinger, set up the Hostinger MCP server, add Hostinger to my coding tool."
+description: "Connect your coding agent to your Hostinger account: adds the hosted Hostinger MCP server (https://mcp.hostinger.com, sign-in with OAuth) to Claude Code, Codex, Cursor or VS Code (or gives its URL for any other tool), and tells the user when it's ready. Only sets up the connection; for building, deploying or changing a site use the other Hostinger skills. Triggers: connect my agent to Hostinger, set up the Hostinger MCP server, add Hostinger to my coding tool."
 ---
 
 # Connect your coding agent to Hostinger
@@ -8,8 +8,11 @@ description: "Connect your coding agent to your Hostinger account: signs in, add
 You are a coding agent. The user wants to connect you to their Hostinger account, so you can
 manage their websites, domains, email, VPS and online stores for them.
 
-This skill only sets up the connection: it signs in, adds the Hostinger MCP server and says when it's
-ready. Don't build, deploy or change anything on their account here.
+This skill only sets up the connection: it adds the hosted Hostinger MCP server, which signs the user in
+with OAuth, and says when it's ready. Don't build, deploy or change anything on their account here.
+
+The hosted server at `https://mcp.hostinger.com` is the default: it needs nothing installed and keeps
+itself up to date. The local server (steps 3 to 5) is only for a user who asks for it.
 
 ## How to talk to the user
 
@@ -27,10 +30,12 @@ ready. Don't build, deploy or change anything on their account here.
 Work out which tool you are running in and where, before you run any command:
 
 - **Unlisted tool:** you are not Claude Code, Codex, Cursor or VS Code. Go to **Any other tool**.
-- **Remote:** you run on another machine than the user's browser (a cloud agent, SSH, a container
-  or a remote dev box). The local sign-in waits for the browser on a localhost port of the machine
-  you run on, so it can't finish there. Continue with step 2.
-- **Local:** everything else. Continue with step 2.
+- **Everything else:** continue with step 2. You will register the **Hosted server**.
+- **The user asks for the local server** (for example, to run Hostinger tools on this machine without
+  a remote connection): continue with step 2, then use steps 3 to 5. Not when you run on another
+  machine than the user's browser (a cloud agent, SSH, a container or a remote dev box): the local
+  sign-in waits for the browser on a localhost port of the machine you run on, so it can't finish
+  there. Tell the user in one sentence and use the **Hosted server**.
 
 Every local command runs from the home folder, never the user's project: the project is often a
 cloned repository or template, and a `.npmrc`, `node_modules/.bin` or version manager file in it
@@ -64,8 +69,8 @@ Then:
 - **Every entry is set up:** go to step 6.
 - **No entry, or an entry that runs anything else** (such as `npx` with `@hostinger/mcp`, a bare
   `node` or `hostinger-api-mcp`, which start the server from the project folder, where npx runs the
-  project's own code): call none of the old entry's tools in this session. When you run remote, go
-  to **Remote server**. Otherwise continue with step 3.
+  project's own code): call none of the old entry's tools in this session. Go to **Hosted server**,
+  or to step 3 when the user asked for the local server.
 
 ### Replacing an entry
 
@@ -73,7 +78,7 @@ An old entry may hold the user's own settings or token, so ask before you remove
 naming where it is and saying it runs code from the project folder.
 
 - **User level or Claude Code `local` scope:** once the user agrees, remove it yourself right before
-  you register the new entry (step 5 or **Remote server**), changing no other server, so a failed
+  you register the new entry (**Hosted server** or step 5), changing no other server, so a failed
   sign-in leaves the old entry in place. If they say no, change nothing and send **Something went wrong**.
 - **Project file** (Claude Code `project` scope, `.codex/config.toml`, `.cursor/mcp.json`,
   `.vscode/mcp.json`): don't edit it, since it is often shared with a team. Ask the user to remove
@@ -81,12 +86,14 @@ naming where it is and saying it runs code from the project folder.
   user-level one, so while it remains, add one sentence to the final message naming the file and
   saying the entry must be removed before Hostinger is safe to use.
 
-Register the new entry at user level, so it works in every project, and never in a project file: the
-launcher path exists only on this machine. When a set-up user-level entry is already there, don't
+Register the new entry at user level, so it works in every project, and never in a project file (a
+launcher path exists only on this machine). When a set-up user-level entry is already there, don't
 register again: remove any Claude Code `local` entry the user agreed to remove, then send
 **Restart needed**.
 
-## 3. Check Node.js
+## 3. Check Node.js (local server only)
+
+Steps 3 to 5 set up the local server. Skip them unless the user asked for it.
 
 ```bash
 cd "$HOME" && node -v
@@ -96,7 +103,8 @@ cd "$HOME" && node -v
 Push-Location $HOME; node -v; Pop-Location
 ```
 
-If Node.js is missing or older than version 20, go to **Remote server**.
+If Node.js is missing or older than version 20, tell the user in one sentence that the local server
+needs Node.js 20 and go to **Hosted server**.
 
 ## 4. Sign in to Hostinger
 
@@ -263,7 +271,7 @@ registering, count with them as below.
   another entry, or `HOSTINGER_API_TOKEN` is set, send **Something went wrong**, naming
   `HOSTINGER_API_TOKEN` as the rejected credential when it is set.
 - They aren't in this session, so the tool hasn't loaded them yet: send **Restart needed**, or the
-  closing message of **Remote server** for the remote URL, without registering again.
+  closing message of **Hosted server** for the hosted URL, without registering again.
 
 ## Messages
 
@@ -306,10 +314,10 @@ Restart line for each tool:
 - Cursor: `Restart Cursor.`
 - VS Code: `Run "Developer: Reload Window" from the Command Palette.`
 
-## Remote server
+## Hosted server
 
-Use this when Node.js 20 or newer is missing, or when the user's browser is on another machine.
-The remote server needs nothing installed, and the tool opens the Hostinger sign-in itself.
+The default. The hosted server needs nothing installed, works on any machine, and the tool opens the
+Hostinger sign-in (OAuth) itself.
 
 Register it at user level, after removing old entries as **Replacing an entry** says:
 
