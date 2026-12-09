@@ -20942,53 +20942,6 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
-    "name": "wordpress_plugins_install",
-    "title": "Install WordPress plugins",
-    "annotations": {
-      "title": "Install WordPress plugins",
-      "readOnlyHint": false,
-      "destructiveHint": false
-    },
-    "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that the plugins are ready.",
-    "method": "POST",
-    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "username": {
-          "type": "string",
-          "description": "username parameter"
-        },
-        "software": {
-          "type": "string",
-          "description": "WordPress installation (software) identifier"
-        },
-        "plugins": {
-          "type": "array",
-          "description": "Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.",
-          "items": {
-            "type": "string",
-            "description": "Plugin slug"
-          }
-        }
-      },
-      "required": [
-        "username",
-        "software",
-        "plugins"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "wordpress",
-    "bodyParameters": [
-      "plugins"
-    ]
-  },
-  {
     "name": "wordpress_plugins_list",
     "title": "List available WordPress plugins",
     "annotations": {
@@ -21607,6 +21560,53 @@ const tools: OpenApiTool[] = [
     "hidden": true,
     "internal": true,
     "replacedBy": "hosting_deploy"
+  },
+  {
+    "name": "wordpress_plugins_install",
+    "title": "Install WordPress plugins",
+    "annotations": {
+      "title": "Install WordPress plugins",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: the 202 response means the install is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an install of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier"
+        },
+        "plugins": {
+          "type": "array",
+          "description": "Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.",
+          "items": {
+            "type": "string",
+            "description": "Plugin slug"
+          }
+        }
+      },
+      "required": [
+        "username",
+        "software",
+        "plugins"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress",
+    "bodyParameters": [
+      "plugins"
+    ]
   },
   {
     "name": "wordpress_plugins_uninstall",

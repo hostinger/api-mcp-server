@@ -5676,21 +5676,6 @@ deactivation job has been queued.
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/deactivate`
 
-#### wordpress_plugins_install
-
-Install one or more plugins on an existing WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
-field). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin
-slugs available for installation.
-
-This operation is asynchronous: a successful response only means the install
-job has been queued, not that the plugins are ready.
-
-- **Method**: `POST`
-- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install`
-
 #### wordpress_plugins_list
 
 List plugins recommended for installation on a WordPress installation that are
@@ -5899,6 +5884,27 @@ request.
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy`
+
+#### wordpress_plugins_install
+
+Install one or more plugins on an existing WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
+field). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin
+slugs available for installation.
+
+This operation is asynchronous: the 202 response means the install is queued,
+not finished, and returns a `job_id`. Poll `Get job status` with it every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an install of the same set of plugins on the
+same installation is already queued or running. Poll that job until it finishes,
+then retry the request.
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install`
 
 #### wordpress_plugins_uninstall
 

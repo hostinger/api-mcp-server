@@ -12059,35 +12059,6 @@ deactivation job has been queued.
   };
 
   /**
-   * Install one or more plugins on an existing WordPress installation.
-
-Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
-field). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin
-slugs available for installation.
-
-This operation is asynchronous: a successful response only means the install
-job has been queued, not that the plugins are ready.
-   */
-  "wordpress_plugins_install": {
-    params: {
-      /**
-       * username parameter
-       */
-      username: string;
-      /**
-       * WordPress installation (software) identifier
-       */
-      software: string;
-      /**
-       * Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.
-       */
-      plugins: array;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * List plugins recommended for installation on a WordPress installation that are
 not yet installed.
 
@@ -12486,6 +12457,41 @@ request.
        * Relative path to the plugin directory from wp-content/plugins
        */
       plugin_path: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Install one or more plugins on an existing WordPress installation.
+
+Provide the WordPress installation (software) identifier in the path. It can
+be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
+field). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin
+slugs available for installation.
+
+This operation is asynchronous: the 202 response means the install is queued,
+not finished, and returns a `job_id`. Poll `Get job status` with it every few
+seconds until `status` is `succeeded`, or `failed` with the reason in
+`error.message`.
+
+Returns 409 with a `job_id` while an install of the same set of plugins on the
+same installation is already queued or running. Poll that job until it finishes,
+then retry the request.
+   */
+  "wordpress_plugins_install": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+      /**
+       * Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.
+       */
+      plugins: array;
     };
     response: any; // Response structure will depend on the API
   };

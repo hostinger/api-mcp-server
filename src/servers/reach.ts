@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/reach.js';
 
-startServer({ name: 'hostinger-reach-mcp', version: '8.1.2', tools });
+startServer({ name: 'hostinger-reach-mcp', version: '8.2.0', tools });
