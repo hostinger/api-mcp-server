@@ -1,11 +1,21 @@
 ---
 name: deploy-to-hosting
-description: "Deploy an existing project to a website on Hostinger web hosting (Shared, Cloud or Agency plans) and keep it deployed: picks the right deploy for static sites, Node.js apps (Next.js, Nuxt, Express, Vite and similar), PHP apps and WordPress plugins or themes, sets up auto-deploy from GitHub or GitLab, manages Node.js environment variables and MySQL databases, and verifies the live site. Triggers: deploy this project, deploy to Hostinger, push my app live, redeploy, set up auto-deploy, connect my GitHub repo, add environment variables, my app needs a database, deploy my WordPress plugin or theme."
+description: "Deploy an existing project to a website on Hostinger web hosting (Shared, Cloud or Agency plans) and keep it deployed: picks the right deploy for static sites, Node.js apps (Next.js, Nuxt, Express, Vite and similar), PHP apps and WordPress plugins or themes, sets up auto-deploy from GitHub or GitLab, manages Node.js environment variables and MySQL databases, and verifies the live site. Triggers: deploy this project, deploy to Hostinger, host this file or HTML page on Hostinger, publish this page, push my app live, redeploy, set up auto-deploy, connect my GitHub repo, add environment variables, my app needs a database, deploy my WordPress plugin or theme."
 ---
 
 # Deploy to hosting
 
 Ship a project that already exists — on disk or in a Git repository — to a Hostinger website. Building a new site from a prompt (design, store, blog) is the `hostinger-headless` skill; this one takes code as it is.
+
+## Pick the path first
+
+| You have | On | Use |
+| --- | --- | --- |
+| One file or a few whose content you have: a page you wrote, a stylesheet, a config file | the hosted server (`mcp.hostinger.com`, the Hostinger Connector), Shared and Cloud | `hosting_files_upload` with the files' content: up to 8 files and 5 MB in one call. No shell, no upload URL, no archive (step 2) |
+| A project directory | the local `hostinger-api-mcp` server, or a shell with the Hostinger CLI; Shared and Cloud | `hosting_deploy` with `path` (step 2), or `hostinger up` (step 0) |
+| A Git repository | either server; Shared and Cloud | `hosting_deploy` with `git` (step 4) |
+| A whole local site on the hosted server | the hosted server; Shared and Cloud | `hostinger up` (step 0); without a shell, give the user that command to run |
+| Any Agency site (Agency has no Git and no `hosting_files_upload`) | either server | Step 2: on the local server the `agency-hosting_deploy-*` operations; otherwise upload it, then deploy it ("Without the local deploy operations"), which needs a shell that can reach the file server |
 
 ## Calling the operations
 
@@ -64,7 +74,11 @@ Archive rules for Agency (name archives `name_YYYYMMDD_HHMMSS.zip`) and for arch
 
 `hosting_deploy` with `path` and the `agency-hosting_deploy-*` operations read files from this machine, so only the local server has them. The hosted server (`mcp.hostinger.com`) has `hosting_deploy` for Git repositories only (step 4) and `hosting_get-deployment` (step 3); to deploy files from this machine there, use `hostinger up` (step 0), or without a shell give the user that command to run. Upload them yourself as below only for what `hostinger up` does not deploy: Agency sites, archives, WordPress plugins and themes.
 
+**One file or a few, on the hosted server (Shared and Cloud):** `hosting_files_upload` with `domain` and `files: [{path, content}]` (paths relative to `public_html`, e.g. `assets/site.css`) writes up to 8 files in one call and returns each file's live `url`; pass `encoding: "base64"` for binary files. One call takes at most 5 MB, all files together. Put all the files in that one call rather than in `multi-execute`. For a single file, `path` and `content` also work. It adds or replaces only those files and leaves the rest of the site alone, and keeps an existing file unless `overwrite: true`. It stops at the first file that fails and its error lists what was uploaded, what failed and what was not started: follow `failed.error`. The server does the upload, so there is no upload URL, no `curl` and no archive. For a whole local site use `hostinger up` (step 0); the steps below are for Agency sites, archives, and WordPress plugins and themes.
+
 ### Without the local deploy operations (Agency, archives, WordPress plugins and themes on the hosted server; Agency on either server)
+
+These steps upload from your own shell to the website's file server (`srvNNNN-files.hstgr.io`, a different host per server). A sandboxed shell without network access to it cannot run them: on Shared and Cloud use `hostinger up` (step 0), `hosting_files_upload` or a Git deploy (step 4) instead; otherwise, as on Agency, ask the user to allow that host.
 
 1. Get upload credentials: `hosting_files_generate-upload-url` (`username`, `domain`); Agency: `agency-hosting_files_generate-upload-url` (`website_uid`). Both return `url`, `auth_key` and `rest_auth_key`, which authenticate the upload instead of the API token.
 2. Upload each file with TUS, where `DEST` is its path in the website's storage:
