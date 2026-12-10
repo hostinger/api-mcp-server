@@ -1,5 +1,5 @@
 // Auto-generated tool list for group: managed-apps
-import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import type { Tool } from "@modelcontextprotocol/server";
 
 export interface OpenApiTool extends Tool {
   method: string;

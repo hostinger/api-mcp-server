@@ -1,6 +1,6 @@
 {
   "name": "@hostinger/mcp",
-  "version": "8.22.1",
+  "version": "8.23.0",
   "mcpName": "io.github.hostinger/hostinger-api-mcp",
   "description": "Manage Hostinger domains, hosting and VPS. Hosted server: mcp.hostinger.com (OAuth).",
   "repository": {
@@ -43,7 +43,8 @@
     "start:ts": "npx tsc && node dist/src/servers/all.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
     "axios": "^1.8.0",
     "cors": "^2.8.5",
     "express": "^5.2.1",

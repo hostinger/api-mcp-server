@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/horizons.js';
 
-startServer({ name: 'hostinger-horizons-mcp', version: '8.22.1', tools });
+startServer({ name: 'hostinger-horizons-mcp', version: '8.23.0', tools });

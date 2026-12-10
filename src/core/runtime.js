@@ -1,20 +1,11 @@
 
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { Server, ProtocolError, ProtocolErrorCode, CLIENT_INFO_META_KEY } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import minimist from 'minimist';
 import cors from "cors";
 import express from "express";
 import axios from "axios";
-import {
-  ListToolsRequestSchema,
-  CallToolRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ReadResourceRequestSchema,
-  ErrorCode,
-  McpError,
-} from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { OAuthProvider, getEnvToken } from "./oauth.js";
 import * as tus from "tus-js-client";
@@ -45,20 +36,14 @@ const SECURITY_SCHEMES = {
   }
 };
 
-// MCP Skills extension (io.modelcontextprotocol/skills). The SDK has no built-in
-// support yet, so the two methods are registered as custom requests.
+// MCP Skills extension (io.modelcontextprotocol/skills): its two methods are
+// registered as custom requests, with these params schemas.
 const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 const SKILLS_CACHE = { ttlMs: 300000, cacheScope: "public" };
-const ListSkillsRequestSchema = z.object({
-  method: z.literal("skills/list"),
-  params: z.object({ cursor: z.string().optional() }).passthrough().optional(),
-});
-const GetSkillRequestSchema = z.object({
-  method: z.literal("skills/get"),
-  // Lenient on purpose: a missing or non-string uri must surface as InvalidParams
-  // from the handler, not as a zod parse failure (InternalError).
-  params: z.object({ uri: z.unknown().optional() }).passthrough().optional(),
-});
+const ListSkillsParamsSchema = z.object({ cursor: z.string().optional() }).passthrough();
+// Lenient on purpose: a missing or non-string uri must surface as InvalidParams
+// from the handler with its own message, not as a schema failure.
+const GetSkillParamsSchema = z.object({ uri: z.unknown().optional() }).passthrough();
 
 /**
  * MCP Server for Hostinger API
@@ -82,6 +67,15 @@ class MCPServer {
     // Initialize tools map - do this before creating server
     this.initializeTools();
 
+    this.server = this.createServer();
+  }
+
+  /**
+   * Create an MCP server with every handler set up. serveStdio asks for one per
+   * connection and protocol era (it drops the one that answered a server/discover
+   * probe when the client falls back to initialize), so this can run more than once.
+   */
+  createServer() {
     // Create MCP server with correct capabilities
     this.server = new Server(
       {
@@ -99,6 +93,7 @@ class MCPServer {
 
     // Set up request handlers - don't log here
     this.setupHandlers();
+    return this.server;
   }
 
   /**
@@ -145,34 +140,41 @@ class MCPServer {
   }
 
   /**
+   * Remember the MCP client's name and version for the API request headers. 2025 clients
+   * send them once in initialize, 2026-07-28 clients in every request's _meta.
+   * They are client-controlled input, so strip CR/LF to prevent header injection.
+   */
+  rememberClient(clientInfo) {
+    const clientName = String(clientInfo?.name ?? "")
+      .replace(/\r|\n/g, "")
+      .trim();
+    if (clientName) {
+      this.headers["X-MCP-Client"] = clientName;
+    }
+    const clientVersion = String(clientInfo?.version ?? "")
+      .replace(/\r|\n/g, "")
+      .trim();
+    if (clientVersion) {
+      this.headers["X-MCP-Client-Version"] = clientVersion;
+    }
+  }
+
+  /**
    * Set up request handlers
    */
   setupHandlers() {
     // Capture the connecting MCP client's identity once the initialize handshake completes.
-    // The name and version are client-controlled input, so strip CR/LF to prevent header injection.
-    this.server.oninitialized = () => {
-      const clientInfo = this.server.getClientVersion();
-      const clientName = String(clientInfo?.name ?? "")
-        .replace(/\r|\n/g, "")
-        .trim();
-      if (clientName) {
-        this.headers["X-MCP-Client"] = clientName;
-      }
-      const clientVersion = String(clientInfo?.version ?? "")
-        .replace(/\r|\n/g, "")
-        .trim();
-      if (clientVersion) {
-        this.headers["X-MCP-Client-Version"] = clientVersion;
-      }
-    };
+    const server = this.server;
+    server.oninitialized = () => this.rememberClient(server.getClientVersion());
 
     // Handle tool listing requests
-    this.server.setRequestHandler(ListToolsRequestSchema, async () => {
+    this.server.setRequestHandler('tools/list', async () => {
       this.log('debug', "Handling ListTools request");
       return { tools: META_TOOLS };
     });
 
-    this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    this.server.setRequestHandler('tools/call', async (request, ctx) => {
+      this.rememberClient(ctx.mcpReq.envelope?.[CLIENT_INFO_META_KEY]);
       const { name } = request.params;
       const args = request.params.arguments ?? {};
       this.log('debug', "Handling CallTool request", { name, args });
@@ -181,7 +183,7 @@ class MCPServer {
       // model cannot self-correct its way out of a name the server does not
       // have. -32602 is what the spec's example and the SDK's own McpServer use.
       if (!META_TOOLS.some(t => t.name === name)) {
-        throw new McpError(ErrorCode.InvalidParams, `Tool not found: ${name}`);
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool not found: ${name}`);
       }
 
       // Everything below is a tool execution: failures (bad input, unknown
@@ -235,22 +237,22 @@ class MCPServer {
     const skillsByUri = new Map(this.skills.map((skill) => [skill.uri, skill]));
     const files = new Map(this.skills.flatMap((skill) => skill.resources.map((file) => [file.uri, file])));
 
-    this.server.setRequestHandler(ListSkillsRequestSchema, async () => ({
+    this.server.setRequestHandler("skills/list", { params: ListSkillsParamsSchema }, async () => ({
       resultType: "complete",
       skills: this.skills.map(entry),
       ...SKILLS_CACHE,
     }));
 
-    this.server.setRequestHandler(GetSkillRequestSchema, async (request) => {
-      const uri = request.params?.uri;
+    this.server.setRequestHandler("skills/get", { params: GetSkillParamsSchema }, async (params) => {
+      const uri = params.uri;
       const skill = typeof uri === "string" ? skillsByUri.get(uri) : undefined;
       if (!skill) {
-        throw new McpError(ErrorCode.InvalidParams, typeof uri === "string" ? `Unknown skill: ${uri}` : "Missing or invalid skill uri");
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, typeof uri === "string" ? `Unknown skill: ${uri}` : "Missing or invalid skill uri");
       }
       return { resultType: "complete", skill: entry(skill), ...SKILLS_CACHE };
     });
 
-    this.server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+    this.server.setRequestHandler('resources/list', async () => ({
       resources: Array.from(files.values()).map((file) => ({
         uri: file.uri,
         name: file.uri.slice("skill://".length),
@@ -260,12 +262,12 @@ class MCPServer {
     }));
 
     // resources is advertised, so answer templates/list too (skills have none).
-    this.server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
+    this.server.setRequestHandler('resources/templates/list', async () => ({ resourceTemplates: [] }));
 
-    this.server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+    this.server.setRequestHandler('resources/read', async (request) => {
       const file = files.get(request.params.uri);
       if (!file) {
-        throw new McpError(ErrorCode.InvalidParams, `Unknown resource: ${request.params.uri}`);
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown resource: ${request.params.uri}`);
       }
       return { contents: [{ uri: file.uri, mimeType: file.mimeType, text: file.text }] };
     });
@@ -2794,7 +2796,7 @@ class MCPServer {
       const app = this.createApp();
 
       // Create HTTP transport with session management
-      const httpTransport = new StreamableHTTPServerTransport({
+      const httpTransport = new NodeStreamableHTTPServerTransport({
         sessionIdGenerator: () => {
           // Generate a simple session ID
           return `session-${Date.now()}-${Math.random().toString(36).substring(7)}`;
@@ -2842,12 +2844,11 @@ class MCPServer {
    */
   async startStdio() {
     try {
-      // Create stdio transport
-      const transport = new StdioServerTransport();
       console.error("MCP Server starting on stdio transport");
 
-      // Connect to the transport
-      await this.server.connect(transport);
+      // serveStdio answers 2026-07-28 clients (server/discover, then _meta on every
+      // request) and 2025 clients (initialize), with a server from createServer.
+      serveStdio(() => this.createServer());
 
       // Now we can safely log via MCP
       console.error(`Registered ${META_TOOLS.length} tools`);

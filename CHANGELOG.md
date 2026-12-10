@@ -4,6 +4,14 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.23.0 — 2026-12-10
+
+### Also in this release
+
+- Dependencies: `package-lock.json`, `package.json`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+
 ## v8.22.1 — 2026-12-10
 
 ### Operations
