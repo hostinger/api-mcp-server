@@ -1310,11 +1310,13 @@ const tools: OpenApiTool[] = [
         },
         "time": {
           "type": "string",
-          "description": "Cron schedule expression (for example \"0 2 * * *\" runs daily at 02:00)."
+          "description": "Cron schedule expression (for example \"0 2 * * *\" runs daily at 02:00).",
+          "maxLength": 255
         },
         "command": {
           "type": "string",
-          "description": "Command to execute on the schedule."
+          "description": "Command to execute on the schedule. At most 255 characters, where each shell special character (such as & ; | > < * ? $ and brackets) counts as two.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -1530,8 +1532,10 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "Database user password.",
-          "format": "password"
+          "description": "Database user password: 8 to 50 characters with uppercase and lowercase letters and a number. Must differ from the database user.",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         },
         "website_domain": {
           "type": "string",
@@ -4732,7 +4736,7 @@ const tools: OpenApiTool[] = [
         },
         "from": {
           "type": "string",
-          "description": "Source URL on the selected website",
+          "description": "Source URL on the selected website. Must be a full http or https URL.",
           "maxLength": 255
         },
         "to": {

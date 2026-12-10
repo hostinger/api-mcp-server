@@ -4729,7 +4729,7 @@ Returns the created cron job, including its uid, which is required to delete the
        */
       time: string;
       /**
-       * Command to execute on the schedule.
+       * Command to execute on the schedule. At most 255 characters, where each shell special character (such as & ; | > < * ? $ and brackets) counts as two.
        */
       command: string;
     };
@@ -4853,7 +4853,7 @@ The database name and user are automatically prefixed with the account username 
        */
       user: string;
       /**
-       * Database user password.
+       * Database user password: 8 to 50 characters with uppercase and lowercase letters and a number. Must differ from the database user.
        */
       password: string;
       /**
@@ -6777,7 +6777,7 @@ one generated. Either way it is returned once in the response and never stored.
        */
       domain: string;
       /**
-       * Source URL on the selected website
+       * Source URL on the selected website. Must be a full http or https URL.
        */
       from: string;
       /**

@@ -4,6 +4,19 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.18.1 — 2026-12-10
+
+### Operations
+
+- Changed the input schema of `hosting_cron-jobs_create`
+- Changed the input schema of `hosting_databases_create`
+- Changed the input schema of `hosting_redirects_create-website`
+
+### Also in this release
+
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.18.0 — 2026-12-10
 
 ### Also in this release
