@@ -21613,48 +21613,6 @@ export default [
     "group": "vps"
   },
   {
-    "name": "vps_virtual-machines_metrics-deprecated",
-    "title": "Get metrics",
-    "annotations": {
-      "title": "Get metrics",
-      "readOnlyHint": true,
-      "destructiveHint": false
-    },
-    "description": "Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.\n\nRetrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
-    "method": "GET",
-    "path": "/api/vps/v1/virtual-machines/{virtualMachineId}/metrics",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "virtualMachineId": {
-          "type": "integer",
-          "description": "Virtual Machine ID"
-        },
-        "date_from": {
-          "type": "string",
-          "description": "date_from parameter",
-          "format": "date-time"
-        },
-        "date_to": {
-          "type": "string",
-          "description": "date_to parameter",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "virtualMachineId",
-        "date_from",
-        "date_to"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "vps"
-  },
-  {
     "name": "vps_virtual-machines_set-nameservers",
     "title": "Set nameservers",
     "annotations": {

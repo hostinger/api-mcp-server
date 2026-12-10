@@ -12092,38 +12092,6 @@ Use this endpoint to remove malware scanner from VPS instances.
   };
 
   /**
-   * Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.
-
-Retrieve historical metrics for a specified virtual machine.
-
-It includes the following metrics: 
-- CPU usage
-- Memory usage
-- Disk usage
-- Network usage
-- Uptime
-
-Use this endpoint to monitor VPS performance and resource utilization over time.
-   */
-  "vps_virtual-machines_metrics-deprecated": {
-    params: {
-      /**
-       * Virtual Machine ID
-       */
-      virtualMachineId: number;
-      /**
-       * date_from parameter
-       */
-      date_from: string;
-      /**
-       * date_to parameter
-       */
-      date_to: string;
-    };
-    response: any; // Response structure will depend on the API
-  };
-
-  /**
    * Set nameservers for a specified virtual machine.
 
 Be aware, that improper nameserver configuration can lead to the virtual
