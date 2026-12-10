@@ -780,14 +780,14 @@ export default [
     "group": "managed-apps"
   },
   {
-    "name": "managed-apps_firewalls_disable",
-    "title": "Disable firewall",
+    "name": "managed-apps_firewalls_deactivate-on-virtual-machine",
+    "title": "Deactivate firewall on virtual machine",
     "annotations": {
-      "title": "Disable firewall",
+      "title": "Deactivate firewall on virtual machine",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": false
     },
-    "description": "Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+    "description": "Deactivate a firewall of a Managed apps virtual machine, keeping its rules. With every firewall deactivated, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable",
     "inputSchema": {
@@ -816,14 +816,14 @@ export default [
     "group": "managed-apps"
   },
   {
-    "name": "managed-apps_firewalls_enable",
-    "title": "Enable firewall",
+    "name": "managed-apps_firewalls_activate-on-virtual-machine",
+    "title": "Activate firewall on virtual machine",
     "annotations": {
-      "title": "Enable firewall",
+      "title": "Activate firewall on virtual machine",
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
+    "description": "Activate a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
     "method": "POST",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable",
     "inputSchema": {
@@ -1503,12 +1503,12 @@ export default [
     "group": "managed-apps"
   },
   {
-    "name": "managed-apps_virtual-machines_change-application",
-    "title": "Change virtual machine application",
+    "name": "managed-apps_virtual-machines_recreate-with-application",
+    "title": "Recreate virtual machine with application",
     "annotations": {
-      "title": "Change virtual machine application",
+      "title": "Recreate virtual machine with application",
       "readOnlyHint": false,
-      "destructiveHint": false
+      "destructiveHint": true
     },
     "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
     "method": "POST",
@@ -1548,10 +1548,10 @@ export default [
     ]
   },
   {
-    "name": "managed-apps_virtual-machines_reboot",
-    "title": "Reboot virtual machine",
+    "name": "managed-apps_virtual-machines_restart-without-shutdown",
+    "title": "Restart virtual machine without shutdown",
     "annotations": {
-      "title": "Reboot virtual machine",
+      "title": "Restart virtual machine without shutdown",
       "readOnlyHint": false,
       "destructiveHint": false
     },

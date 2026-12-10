@@ -8657,12 +8657,12 @@ Returns the action that applies the change. Follow it with its ID until it reach
   };
 
   /**
-   * Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all
+   * Deactivate a firewall of a Managed apps virtual machine, keeping its rules. With every firewall deactivated, all
 inbound traffic is allowed. The virtual machine must be running or stopped.
 
 Returns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.
    */
-  "managed-apps_firewalls_disable": {
+  "managed-apps_firewalls_deactivate-on-virtual-machine": {
     params: {
       /**
        * Virtual machine ID
@@ -8677,13 +8677,13 @@ Returns the action that applies the change. Follow it with its ID until it reach
   };
 
   /**
-   * Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no
+   * Activate a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no
 rule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web
 address. The virtual machine must be running or stopped.
 
 Returns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.
    */
-  "managed-apps_firewalls_enable": {
+  "managed-apps_firewalls_activate-on-virtual-machine": {
     params: {
       /**
        * Virtual machine ID
@@ -9029,7 +9029,7 @@ snapshot on the virtual machine are removed and cannot be restored. Also works f
 Returns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy
 runs as a second action after it, listed in the virtual machine's actions.
    */
-  "managed-apps_virtual-machines_change-application": {
+  "managed-apps_virtual-machines_recreate-with-application": {
     params: {
       /**
        * Virtual machine ID
@@ -9053,7 +9053,7 @@ so work they have not saved is lost. A stopped virtual machine is started.
 
 Returns the restart action. Follow it with its ID until it reaches `success` or `error`.
    */
-  "managed-apps_virtual-machines_reboot": {
+  "managed-apps_virtual-machines_restart-without-shutdown": {
     params: {
       /**
        * Virtual machine ID

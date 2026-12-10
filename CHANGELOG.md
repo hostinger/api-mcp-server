@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v9.0.0 — 2026-12-10
+
+### Operations
+
+- Renamed `managed-apps_firewalls_disable` → `managed-apps_firewalls_deactivate-on-virtual-machine`
+- Renamed `managed-apps_firewalls_enable` → `managed-apps_firewalls_activate-on-virtual-machine`
+- Renamed `managed-apps_virtual-machines_change-application` → `managed-apps_virtual-machines_recreate-with-application`
+- Renamed `managed-apps_virtual-machines_reboot` → `managed-apps_virtual-machines_restart-without-shutdown`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.23.0 — 2026-12-10
 
 ### Also in this release
