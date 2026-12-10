@@ -4,6 +4,27 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.19.0 — 2026-12-10
+
+### Operations
+
+- Added `managed-apps_firewalls_rename` — Rename firewall
+- Added `managed-apps_firewalls_remove` — Remove firewall
+- Added `managed-apps_firewalls_disable` — Disable firewall
+- Added `managed-apps_firewalls_enable` — Enable firewall
+- Added `managed-apps_firewalls_list` — List firewalls
+- Added `managed-apps_firewalls_create` — Create firewall
+- Added `managed-apps_firewalls_edit-rule` — Edit firewall rule
+- Added `managed-apps_firewalls_remove-rule` — Remove firewall rule
+- Added `managed-apps_firewalls_add-rule` — Add firewall rule
+- Added `managed-apps_firewalls_sync` — Sync firewalls
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.18.3 — 2026-12-10
 
 ### Operations

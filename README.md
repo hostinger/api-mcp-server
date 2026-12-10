@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (486 total)
+- `hostinger-api-mcp` — unified server over every operation (496 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -119,7 +119,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 68 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 33 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 43 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3977,6 +3977,103 @@ Use this endpoint to choose a location before setting up a virtual machine.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/data-centers`
+
+#### managed-apps_firewalls_rename
+
+Rename a firewall of a Managed apps virtual machine.
+
+- **Method**: `PUT`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}`
+
+#### managed-apps_firewalls_remove
+
+Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls
+left. **The firewall and its rules cannot be restored.** With no enabled firewall left, all inbound traffic is
+allowed. The virtual machine must be running or stopped.
+
+Returns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `DELETE`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}`
+
+#### managed-apps_firewalls_disable
+
+Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all
+inbound traffic is allowed. The virtual machine must be running or stopped.
+
+Returns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable`
+
+#### managed-apps_firewalls_enable
+
+Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no
+rule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web
+address. The virtual machine must be running or stopped.
+
+Returns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable`
+
+#### managed-apps_firewalls_list
+
+Retrieve the firewalls of a Managed apps virtual machine with their rules.
+
+While any firewall is enabled, inbound traffic that no rule of an enabled firewall allows is dropped: both
+direct connections to the virtual machine and its web address.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls`
+
+#### managed-apps_firewalls_create
+
+Create a firewall on a Managed apps virtual machine. The firewall starts disabled and without rules. A virtual
+machine can have one firewall.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls`
+
+#### managed-apps_firewalls_edit-rule
+
+Replace a rule of a firewall of a Managed apps virtual machine. On an enabled firewall the change is not
+applied until you sync the firewalls.
+
+Returns the firewall with its rules.
+
+- **Method**: `PUT`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}`
+
+#### managed-apps_firewalls_remove-rule
+
+Delete a rule of a firewall of a Managed apps virtual machine. **The rule cannot be restored.** On an enabled
+firewall the change is not applied until you sync the firewalls.
+
+Returns the firewall with its rules.
+
+- **Method**: `DELETE`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}`
+
+#### managed-apps_firewalls_add-rule
+
+Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules. On an enabled firewall the
+rule is not applied until you sync the firewalls.
+
+Returns the firewall with its rules.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules`
+
+#### managed-apps_firewalls_sync
+
+Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a
+firewall not synced. The virtual machine must be running or stopped.
+
+Returns the sync action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync`
 
 #### managed-apps_snapshots_virtual-machine
 

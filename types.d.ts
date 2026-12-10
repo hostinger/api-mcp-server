@@ -8529,6 +8529,239 @@ Use this endpoint to choose a location before setting up a virtual machine.
   };
 
   /**
+   * Rename a firewall of a Managed apps virtual machine.
+   */
+  "managed-apps_firewalls_rename": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+      /**
+       * Name to recognise the firewall by: letters, digits, spaces and _ . @ -
+       */
+      name: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls
+left. **The firewall and its rules cannot be restored.** With no enabled firewall left, all inbound traffic is
+allowed. The virtual machine must be running or stopped.
+
+Returns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_firewalls_remove": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all
+inbound traffic is allowed. The virtual machine must be running or stopped.
+
+Returns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_firewalls_disable": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no
+rule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web
+address. The virtual machine must be running or stopped.
+
+Returns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_firewalls_enable": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Retrieve the firewalls of a Managed apps virtual machine with their rules.
+
+While any firewall is enabled, inbound traffic that no rule of an enabled firewall allows is dropped: both
+direct connections to the virtual machine and its web address.
+   */
+  "managed-apps_firewalls_list": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Create a firewall on a Managed apps virtual machine. The firewall starts disabled and without rules. A virtual
+machine can have one firewall.
+   */
+  "managed-apps_firewalls_create": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Name to recognise the firewall by: letters, digits, spaces and _ . @ -
+       */
+      name: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Replace a rule of a firewall of a Managed apps virtual machine. On an enabled firewall the change is not
+applied until you sync the firewalls.
+
+Returns the firewall with its rules.
+   */
+  "managed-apps_firewalls_edit-rule": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+      /**
+       * Firewall rule ID
+       */
+      ruleId: number;
+      /**
+       * SSH, HTTP, HTTPS, MySQL and PostgreSQL are stored by name with their port and applied as TCP
+       */
+      protocol: string;
+      /**
+       * `any`, a port (`22`) or a range (`1000:2000`). Required for TCP and UDP; for SSH, HTTP, HTTPS, MySQL and PostgreSQL leave it out or send their port; for other protocols leave it out or send `any`
+       */
+      port?: string;
+      /**
+       * source parameter
+       */
+      source: string;
+      /**
+       * IPv4 or IPv6 address or CIDR, required when `source` is `custom`; ICMP takes IPv4 only, ICMPv6 IPv6 only
+       */
+      source_detail?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Delete a rule of a firewall of a Managed apps virtual machine. **The rule cannot be restored.** On an enabled
+firewall the change is not applied until you sync the firewalls.
+
+Returns the firewall with its rules.
+   */
+  "managed-apps_firewalls_remove-rule": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+      /**
+       * Firewall rule ID
+       */
+      ruleId: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules. On an enabled firewall the
+rule is not applied until you sync the firewalls.
+
+Returns the firewall with its rules.
+   */
+  "managed-apps_firewalls_add-rule": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * Firewall ID
+       */
+      firewallId: number;
+      /**
+       * SSH, HTTP, HTTPS, MySQL and PostgreSQL are stored by name with their port and applied as TCP
+       */
+      protocol: string;
+      /**
+       * `any`, a port (`22`) or a range (`1000:2000`). Required for TCP and UDP; for SSH, HTTP, HTTPS, MySQL and PostgreSQL leave it out or send their port; for other protocols leave it out or send `any`
+       */
+      port?: string;
+      /**
+       * source parameter
+       */
+      source: string;
+      /**
+       * IPv4 or IPv6 address or CIDR, required when `source` is `custom`; ICMP takes IPv4 only, ICMPv6 IPv6 only
+       */
+      source_detail?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a
+firewall not synced. The virtual machine must be running or stopped.
+
+Returns the sync action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_firewalls_sync": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one
 day after it is taken.
 

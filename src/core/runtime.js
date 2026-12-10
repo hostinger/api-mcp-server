@@ -62,7 +62,7 @@ const GetSkillRequestSchema = z.object({
 
 /**
  * MCP Server for Hostinger API
- * Generated from OpenAPI spec version 6.24.3
+ * Generated from OpenAPI spec version 6.25.0
  */
 class MCPServer {
   constructor({ name, version, tools, instructions, skills = [] }) {

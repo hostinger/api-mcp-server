@@ -697,6 +697,469 @@ export default [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_firewalls_rename",
+    "title": "Rename firewall",
+    "annotations": {
+      "title": "Rename firewall",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Rename a firewall of a Managed apps virtual machine.",
+    "method": "PUT",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name to recognise the firewall by: letters, digits, spaces and _ . @ -",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId",
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "name"
+    ]
+  },
+  {
+    "name": "managed-apps_firewalls_remove",
+    "title": "Remove firewall",
+    "annotations": {
+      "title": "Remove firewall",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls\nleft. **The firewall and its rules cannot be restored.** With no enabled firewall left, all inbound traffic is\nallowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_firewalls_disable",
+    "title": "Disable firewall",
+    "annotations": {
+      "title": "Disable firewall",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_firewalls_enable",
+    "title": "Enable firewall",
+    "annotations": {
+      "title": "Enable firewall",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_firewalls_list",
+    "title": "List firewalls",
+    "annotations": {
+      "title": "List firewalls",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the firewalls of a Managed apps virtual machine with their rules.\n\nWhile any firewall is enabled, inbound traffic that no rule of an enabled firewall allows is dropped: both\ndirect connections to the virtual machine and its web address.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_firewalls_create",
+    "title": "Create firewall",
+    "annotations": {
+      "title": "Create firewall",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Create a firewall on a Managed apps virtual machine. The firewall starts disabled and without rules. A virtual\nmachine can have one firewall.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name to recognise the firewall by: letters, digits, spaces and _ . @ -",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "name"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "name"
+    ]
+  },
+  {
+    "name": "managed-apps_firewalls_edit-rule",
+    "title": "Edit firewall rule",
+    "annotations": {
+      "title": "Edit firewall rule",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Replace a rule of a firewall of a Managed apps virtual machine. On an enabled firewall the change is not\napplied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+    "method": "PUT",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        },
+        "ruleId": {
+          "type": "integer",
+          "description": "Firewall rule ID"
+        },
+        "protocol": {
+          "type": "string",
+          "description": "SSH, HTTP, HTTPS, MySQL and PostgreSQL are stored by name with their port and applied as TCP",
+          "enum": [
+            "TCP",
+            "UDP",
+            "ICMP",
+            "ICMPv6",
+            "GRE",
+            "ESP",
+            "AH",
+            "any",
+            "SSH",
+            "HTTP",
+            "HTTPS",
+            "MySQL",
+            "PostgreSQL"
+          ]
+        },
+        "port": {
+          "type": "string",
+          "description": "`any`, a port (`22`) or a range (`1000:2000`). Required for TCP and UDP; for SSH, HTTP, HTTPS, MySQL and PostgreSQL leave it out or send their port; for other protocols leave it out or send `any`"
+        },
+        "source": {
+          "type": "string",
+          "description": "source parameter",
+          "enum": [
+            "any",
+            "custom"
+          ]
+        },
+        "source_detail": {
+          "type": "string",
+          "description": "IPv4 or IPv6 address or CIDR, required when `source` is `custom`; ICMP takes IPv4 only, ICMPv6 IPv6 only"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId",
+        "ruleId",
+        "protocol",
+        "source"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "protocol",
+      "port",
+      "source",
+      "source_detail"
+    ]
+  },
+  {
+    "name": "managed-apps_firewalls_remove-rule",
+    "title": "Remove firewall rule",
+    "annotations": {
+      "title": "Remove firewall rule",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete a rule of a firewall of a Managed apps virtual machine. **The rule cannot be restored.** On an enabled\nfirewall the change is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        },
+        "ruleId": {
+          "type": "integer",
+          "description": "Firewall rule ID"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId",
+        "ruleId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_firewalls_add-rule",
+    "title": "Add firewall rule",
+    "annotations": {
+      "title": "Add firewall rule",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules. On an enabled firewall the\nrule is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        },
+        "firewallId": {
+          "type": "integer",
+          "description": "Firewall ID"
+        },
+        "protocol": {
+          "type": "string",
+          "description": "SSH, HTTP, HTTPS, MySQL and PostgreSQL are stored by name with their port and applied as TCP",
+          "enum": [
+            "TCP",
+            "UDP",
+            "ICMP",
+            "ICMPv6",
+            "GRE",
+            "ESP",
+            "AH",
+            "any",
+            "SSH",
+            "HTTP",
+            "HTTPS",
+            "MySQL",
+            "PostgreSQL"
+          ]
+        },
+        "port": {
+          "type": "string",
+          "description": "`any`, a port (`22`) or a range (`1000:2000`). Required for TCP and UDP; for SSH, HTTP, HTTPS, MySQL and PostgreSQL leave it out or send their port; for other protocols leave it out or send `any`"
+        },
+        "source": {
+          "type": "string",
+          "description": "source parameter",
+          "enum": [
+            "any",
+            "custom"
+          ]
+        },
+        "source_detail": {
+          "type": "string",
+          "description": "IPv4 or IPv6 address or CIDR, required when `source` is `custom`; ICMP takes IPv4 only, ICMPv6 IPv6 only"
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "firewallId",
+        "protocol",
+        "source"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "protocol",
+      "port",
+      "source",
+      "source_detail"
+    ]
+  },
+  {
+    "name": "managed-apps_firewalls_sync",
+    "title": "Sync firewalls",
+    "annotations": {
+      "title": "Sync firewalls",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a\nfirewall not synced. The virtual machine must be running or stopped.\n\nReturns the sync action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_snapshots_virtual-machine",
     "title": "Get virtual machine snapshot",
     "annotations": {
