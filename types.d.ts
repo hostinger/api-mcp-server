@@ -8523,6 +8523,72 @@ Use this endpoint to choose a location before setting up a virtual machine.
   };
 
   /**
+   * Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one
+day after it is taken.
+
+Returns 404 when the virtual machine has no snapshot.
+   */
+  "managed-apps_snapshots_virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later. The
+snapshot is kept for one day.
+
+**Taking a snapshot replaces the existing one**, which cannot be restored afterwards.
+
+Returns the snapshot action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_snapshots_take-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Delete the snapshot of a Managed apps virtual machine. A deleted snapshot cannot be restored.
+
+Returns the delete action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_snapshots_delete-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Restore the disk of a Managed apps virtual machine to its snapshot. **Every change made on the virtual
+machine since the snapshot was taken is lost** and cannot be recovered. The virtual machine restarts; the
+snapshot is kept.
+
+Returns the restore action. Follow it with its ID until it reaches `success` or `error`.
+   */
+  "managed-apps_snapshots_restore-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve the SSH public keys that can log in as `root` on a Managed apps virtual machine, read from the virtual
 machine itself. Keys added by hand inside the virtual machine are listed too. The virtual machine must be
 running.

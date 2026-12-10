@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.17.0 — 2026-12-10
+
+### Operations
+
+- Added `managed-apps_snapshots_virtual-machine` — Get virtual machine snapshot
+- Added `managed-apps_snapshots_take-virtual-machine` — Take virtual machine snapshot
+- Added `managed-apps_snapshots_delete-virtual-machine` — Delete virtual machine snapshot
+- Added `managed-apps_snapshots_restore-virtual-machine` — Restore virtual machine snapshot
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.16.2 — 2026-12-10
 
 ### Also in this release

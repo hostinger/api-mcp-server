@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (482 total)
+- `hostinger-api-mcp` — unified server over every operation (486 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -119,7 +119,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 68 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 29 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 33 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3971,6 +3971,48 @@ Use this endpoint to choose a location before setting up a virtual machine.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/data-centers`
+
+#### managed-apps_snapshots_virtual-machine
+
+Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one
+day after it is taken.
+
+Returns 404 when the virtual machine has no snapshot.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot`
+
+#### managed-apps_snapshots_take-virtual-machine
+
+Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later. The
+snapshot is kept for one day.
+
+**Taking a snapshot replaces the existing one**, which cannot be restored afterwards.
+
+Returns the snapshot action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot`
+
+#### managed-apps_snapshots_delete-virtual-machine
+
+Delete the snapshot of a Managed apps virtual machine. A deleted snapshot cannot be restored.
+
+Returns the delete action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `DELETE`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot`
+
+#### managed-apps_snapshots_restore-virtual-machine
+
+Restore the disk of a Managed apps virtual machine to its snapshot. **Every change made on the virtual
+machine since the snapshot was taken is lost** and cannot be recovered. The virtual machine restarts; the
+snapshot is kept.
+
+Returns the restore action. Follow it with its ID until it reaches `success` or `error`.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore`
 
 #### managed-apps_ssh-keys_list-on-virtual-machine
 

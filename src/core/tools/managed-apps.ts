@@ -717,6 +717,131 @@ const tools: OpenApiTool[] = [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_snapshots_virtual-machine",
+    "title": "Get virtual machine snapshot",
+    "annotations": {
+      "title": "Get virtual machine snapshot",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one\nday after it is taken.\n\nReturns 404 when the virtual machine has no snapshot.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_snapshots_take-virtual-machine",
+    "title": "Take virtual machine snapshot",
+    "annotations": {
+      "title": "Take virtual machine snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later. The\nsnapshot is kept for one day.\n\n**Taking a snapshot replaces the existing one**, which cannot be restored afterwards.\n\nReturns the snapshot action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_snapshots_delete-virtual-machine",
+    "title": "Delete virtual machine snapshot",
+    "annotations": {
+      "title": "Delete virtual machine snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Delete the snapshot of a Managed apps virtual machine. A deleted snapshot cannot be restored.\n\nReturns the delete action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_snapshots_restore-virtual-machine",
+    "title": "Restore virtual machine snapshot",
+    "annotations": {
+      "title": "Restore virtual machine snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Restore the disk of a Managed apps virtual machine to its snapshot. **Every change made on the virtual\nmachine since the snapshot was taken is lost** and cannot be recovered. The virtual machine restarts; the\nsnapshot is kept.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
     "name": "managed-apps_ssh-keys_list-on-virtual-machine",
     "title": "List SSH keys on virtual machine",
     "annotations": {
