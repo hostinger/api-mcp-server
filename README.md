@@ -3394,14 +3394,18 @@ consequences and explicitly confirms that they want to proceed.
 All website files, databases and related configuration will be removed.
 The hosting plan itself is kept, so a new website can be created on it afterwards.
 
-Supported websites: main and addon domain websites on web hosting plans, and
-Website Builder websites. Parked domains and subdomains cannot be deleted with
-this endpoint. The domain must be the exact website domain, not a preview
-domain or an alias.
+Supported websites: main and addon domain websites on web hosting plans,
+Website Builder websites, and Hostinger Horizons websites and other applications
+hosted on the application platform (`u4s`). Parked domains and subdomains cannot
+be deleted with this endpoint, and Agency Plan websites are deleted with the
+Agency Plan delete website endpoint. The domain must be the exact website domain,
+not a preview domain or an alias. For `u4s` applications any of the application's
+domains is accepted, and the whole application is deleted with all of its domains.
 
 Returns 404 when the domain does not exist or does not belong to the
 authenticated client. Returns 409 while the website is still being set up,
 or while its domain is being changed; retry after the `Retry-After` header.
+Returns 403 for a suspended application.
 
 Website removal is processed asynchronously and can take a few minutes to
 complete. The response returns before the removal finishes.
