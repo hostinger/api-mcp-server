@@ -62,7 +62,7 @@ const GetSkillRequestSchema = z.object({
 
 /**
  * MCP Server for Hostinger API
- * Generated from OpenAPI spec version 6.25.1
+ * Generated from OpenAPI spec version 6.25.2
  */
 class MCPServer {
   constructor({ name, version, tools, instructions, skills = [] }) {
@@ -1239,6 +1239,14 @@ class MCPServer {
     }
   }
 
+  hosting_deploy_gitQueued(domain, message, afterGitDeploymentUuid) {
+    const poll = 'Call hosting_get-deployment with this domain' + (afterGitDeploymentUuid === null ? '' : ' and afterGitDeploymentUuid ' + afterGitDeploymentUuid);
+    return {
+      type: 'static', domain, source: 'git', status: 'queued', autoDeploy: true, message, afterGitDeploymentUuid,
+      next: 'The deployment is queued and starts within a minute. ' + poll + ', pausing longer each time, until gitDeployment.state is completed or failed; a failed deployment comes back with its log. If none has started after 3 minutes, something went wrong: tell the user the deployment has not started instead of deploying again.',
+    };
+  }
+
   hosting_deploy_buildStarted(type, domain, source, build) {
     return {
       type,
@@ -1320,6 +1328,20 @@ class MCPServer {
     throw new Error("A Git deploy needs type ('static' or 'nodejs'): this site is not a Node.js site yet, and a repository's kind cannot be told without its files.");
   }
 
+  // Any failure but a 404 stops the deploy: a null here would let an old deployment pass for the new one.
+  async hosting_deploy_latestGitDeploymentUuid(username, domain) {
+    let listed = null;
+    try {
+      listed = await this.callOperation('hosting_git_list-auto-deployments', { username, domain, per_page: 1 });
+    } catch (error) {
+      if (!(error instanceof ApiExecutionError && error.status === 404)) {
+        throw error;
+      }
+    }
+    const latest = listed && Array.isArray(listed.data) ? listed.data[0] : undefined;
+    return latest && typeof latest.uuid === 'string' ? latest.uuid : null;
+  }
+
   async hosting_deploy_fromGit(website, domain, git, params) {
     const username = website.username;
     const type = this.hosting_deploy_gitType(website, params);
@@ -1341,12 +1363,13 @@ class MCPServer {
     const repo = await this.hosting_deploy_findRepository(git.repository, git.installationUuid);
 
     if (type === 'static') {
-      // Saving the settings deploys the branch now and again on every push.
+      const afterGitDeploymentUuid = await this.hosting_deploy_latestGitDeploymentUuid(username, domain);
+      // Saving the settings queues a deployment of the branch now and again on every push.
       const result = await this.callOperation('hosting_git_update-auto-deployment-settings', {
         username, domain, installation_uuid: repo.installationUuid, owner: repo.owner, repository: repo.repository, branch: git.branch, is_enabled: true,
         ...(directory !== '' ? { directory } : {}),
       });
-      return { type, domain, source: 'git', status: 'deployed', autoDeploy: true, message: result?.message };
+      return this.hosting_deploy_gitQueued(domain, result?.message, afterGitDeploymentUuid);
     }
 
     // Nothing is uploaded, so there is no archive to detect from: use the settings stored for the site.
@@ -1453,8 +1476,41 @@ class MCPServer {
     }
   }
 
+  // afterGitDeploymentUuid is the deployment hosting_deploy saw before saving, so it is never the new one.
+  async hosting_getDeployment_gitDeployment(target, afterGitDeploymentUuid) {
+    const listed = await this.hosting_getDeployment_orNull(this.callOperation('hosting_git_list-auto-deployments', { ...target, per_page: 1 }));
+    const deployment = listed && Array.isArray(listed.data) && listed.data.length > 0 ? listed.data[0] : null;
+    if (deployment === null || (afterGitDeploymentUuid !== undefined && deployment.uuid === afterGitDeploymentUuid)) {
+      return { gitDeployment: null, note: 'No Git auto-deployment has started yet. One starts within a minute after hosting_deploy or a push to the branch: call again, pausing longer each time. If none has started after 3 minutes, something went wrong: tell the user the deployment has not started instead of deploying again.' };
+    }
+    if (deployment.state !== 'failed') {
+      return { gitDeployment: deployment };
+    }
+    // The log endpoint allows 30 calls a minute: when it refuses, the deployment's state is still reported.
+    let gitDeploymentLogs;
+    try {
+      gitDeploymentLogs = await this.callOperation('hosting_git_auto-deployment-logs', { ...target, uuid: deployment.uuid });
+    } catch (error) {
+      gitDeploymentLogs = { error: this.formatToolError(error) };
+    }
+    return { gitDeployment: deployment, gitDeploymentLogs };
+  }
+
+  async hosting_getDeployment_withoutBuild(website, gitAutoDeployment, target, afterGitDeploymentUuid) {
+    if (gitAutoDeployment === null) {
+      return { note: 'No Node.js builds found for this website, and no Git auto-deployment is set up for a static site. Plugin and theme deploys finish before hosting_deploy returns, and a WordPress site import is ready a few minutes after it starts; a Node.js build appears here once one has been started.' };
+    }
+    // Node.js websites build on push and get no auto-deployments, even with Git settings stored.
+    if (website.website_type === 'nodejs') {
+      return { note: 'No Node.js builds found for this website yet. hosting_deploy or a push to the Git branch starts one, and it appears here once it has started.' };
+    }
+    return this.hosting_getDeployment_gitDeployment(target, afterGitDeploymentUuid);
+  }
+
   async handleHostingGetDeployment(params) {
     const { domain: requestedDomain, buildUuid, fromLine } = params;
+    // A first deploy returns afterGitDeploymentUuid: null, and an agent may pass it back as it is.
+    const afterGitDeploymentUuid = params.afterGitDeploymentUuid ?? undefined;
 
     if (!requestedDomain || typeof requestedDomain !== 'string') {
       throw new Error('domain is required and must be a string');
@@ -1465,9 +1521,13 @@ class MCPServer {
     if (fromLine !== undefined && (typeof fromLine !== 'number' || !Number.isInteger(fromLine) || fromLine < 0)) {
       throw new Error('fromLine must be a non-negative integer when provided');
     }
+    if (afterGitDeploymentUuid !== undefined && (typeof afterGitDeploymentUuid !== 'string' || afterGitDeploymentUuid === '')) {
+      throw new Error('afterGitDeploymentUuid must be a non-empty string when provided');
+    }
 
     // The lookup ignores case: from here on use the website's own spelling, so one site has one analysis cache key.
-    const { username, domain } = await this.findWebsite(requestedDomain);
+    const website = await this.findWebsite(requestedDomain);
+    const { username, domain } = website;
     const target = { username, domain };
 
     const gitSettings = await this.callOperation('hosting_git_auto-deployment-settings', target);
@@ -1488,7 +1548,7 @@ class MCPServer {
         build: null,
         buildSettings,
         gitAutoDeployment,
-        note: 'No Node.js builds found for this website. Static, PHP, plugin and theme deploys finish before hosting_deploy returns, and a WordPress site import is ready a few minutes after it starts; a Node.js build appears here once one has been started.',
+        ...(await this.hosting_getDeployment_withoutBuild(website, gitAutoDeployment, target, afterGitDeploymentUuid)),
       };
     }
 

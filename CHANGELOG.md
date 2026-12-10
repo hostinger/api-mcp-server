@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.21.0 — 2026-12-10
+
+### Operations
+
+- The execute tools no longer run 2 operations that `hosting_get-deployment` replaced: `hosting_git_list-auto-deployments`, `hosting_git_auto-deployment-logs`
+- Changed the description of `hosting_deploy`
+- Changed the description and input schema of `hosting_get-deployment`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/deploy-to-hosting/SKILL.md`, `skills/headless/VERSION`
+- Server instructions: `src/core/instructions.js`, `src/core/instructions.ts`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.20.2 — 2026-12-10
 
 ### Operations
