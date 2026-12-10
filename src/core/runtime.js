@@ -47,7 +47,7 @@ const GetSkillParamsSchema = z.object({ uri: z.unknown().optional() }).passthrou
 
 /**
  * MCP Server for Hostinger API
- * Generated from OpenAPI spec version 7.0.0
+ * Generated from OpenAPI spec version 8.0.0
  */
 class MCPServer {
   constructor({ name, version, tools, instructions, skills = [] }) {

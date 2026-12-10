@@ -1672,59 +1672,6 @@ const tools: OpenApiTool[] = [
     "group": "vps"
   },
   {
-    "name": "vps_virtual-machines_purchase",
-    "title": "Purchase new virtual machine",
-    "annotations": {
-      "title": "Purchase new virtual machine",
-      "readOnlyHint": false,
-      "destructiveHint": false
-    },
-    "description": "Purchase and setup a new virtual machine.\n\nIf virtual machine setup fails for any reason, login to\n[hPanel](https://hpanel.hostinger.com/) and complete the setup manually.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the virtual machine\nwas not set up. Login to\n[hPanel](https://hpanel.hostinger.com/) and complete the setup manually.\n\nUse this endpoint to create new VPS instances.",
-    "method": "POST",
-    "path": "/api/vps/v1/virtual-machines",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "item_id": {
-          "type": "string",
-          "description": "Catalog price item ID"
-        },
-        "payment_method_id": {
-          "type": "integer",
-          "description": "Payment method ID, default will be used if not provided"
-        },
-        "setup": {
-          "type": "string",
-          "description": "setup parameter"
-        },
-        "coupons": {
-          "type": "array",
-          "description": "Discount coupon codes",
-          "items": {
-            "type": "string",
-            "description": "coupons parameter"
-          }
-        }
-      },
-      "required": [
-        "item_id",
-        "setup"
-      ]
-    },
-    "security": [
-      {
-        "apiToken": []
-      }
-    ],
-    "group": "vps",
-    "bodyParameters": [
-      "item_id",
-      "payment_method_id",
-      "setup",
-      "coupons"
-    ]
-  },
-  {
     "name": "vps_monarx_scan-metrics",
     "title": "Get scan metrics",
     "annotations": {

@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (497 total)
+- `hostinger-api-mcp` — unified server over every operation (496 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -121,7 +121,7 @@ This package installs the following MCP server commands:
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 43 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
-- `hostinger-vps-mcp` — 67 operations for vps
+- `hostinger-vps-mcp` — 66 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
 
 Every binary exposes the same seven tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
@@ -5668,24 +5668,6 @@ Retrieve all available virtual machines.
 Use this endpoint to view available VPS instances.
 
 - **Method**: `GET`
-- **Path**: `/api/vps/v1/virtual-machines`
-
-#### vps_virtual-machines_purchase
-
-Purchase and setup a new virtual machine.
-
-If virtual machine setup fails for any reason, login to
-[hPanel](https://hpanel.hostinger.com/) and complete the setup manually.
-
-If no payment method is provided, your default payment method will be used automatically.
-
-If the response is `202 Accepted`, the payment is still being processed and the virtual machine
-was not set up. Login to
-[hPanel](https://hpanel.hostinger.com/) and complete the setup manually.
-
-Use this endpoint to create new VPS instances.
-
-- **Method**: `POST`
 - **Path**: `/api/vps/v1/virtual-machines`
 
 #### vps_monarx_scan-metrics
