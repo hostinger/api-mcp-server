@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (479 total)
+- `hostinger-api-mcp` — unified server over every operation (482 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -119,7 +119,7 @@ This package installs the following MCP server commands:
 - `hostinger-horizons-mcp` — 8 operations for horizons
 - `hostinger-hosting-mcp` — 68 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
-- `hostinger-managed-apps-mcp` — 26 operations for managed-apps
+- `hostinger-managed-apps-mcp` — 29 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 67 operations for vps
 - `hostinger-wordpress-mcp` — 41 operations for wordpress
@@ -3971,6 +3971,38 @@ Use this endpoint to choose a location before setting up a virtual machine.
 
 - **Method**: `GET`
 - **Path**: `/api/managed-apps/v1/data-centers`
+
+#### managed-apps_ssh-keys_list-on-virtual-machine
+
+Retrieve the SSH public keys that can log in as `root` on a Managed apps virtual machine, read from the virtual
+machine itself. Keys added by hand inside the virtual machine are listed too. The virtual machine must be
+running.
+
+- **Method**: `GET`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys`
+
+#### managed-apps_ssh-keys_add-to-virtual-machine
+
+Add SSH public keys to the `root` user of a Managed apps virtual machine, so their owners can log in with
+`ssh root@<IP address>`. Adding a key grants root access, right away. Adding a key that is already there
+replaces its comment. If any key is invalid, nothing is added. RSA and DSA keys are refused. The virtual
+machine must be running.
+
+Returns every SSH key on the virtual machine after the change.
+
+- **Method**: `POST`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys`
+
+#### managed-apps_ssh-keys_remove-from-virtual-machine
+
+Remove SSH public keys from the `root` user of a Managed apps virtual machine, so they can no longer log in. The
+change is immediate and cannot be undone; add the key again to restore access. Removing a key that is not there
+changes nothing. The virtual machine must be running.
+
+Returns every SSH key left on the virtual machine.
+
+- **Method**: `DELETE`
+- **Path**: `/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys`
 
 #### managed-apps_virtual-machines_get
 

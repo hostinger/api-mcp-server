@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.16.0 — 2026-12-10
+
+### Operations
+
+- Added `managed-apps_ssh-keys_list-on-virtual-machine` — List SSH keys on virtual machine
+- Added `managed-apps_ssh-keys_add-to-virtual-machine` — Add SSH keys to virtual machine
+- Added `managed-apps_ssh-keys_remove-from-virtual-machine` — Remove SSH keys from virtual machine
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.15.1 — 2026-12-10
 
 ### Also in this release

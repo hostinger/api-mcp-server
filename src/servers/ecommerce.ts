@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/ecommerce.js';
 
-startServer({ name: 'hostinger-ecommerce-mcp', version: '8.15.1', tools });
+startServer({ name: 'hostinger-ecommerce-mcp', version: '8.16.0', tools });

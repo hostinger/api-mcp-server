@@ -14690,6 +14690,121 @@ export default [
     "group": "managed-apps"
   },
   {
+    "name": "managed-apps_ssh-keys_list-on-virtual-machine",
+    "title": "List SSH keys on virtual machine",
+    "annotations": {
+      "title": "List SSH keys on virtual machine",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Retrieve the SSH public keys that can log in as `root` on a Managed apps virtual machine, read from the virtual\nmachine itself. Keys added by hand inside the virtual machine are listed too. The virtual machine must be\nrunning.",
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        }
+      },
+      "required": [
+        "virtualMachineId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps"
+  },
+  {
+    "name": "managed-apps_ssh-keys_add-to-virtual-machine",
+    "title": "Add SSH keys to virtual machine",
+    "annotations": {
+      "title": "Add SSH keys to virtual machine",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Add SSH public keys to the `root` user of a Managed apps virtual machine, so their owners can log in with\n`ssh root@<IP address>`. Adding a key grants root access, right away. Adding a key that is already there\nreplaces its comment. If any key is invalid, nothing is added. RSA and DSA keys are refused. The virtual\nmachine must be running.\n\nReturns every SSH key on the virtual machine after the change.",
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "keys": {
+          "type": "array",
+          "description": "SSH public key lines to add, each as in id_ed25519.pub: the type (ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384 or ecdsa-sha2-nistp521), the base64 key and an optional comment. Never a private key",
+          "items": {
+            "type": "string",
+            "description": "keys parameter"
+          }
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "keys"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "keys"
+    ]
+  },
+  {
+    "name": "managed-apps_ssh-keys_remove-from-virtual-machine",
+    "title": "Remove SSH keys from virtual machine",
+    "annotations": {
+      "title": "Remove SSH keys from virtual machine",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Remove SSH public keys from the `root` user of a Managed apps virtual machine, so they can no longer log in. The\nchange is immediate and cannot be undone; add the key again to restore access. Removing a key that is not there\nchanges nothing. The virtual machine must be running.\n\nReturns every SSH key left on the virtual machine.",
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "virtualMachineId": {
+          "type": "string",
+          "description": "Virtual machine ID"
+        },
+        "keys": {
+          "type": "array",
+          "description": "The `key` of each SSH key to remove, as the SSH key list returns it. Every line of that key on the virtual machine is removed, whatever its comment",
+          "items": {
+            "type": "string",
+            "description": "keys parameter"
+          }
+        }
+      },
+      "required": [
+        "virtualMachineId",
+        "keys"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "managed-apps",
+    "bodyParameters": [
+      "keys"
+    ]
+  },
+  {
     "name": "managed-apps_virtual-machines_get",
     "title": "Get virtual machine",
     "annotations": {

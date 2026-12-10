@@ -8523,6 +8523,64 @@ Use this endpoint to choose a location before setting up a virtual machine.
   };
 
   /**
+   * Retrieve the SSH public keys that can log in as `root` on a Managed apps virtual machine, read from the virtual
+machine itself. Keys added by hand inside the virtual machine are listed too. The virtual machine must be
+running.
+   */
+  "managed-apps_ssh-keys_list-on-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Add SSH public keys to the `root` user of a Managed apps virtual machine, so their owners can log in with
+`ssh root@<IP address>`. Adding a key grants root access, right away. Adding a key that is already there
+replaces its comment. If any key is invalid, nothing is added. RSA and DSA keys are refused. The virtual
+machine must be running.
+
+Returns every SSH key on the virtual machine after the change.
+   */
+  "managed-apps_ssh-keys_add-to-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * SSH public key lines to add, each as in id_ed25519.pub: the type (ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384 or ecdsa-sha2-nistp521), the base64 key and an optional comment. Never a private key
+       */
+      keys: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Remove SSH public keys from the `root` user of a Managed apps virtual machine, so they can no longer log in. The
+change is immediate and cannot be undone; add the key again to restore access. Removing a key that is not there
+changes nothing. The virtual machine must be running.
+
+Returns every SSH key left on the virtual machine.
+   */
+  "managed-apps_ssh-keys_remove-from-virtual-machine": {
+    params: {
+      /**
+       * Virtual machine ID
+       */
+      virtualMachineId: string;
+      /**
+       * The `key` of each SSH key to remove, as the SSH key list returns it. Every line of that key on the virtual machine is removed, whatever its comment
+       */
+      keys: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.
 
 Use this endpoint to follow the virtual machine `state` and `action_lock`.
