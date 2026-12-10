@@ -4,6 +4,16 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.16.1 — 2026-12-10
+
+### Operations
+
+- Updated the input schema of 213 tools (of 527)
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v8.16.0 — 2026-12-10
 
 ### Operations

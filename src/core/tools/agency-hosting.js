@@ -263,7 +263,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "website_uuids": {
           "type": "array",
@@ -447,7 +448,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": []
@@ -552,6 +554,7 @@ export default [
         "extensions": {
           "type": "array",
           "description": "Extension names, exactly as returned by the extensions endpoint.",
+          "maxItems": 500,
           "items": {
             "type": "string",
             "description": "extensions parameter"
@@ -625,6 +628,7 @@ export default [
         "options": {
           "type": "array",
           "description": "Option names and values. Each name must be one of the options returned by the options endpoint, and each value must satisfy that option's allowed_values when it declares them.",
+          "maxItems": 500,
           "items": {
             "type": "object",
             "description": "options parameter",
@@ -783,7 +787,8 @@ export default [
         },
         "flavor": {
           "type": "string",
-          "description": "Setup flavor: a specific WordPress version in the format `wp-<major>.<minor>` or `wp-<major>.<minor>.<patch>` (e.g. `wp-6.8.2`), or `php-fpm` for a plain PHP stack. Generic versions like `wp-latest` are not allowed."
+          "description": "Setup flavor: a specific WordPress version in the format `wp-<major>.<minor>` or `wp-<major>.<minor>.<patch>` (e.g. `wp-6.8.2`), or `php-fpm` for a plain PHP stack. Generic versions like `wp-latest` are not allowed.",
+          "pattern": "^(wp-[0-9]+(\\.[0-9]+){1,2}|php-fpm)$"
         },
         "settings": {
           "type": "object",
@@ -903,7 +908,8 @@ export default [
         },
         "setup_uuid": {
           "type": "string",
-          "description": "Website setup UUID"
+          "description": "Website setup UUID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -1152,7 +1158,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1231,7 +1238,8 @@ export default [
         },
         "uuid": {
           "type": "string",
-          "description": "Unique identifier of the cron job as returned by the list cron jobs endpoint."
+          "description": "Unique identifier of the cron job as returned by the list cron jobs endpoint.",
+          "format": "uuid"
         }
       },
       "required": [
@@ -1270,7 +1278,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1304,15 +1313,22 @@ export default [
         },
         "database_name": {
           "type": "string",
-          "description": "Database name to create (alphanumeric characters)."
+          "description": "Database name to create (alphanumeric characters).",
+          "minLength": 3,
+          "maxLength": 30
         },
         "database_user": {
           "type": "string",
-          "description": "Database username to create alongside the database (alphanumeric characters)."
+          "description": "Database username to create alongside the database (alphanumeric characters).",
+          "minLength": 3,
+          "maxLength": 12
         },
         "password": {
           "type": "string",
-          "description": "Password for the database user (requires mixed case, letters, and numbers)."
+          "description": "Password for the database user (requires mixed case, letters, and numbers).",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
@@ -1394,15 +1410,22 @@ export default [
         },
         "database_user": {
           "type": "string",
-          "description": "Database username to create (alphanumeric and underscores)."
+          "description": "Database username to create (alphanumeric and underscores).",
+          "minLength": 3,
+          "maxLength": 12
         },
         "password": {
           "type": "string",
-          "description": "Password for the database user (requires mixed case, letters, and numbers)."
+          "description": "Password for the database user (requires mixed case, letters, and numbers).",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         },
         "host": {
           "type": "string",
-          "description": "Host the user connects from (IPv4, IPv6, % wildcard, or localhost). Defaults to localhost."
+          "description": "Host the user connects from (IPv4, IPv6, % wildcard, or localhost). Defaults to localhost.",
+          "minLength": 1,
+          "maxLength": 40
         }
       },
       "required": [
@@ -1546,7 +1569,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "order_ids": {
           "type": "array",

@@ -99,11 +99,13 @@ const tools: OpenApiTool[] = [
         },
         "tool": {
           "type": "string",
-          "description": "Name of the Hostinger tool the feedback is about, if it is about one"
+          "description": "Name of the Hostinger tool the feedback is about, if it is about one",
+          "maxLength": 255
         },
         "message": {
           "type": "string",
-          "description": "The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data."
+          "description": "The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data.",
+          "maxLength": 2000
         }
       },
       "required": [

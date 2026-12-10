@@ -147,7 +147,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -256,15 +257,18 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "Name the campaign is listed under. Not shown to the recipients."
+          "description": "Name the campaign is listed under. Not shown to the recipients.",
+          "maxLength": 255
         },
         "subject": {
           "type": "string",
-          "description": "Subject line of the email."
+          "description": "Subject line of the email.",
+          "maxLength": 255
         },
         "sender_name": {
           "type": "string",
-          "description": "From name shown to the recipients."
+          "description": "From name shown to the recipients.",
+          "maxLength": 50
         },
         "sender_email": {
           "type": "string",
@@ -283,7 +287,8 @@ const tools: OpenApiTool[] = [
           "description": "Segments to target. Replaces the segments currently targeted.",
           "items": {
             "type": "string",
-            "description": "segment_uuids parameter"
+            "description": "segment_uuids parameter",
+            "format": "uuid"
           }
         },
         "excluded_segment_uuids": {
@@ -291,7 +296,8 @@ const tools: OpenApiTool[] = [
           "description": "Segments to leave out. Only allowed together with `all_contacts: true`.",
           "items": {
             "type": "string",
-            "description": "excluded_segment_uuids parameter"
+            "description": "excluded_segment_uuids parameter",
+            "format": "uuid"
           }
         },
         "metadata": {
@@ -300,11 +306,13 @@ const tools: OpenApiTool[] = [
           "properties": {
             "preheader": {
               "type": "string",
-              "description": "Preview text shown after the subject line in the inbox."
+              "description": "Preview text shown after the subject line in the inbox.",
+              "maxLength": 255
             },
             "source": {
               "type": "string",
-              "description": "Where the campaign was created from."
+              "description": "Where the campaign was created from.",
+              "maxLength": 255
             }
           }
         }
@@ -384,7 +392,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -418,7 +427,8 @@ const tools: OpenApiTool[] = [
         },
         "sender_name": {
           "type": "string",
-          "description": "From name shown to the recipients."
+          "description": "From name shown to the recipients.",
+          "maxLength": 50
         },
         "sender_email": {
           "type": "string",
@@ -442,11 +452,13 @@ const tools: OpenApiTool[] = [
           "properties": {
             "preheader": {
               "type": "string",
-              "description": "Preview text shown after the subject line in the inbox."
+              "description": "Preview text shown after the subject line in the inbox.",
+              "maxLength": 255
             },
             "source": {
               "type": "string",
-              "description": "Where the campaign was created from."
+              "description": "Where the campaign was created from.",
+              "maxLength": 255
             }
           }
         }
@@ -559,7 +571,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "uuid": {
           "type": "string",
-          "description": "UUID of the contact to delete"
+          "description": "UUID of the contact to delete",
+          "format": "uuid"
         }
       },
       "required": [
@@ -594,7 +607,8 @@ const tools: OpenApiTool[] = [
         },
         "fieldUuid": {
           "type": "string",
-          "description": "Contact field uuid parameter"
+          "description": "Contact field uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -630,15 +644,18 @@ const tools: OpenApiTool[] = [
         },
         "fieldUuid": {
           "type": "string",
-          "description": "Contact field uuid parameter"
+          "description": "Contact field uuid parameter",
+          "format": "uuid"
         },
         "label": {
           "type": "string",
-          "description": "label parameter"
+          "description": "label parameter",
+          "maxLength": 255
         },
         "options": {
           "type": "array",
           "description": "Replaces the option set when provided. Entries carrying a uuid are kept and relabelled, entries without one are created, and any existing option missing from the list is deleted along with the values contacts hold for it.",
+          "maxItems": 100,
           "items": {
             "type": "object",
             "description": "options parameter",
@@ -649,7 +666,8 @@ const tools: OpenApiTool[] = [
               },
               "label": {
                 "type": "string",
-                "description": "label parameter"
+                "description": "label parameter",
+                "maxLength": 255
               }
             },
             "required": [
@@ -736,14 +754,18 @@ const tools: OpenApiTool[] = [
         },
         "label": {
           "type": "string",
-          "description": "label parameter"
+          "description": "label parameter",
+          "maxLength": 255
         },
         "options": {
           "type": "array",
           "description": "Required for single_choice and multi_choice, ignored for the scalar types. Labels must be unique regardless of casing.",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
-            "description": "options parameter"
+            "description": "options parameter",
+            "maxLength": 255
           }
         }
       },
@@ -858,11 +880,13 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
         },
         "note": {
           "type": "string",
-          "description": "note parameter"
+          "description": "note parameter",
+          "maxLength": 75
         },
         "tag_uuids": {
           "type": "array",
@@ -942,7 +966,8 @@ const tools: OpenApiTool[] = [
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -978,7 +1003,8 @@ const tools: OpenApiTool[] = [
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -1014,7 +1040,8 @@ const tools: OpenApiTool[] = [
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         },
         "email": {
           "type": "string",
@@ -1030,7 +1057,8 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
         },
         "subscription_status": {
           "type": "string",
@@ -1044,7 +1072,8 @@ const tools: OpenApiTool[] = [
         },
         "note": {
           "type": "string",
-          "description": "note parameter"
+          "description": "note parameter",
+          "maxLength": 75
         },
         "fields": {
           "type": "array",
@@ -1118,6 +1147,8 @@ const tools: OpenApiTool[] = [
         "contacts": {
           "type": "array",
           "description": "contacts parameter",
+          "minItems": 1,
+          "maxItems": 1000,
           "items": {
             "type": "object",
             "description": "contacts parameter",
@@ -1136,7 +1167,8 @@ const tools: OpenApiTool[] = [
               },
               "phone": {
                 "type": "string",
-                "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+                "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                "maxLength": 20
               },
               "fields": {
                 "type": "array",
@@ -1183,7 +1215,8 @@ const tools: OpenApiTool[] = [
         },
         "note": {
           "type": "string",
-          "description": "Note applied to every created contact"
+          "description": "Note applied to every created contact",
+          "maxLength": 75
         }
       },
       "required": [
@@ -1233,11 +1266,13 @@ const tools: OpenApiTool[] = [
         },
         "tag_uuid": {
           "type": "string",
-          "description": "Filter contacts by tag UUID"
+          "description": "Filter contacts by tag UUID",
+          "format": "uuid"
         },
         "search": {
           "type": "string",
-          "description": "Search contacts by email"
+          "description": "Search contacts by email",
+          "maxLength": 255
         },
         "page": {
           "type": "integer",
@@ -1245,7 +1280,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1291,11 +1327,13 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
         },
         "note": {
           "type": "string",
-          "description": "note parameter"
+          "description": "note parameter",
+          "maxLength": 75
         },
         "tag_uuids": {
           "type": "array",
@@ -1400,6 +1438,8 @@ const tools: OpenApiTool[] = [
         "conditions": {
           "type": "array",
           "description": "conditions parameter",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -1559,7 +1599,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1634,11 +1675,14 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         },
         "conditions": {
           "type": "array",
           "description": "Replaces the existing conditions entirely. Omit to keep the current ones.",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -1805,6 +1849,8 @@ const tools: OpenApiTool[] = [
         "conditions": {
           "type": "array",
           "description": "Conditions a contact must satisfy to appear in the preview",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -1871,7 +1917,9 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "minimum": 1,
+          "maximum": 100
         },
         "search": {
           "type": "string",
@@ -1951,7 +1999,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1985,11 +2034,14 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         },
         "conditions": {
           "type": "array",
           "description": "Conditions a contact must satisfy to fall into the segment",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -2094,7 +2146,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -2158,11 +2211,13 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2199,11 +2254,13 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2239,7 +2296,8 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contact_uuids": {
           "type": "array",
@@ -2291,7 +2349,8 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contact_uuids": {
           "type": "array",
@@ -2343,7 +2402,8 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2379,11 +2439,13 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "value": {
           "type": "string",
-          "description": "New tag name"
+          "description": "New tag name",
+          "maxLength": 255
         }
       },
       "required": [
@@ -2453,9 +2515,12 @@ const tools: OpenApiTool[] = [
         "names": {
           "type": "array",
           "description": "names parameter",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
-            "description": "names parameter"
+            "description": "names parameter",
+            "maxLength": 255
           }
         }
       },
@@ -2570,7 +2635,9 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Form name. Letters, digits, spaces and - . ' _ only."
+          "description": "Form name. Letters, digits, spaces and - . ' _ only.",
+          "pattern": "^[\\p{L}\\p{M}\\p{N}\\s\\-.'_]+$",
+          "maxLength": 255
         },
         "status": {
           "type": "string",
@@ -2657,7 +2724,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "status": {
           "type": "string",
@@ -2708,7 +2776,9 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Form name. Letters, digits, spaces and - . ' _ only."
+          "description": "Form name. Letters, digits, spaces and - . ' _ only.",
+          "pattern": "^[\\p{L}\\p{M}\\p{N}\\s\\-.'_]+$",
+          "maxLength": 255
         }
       },
       "required": [
@@ -2751,6 +2821,7 @@ const tools: OpenApiTool[] = [
         "tag_uuids": {
           "type": "array",
           "description": "tag_uuids parameter",
+          "minItems": 1,
           "items": {
             "type": "string",
             "description": "tag_uuids parameter"
@@ -2900,11 +2971,13 @@ const tools: OpenApiTool[] = [
       "properties": {
         "resource_id": {
           "type": "integer",
-          "description": "Resource ID of the plan, as returned by the list profiles endpoint."
+          "description": "Resource ID of the plan, as returned by the list profiles endpoint.",
+          "minimum": 1
         },
         "name": {
           "type": "string",
-          "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain."
+          "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -2972,7 +3045,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3011,7 +3085,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3170,19 +3245,23 @@ const tools: OpenApiTool[] = [
         },
         "brand_name": {
           "type": "string",
-          "description": "brand_name parameter"
+          "description": "brand_name parameter",
+          "maxLength": 50
         },
         "website_url": {
           "type": "string",
-          "description": "website_url parameter"
+          "description": "website_url parameter",
+          "maxLength": 2048
         },
         "business_address": {
           "type": "string",
-          "description": "business_address parameter"
+          "description": "business_address parameter",
+          "maxLength": 120
         },
         "privacy_policy_url": {
           "type": "string",
-          "description": "privacy_policy_url parameter"
+          "description": "privacy_policy_url parameter",
+          "maxLength": 2048
         },
         "accent_color": {
           "type": "string",
@@ -3210,26 +3289,32 @@ const tools: OpenApiTool[] = [
         },
         "button_corners": {
           "type": "integer",
-          "description": "button_corners parameter"
+          "description": "button_corners parameter",
+          "minimum": 0,
+          "maximum": 100
         },
         "font_family": {
           "type": "string",
-          "description": "font_family parameter"
+          "description": "font_family parameter",
+          "maxLength": 100
         },
         "heading_font_family": {
           "type": "string",
-          "description": "heading_font_family parameter"
+          "description": "heading_font_family parameter",
+          "maxLength": 100
         },
         "logo_url": {
           "type": "string",
-          "description": "Public image URL. Logo uploads are not supported."
+          "description": "Public image URL. Logo uploads are not supported.",
+          "maxLength": 2048
         },
         "social_links": {
           "type": "array",
           "description": "social_links parameter",
           "items": {
             "type": "string",
-            "description": "social_links parameter"
+            "description": "social_links parameter",
+            "maxLength": 2048
           }
         },
         "socials": {
@@ -3239,14 +3324,16 @@ const tools: OpenApiTool[] = [
         },
         "about": {
           "type": "string",
-          "description": "about parameter"
+          "description": "about parameter",
+          "maxLength": 1000
         },
         "keywords": {
           "type": "array",
           "description": "keywords parameter",
           "items": {
             "type": "string",
-            "description": "keywords parameter"
+            "description": "keywords parameter",
+            "maxLength": 100
           }
         },
         "topics": {
@@ -3254,7 +3341,8 @@ const tools: OpenApiTool[] = [
           "description": "topics parameter",
           "items": {
             "type": "string",
-            "description": "topics parameter"
+            "description": "topics parameter",
+            "maxLength": 100
           }
         },
         "selling_points": {
@@ -3262,16 +3350,19 @@ const tools: OpenApiTool[] = [
           "description": "selling_points parameter",
           "items": {
             "type": "string",
-            "description": "selling_points parameter"
+            "description": "selling_points parameter",
+            "maxLength": 255
           }
         },
         "sender_name": {
           "type": "string",
-          "description": "Default sender name. Letters, numbers and spaces only."
+          "description": "Default sender name. Letters, numbers and spaces only.",
+          "maxLength": 50
         },
         "sender_email": {
           "type": "string",
-          "description": "Part of the default sender address before the `@`, for example `hello`. Never send a\nfull address: Reach adds the profile's connected sending domain itself."
+          "description": "Part of the default sender address before the `@`, for example `hello`. Never send a\nfull address: Reach adds the profile's connected sending domain itself.",
+          "maxLength": 64
         }
       },
       "required": [
@@ -3330,7 +3421,8 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3368,7 +3460,8 @@ const tools: OpenApiTool[] = [
         },
         "storeId": {
           "type": "string",
-          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list"
+          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3404,7 +3497,8 @@ const tools: OpenApiTool[] = [
         },
         "storeId": {
           "type": "string",
-          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list"
+          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3503,7 +3597,8 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "Name the template is listed under. Not shown to the recipients."
+          "description": "Name the template is listed under. Not shown to the recipients.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3607,7 +3702,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3646,7 +3742,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -3685,7 +3782,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [

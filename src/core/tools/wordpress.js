@@ -71,11 +71,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "prompt": {
           "type": "string",
-          "description": "What the image should show. For the logo type, the wordmark and mark to render."
+          "description": "What the image should show. For the logo type, the wordmark and mark to render.",
+          "minLength": 3,
+          "maxLength": 2500
         },
         "image_type": {
           "type": "string",
@@ -91,23 +94,31 @@ export default [
         },
         "num_of_images": {
           "type": "integer",
-          "description": "How many images to generate"
+          "description": "How many images to generate",
+          "minimum": 1,
+          "maximum": 10
         },
         "width": {
           "type": "integer",
-          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "height": {
           "type": "integer",
-          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "style": {
           "type": "string",
-          "description": "Style tokens appended to photographic prompts. Ignored for the logo type."
+          "description": "Style tokens appended to photographic prompts. Ignored for the logo type.",
+          "maxLength": 500
         },
         "color_guidance": {
           "type": "string",
-          "description": "Colour direction for the logo type only. It is not rendered as text."
+          "description": "Colour direction for the logo type only. It is not rendered as text.",
+          "maxLength": 500
         }
       },
       "required": [
@@ -153,11 +164,13 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "generation_id": {
           "type": "string",
-          "description": "Generation ID returned when the generation was started"
+          "description": "Generation ID returned when the generation was started",
+          "format": "uuid"
         },
         "type": {
           "type": "string",
@@ -202,7 +215,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "option": {
           "type": "string",
@@ -246,7 +260,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "option": {
           "type": "string",
@@ -300,6 +315,8 @@ export default [
         "software_ids": {
           "type": "array",
           "description": "WordPress installation (software) identifiers to validate.",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
             "description": "Software identifier"
@@ -478,7 +495,8 @@ export default [
             },
             "password": {
               "type": "string",
-              "description": "password parameter"
+              "description": "password parameter",
+              "format": "password"
             }
           },
           "required": [
@@ -497,7 +515,8 @@ export default [
             },
             "password": {
               "type": "string",
-              "description": "Password for a new database. Random when omitted or null. Ignored when the named database already exists."
+              "description": "Password for a new database. Random when omitted or null. Ignored when the named database already exists.",
+              "format": "password"
             }
           }
         }
@@ -589,7 +608,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -624,7 +644,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -659,7 +680,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -694,7 +716,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "minor": {
           "type": "boolean",
@@ -741,7 +764,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -776,7 +800,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -811,7 +836,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -846,7 +872,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -882,7 +909,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "enabled": {
           "type": "boolean",
@@ -925,7 +953,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -960,11 +989,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugin": {
           "type": "string",
-          "description": "Slug of the installed plugin to deactivate."
+          "description": "Slug of the installed plugin to deactivate.",
+          "minLength": 1,
+          "maxLength": 255
         }
       },
       "required": [
@@ -1003,7 +1035,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -1038,7 +1071,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "category": {
           "type": "string",
@@ -1076,7 +1110,8 @@ export default [
       "properties": {
         "search": {
           "type": "string",
-          "description": "Search term to match against plugin names. Minimum 3 characters."
+          "description": "Search term to match against plugin names. Minimum 3 characters.",
+          "minLength": 3
         }
       },
       "required": [
@@ -1166,11 +1201,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugins": {
           "type": "array",
           "description": "Slugs of the installed plugins to update to their latest version.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Plugin slug"
@@ -1213,11 +1251,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "theme": {
           "type": "string",
-          "description": "Slug of the installed theme to activate."
+          "description": "Slug of the installed theme to activate.",
+          "minLength": 1,
+          "maxLength": 50
         }
       },
       "required": [
@@ -1256,19 +1297,26 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "theme": {
           "type": "string",
-          "description": "Slug of the theme to install. Hostinger theme slugs (hostinger-blog, hostinger-affiliate-theme, hostinger-ai-theme) trigger the custom installer and forward the optional palette/layout/font fields; any other WordPress theme slug uses the standard installer and ignores those fields."
+          "description": "Slug of the theme to install. Hostinger theme slugs (hostinger-blog, hostinger-affiliate-theme, hostinger-ai-theme) trigger the custom installer and forward the optional palette/layout/font fields; any other WordPress theme slug uses the standard installer and ignores those fields.",
+          "minLength": 1,
+          "maxLength": 50
         },
         "palette": {
           "type": "string",
-          "description": "Palette identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted."
+          "description": "Palette identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted.",
+          "minLength": 1,
+          "maxLength": 50
         },
         "layout": {
           "type": "string",
-          "description": "Layout identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted."
+          "description": "Layout identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted.",
+          "minLength": 1,
+          "maxLength": 50
         },
         "font": {
           "type": "string",
@@ -1322,7 +1370,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -1389,11 +1438,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "themes": {
           "type": "array",
           "description": "Slugs of the installed themes to update to their latest version.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Theme slug"
@@ -1437,7 +1489,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "delete_files": {
           "type": "boolean",
@@ -1485,7 +1538,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "enabled": {
           "type": "boolean",
@@ -1528,11 +1582,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugin": {
           "type": "string",
-          "description": "Slug of the installed plugin to activate."
+          "description": "Slug of the installed plugin to activate.",
+          "minLength": 1,
+          "maxLength": 255
         }
       },
       "required": [
@@ -1620,11 +1677,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugins": {
           "type": "array",
           "description": "Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Plugin slug"
@@ -1667,11 +1727,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugins": {
           "type": "array",
           "description": "Slugs of the installed plugins to uninstall.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Plugin slug"
@@ -1714,7 +1777,8 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "slug": {
           "type": "string",
@@ -1818,11 +1882,14 @@ export default [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "themes": {
           "type": "array",
           "description": "Slugs of the installed themes to uninstall.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Theme slug"

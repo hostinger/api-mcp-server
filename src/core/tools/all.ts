@@ -899,6 +899,7 @@ const tools: OpenApiTool[] = [
         "blocked_models": {
           "type": "array",
           "description": "Model codes this key cannot call, from the AI Router model catalog. Replaces the current list; `null` clears it",
+          "maxItems": 256,
           "items": {
             "type": "string",
             "description": "blocked_models parameter"
@@ -906,7 +907,8 @@ const tools: OpenApiTool[] = [
         },
         "expires_at": {
           "type": "string",
-          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires"
+          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+          "format": "date-time"
         },
         "is_default": {
           "type": "boolean",
@@ -975,7 +977,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "name": {
           "type": "string",
-          "description": "API key name"
+          "description": "API key name",
+          "maxLength": 255
         },
         "budget_daily": {
           "type": "number",
@@ -988,6 +991,7 @@ const tools: OpenApiTool[] = [
         "blocked_models": {
           "type": "array",
           "description": "Model codes this key cannot call, from the AI Router model catalog",
+          "maxItems": 256,
           "items": {
             "type": "string",
             "description": "blocked_models parameter"
@@ -995,7 +999,8 @@ const tools: OpenApiTool[] = [
         },
         "expires_at": {
           "type": "string",
-          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires"
+          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+          "format": "date-time"
         },
         "is_strict_parameter_mode": {
           "type": "boolean",
@@ -1310,7 +1315,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "website_uuids": {
           "type": "array",
@@ -1494,7 +1500,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": []
@@ -1599,6 +1606,7 @@ const tools: OpenApiTool[] = [
         "extensions": {
           "type": "array",
           "description": "Extension names, exactly as returned by the extensions endpoint.",
+          "maxItems": 500,
           "items": {
             "type": "string",
             "description": "extensions parameter"
@@ -1672,6 +1680,7 @@ const tools: OpenApiTool[] = [
         "options": {
           "type": "array",
           "description": "Option names and values. Each name must be one of the options returned by the options endpoint, and each value must satisfy that option's allowed_values when it declares them.",
+          "maxItems": 500,
           "items": {
             "type": "object",
             "description": "options parameter",
@@ -1830,7 +1839,8 @@ const tools: OpenApiTool[] = [
         },
         "flavor": {
           "type": "string",
-          "description": "Setup flavor: a specific WordPress version in the format `wp-<major>.<minor>` or `wp-<major>.<minor>.<patch>` (e.g. `wp-6.8.2`), or `php-fpm` for a plain PHP stack. Generic versions like `wp-latest` are not allowed."
+          "description": "Setup flavor: a specific WordPress version in the format `wp-<major>.<minor>` or `wp-<major>.<minor>.<patch>` (e.g. `wp-6.8.2`), or `php-fpm` for a plain PHP stack. Generic versions like `wp-latest` are not allowed.",
+          "pattern": "^(wp-[0-9]+(\\.[0-9]+){1,2}|php-fpm)$"
         },
         "settings": {
           "type": "object",
@@ -1950,7 +1960,8 @@ const tools: OpenApiTool[] = [
         },
         "setup_uuid": {
           "type": "string",
-          "description": "Website setup UUID"
+          "description": "Website setup UUID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2199,7 +2210,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -2278,7 +2290,8 @@ const tools: OpenApiTool[] = [
         },
         "uuid": {
           "type": "string",
-          "description": "Unique identifier of the cron job as returned by the list cron jobs endpoint."
+          "description": "Unique identifier of the cron job as returned by the list cron jobs endpoint.",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2317,7 +2330,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -2351,15 +2365,22 @@ const tools: OpenApiTool[] = [
         },
         "database_name": {
           "type": "string",
-          "description": "Database name to create (alphanumeric characters)."
+          "description": "Database name to create (alphanumeric characters).",
+          "minLength": 3,
+          "maxLength": 30
         },
         "database_user": {
           "type": "string",
-          "description": "Database username to create alongside the database (alphanumeric characters)."
+          "description": "Database username to create alongside the database (alphanumeric characters).",
+          "minLength": 3,
+          "maxLength": 12
         },
         "password": {
           "type": "string",
-          "description": "Password for the database user (requires mixed case, letters, and numbers)."
+          "description": "Password for the database user (requires mixed case, letters, and numbers).",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
@@ -2441,15 +2462,22 @@ const tools: OpenApiTool[] = [
         },
         "database_user": {
           "type": "string",
-          "description": "Database username to create (alphanumeric and underscores)."
+          "description": "Database username to create (alphanumeric and underscores).",
+          "minLength": 3,
+          "maxLength": 12
         },
         "password": {
           "type": "string",
-          "description": "Password for the database user (requires mixed case, letters, and numbers)."
+          "description": "Password for the database user (requires mixed case, letters, and numbers).",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         },
         "host": {
           "type": "string",
-          "description": "Host the user connects from (IPv4, IPv6, % wildcard, or localhost). Defaults to localhost."
+          "description": "Host the user connects from (IPv4, IPv6, % wildcard, or localhost). Defaults to localhost.",
+          "minLength": 1,
+          "maxLength": 40
         }
       },
       "required": [
@@ -2593,7 +2621,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "order_ids": {
           "type": "array",
@@ -3747,7 +3776,9 @@ const tools: OpenApiTool[] = [
       "properties": {
         "description": {
           "type": "string",
-          "description": "Free-text description of the project the domain is needed for"
+          "description": "Free-text description of the project the domain is needed for",
+          "minLength": 2,
+          "maxLength": 1000
         },
         "limit": {
           "type": "integer",
@@ -3786,7 +3817,9 @@ const tools: OpenApiTool[] = [
       "properties": {
         "domain": {
           "type": "string",
-          "description": "Domain name to base the suggestions on"
+          "description": "Domain name to base the suggestions on",
+          "minLength": 1,
+          "maxLength": 255
         },
         "limit": {
           "type": "integer",
@@ -3909,11 +3942,15 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Folder name, unique within the account"
+          "description": "Folder name, unique within the account",
+          "minLength": 1,
+          "maxLength": 60
         },
         "sort_order": {
           "type": "integer",
-          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last."
+          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.",
+          "minimum": 0,
+          "maximum": 255
         }
       },
       "required": [
@@ -3952,6 +3989,8 @@ const tools: OpenApiTool[] = [
         "domains": {
           "type": "array",
           "description": "Domain names",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
             "description": "domains parameter"
@@ -3995,6 +4034,8 @@ const tools: OpenApiTool[] = [
         "domains": {
           "type": "array",
           "description": "Domain names",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
             "description": "domains parameter"
@@ -4055,11 +4096,15 @@ const tools: OpenApiTool[] = [
       "properties": {
         "name": {
           "type": "string",
-          "description": "Folder name, unique within the account"
+          "description": "Folder name, unique within the account",
+          "minLength": 1,
+          "maxLength": 60
         },
         "sort_order": {
           "type": "integer",
-          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.\nDefaults to the end of the list."
+          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.\nDefaults to the end of the list.",
+          "minimum": 0,
+          "maximum": 255
         }
       },
       "required": [
@@ -5278,6 +5323,7 @@ const tools: OpenApiTool[] = [
         "change_for": {
           "type": "array",
           "description": "Contact roles to repoint to the new WHOIS profile",
+          "maxItems": 4,
           "items": {
             "type": "string",
             "description": "change_for parameter",
@@ -5617,11 +5663,15 @@ const tools: OpenApiTool[] = [
         },
         "code": {
           "type": "string",
-          "description": "The discount code customers enter at checkout."
+          "description": "The discount code customers enter at checkout.",
+          "minLength": 1,
+          "maxLength": 255
         },
         "name": {
           "type": "string",
-          "description": "A human-friendly discount name."
+          "description": "A human-friendly discount name.",
+          "minLength": 1,
+          "maxLength": 255
         },
         "type": {
           "type": "string",
@@ -5634,7 +5684,8 @@ const tools: OpenApiTool[] = [
         },
         "value": {
           "type": "integer",
-          "description": "For percentage discounts a whole number 1-100; for fixed discounts an amount in the smallest currency unit (e.g. $10 is 1000). Ignored for free_shipping."
+          "description": "For percentage discounts a whole number 1-100; for fixed discounts an amount in the smallest currency unit (e.g. $10 is 1000). Ignored for free_shipping.",
+          "minimum": 0
         },
         "allocation": {
           "type": "string",
@@ -5646,19 +5697,23 @@ const tools: OpenApiTool[] = [
         },
         "starts_at": {
           "type": "string",
-          "description": "When the discount becomes active. A bare date (2026-11-27) anchors to time_zone. Defaults to now when omitted."
+          "description": "When the discount becomes active. A bare date (2026-11-27) anchors to time_zone. Defaults to now when omitted.",
+          "format": "date-time"
         },
         "ends_at": {
           "type": "string",
-          "description": "When the discount expires. A bare date runs to the end of that day in time_zone. Never expires when omitted."
+          "description": "When the discount expires. A bare date runs to the end of that day in time_zone. Never expires when omitted.",
+          "format": "date-time"
         },
         "usage_limit": {
           "type": "integer",
-          "description": "Maximum number of times the discount can be redeemed."
+          "description": "Maximum number of times the discount can be redeemed.",
+          "minimum": 1
         },
         "min_cart_value": {
           "type": "integer",
-          "description": "Minimum cart value in the smallest currency unit required for the discount to apply."
+          "description": "Minimum cart value in the smallest currency unit required for the discount to apply.",
+          "minimum": 1
         },
         "time_zone": {
           "type": "string",
@@ -5791,7 +5846,8 @@ const tools: OpenApiTool[] = [
               },
               "quantity": {
                 "type": "integer",
-                "description": "Quantity of the line item to fulfil."
+                "description": "Quantity of the line item to fulfil.",
+                "minimum": 1
               }
             },
             "required": [
@@ -5802,11 +5858,13 @@ const tools: OpenApiTool[] = [
         },
         "tracking_number": {
           "type": "string",
-          "description": "Carrier tracking number for the shipment."
+          "description": "Carrier tracking number for the shipment.",
+          "maxLength": 255
         },
         "tracking_url": {
           "type": "string",
-          "description": "Public tracking URL for the shipment. Requires tracking_number."
+          "description": "Public tracking URL for the shipment. Requires tracking_number.",
+          "maxLength": 2048
         },
         "notify_customer": {
           "type": "boolean",
@@ -5992,7 +6050,8 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "Optional display name shown to customers at checkout."
+          "description": "Optional display name shown to customers at checkout.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -6174,11 +6233,13 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "The product name."
+          "description": "The product name.",
+          "maxLength": 255
         },
         "description": {
           "type": "string",
-          "description": "The product description."
+          "description": "The product description.",
+          "maxLength": 5000
         },
         "status": {
           "type": "string",
@@ -6192,28 +6253,37 @@ const tools: OpenApiTool[] = [
         "seo_settings": {
           "type": "object",
           "description": "Search-engine settings to change. Send at least one field; omitted fields keep their current values.",
+          "minProperties": 1,
           "properties": {
             "title": {
               "type": "string",
-              "description": "Search-engine title for the product page."
+              "description": "Search-engine title for the product page.",
+              "minLength": 1,
+              "maxLength": 255
             },
             "description": {
               "type": "string",
-              "description": "Search-engine description for the product page."
+              "description": "Search-engine description for the product page.",
+              "maxLength": 1000
             },
             "slug": {
               "type": "string",
-              "description": "URL slug of the product page. Lowercase letters, digits and dashes."
+              "description": "URL slug of the product page. Lowercase letters, digits and dashes.",
+              "pattern": "^[a-z0-9-]+$",
+              "minLength": 1,
+              "maxLength": 150
             }
           }
         },
         "collection_changes": {
           "type": "object",
           "description": "Adds the product to or removes it from collections without touching its other collections. Send at least one collection in add or remove.",
+          "minProperties": 1,
           "properties": {
             "add": {
               "type": "array",
               "description": "Collections to add the product to. Every id must exist in the store.",
+              "maxItems": 100,
               "items": {
                 "type": "object",
                 "description": "add parameter",
@@ -6231,6 +6301,7 @@ const tools: OpenApiTool[] = [
             "remove": {
               "type": "array",
               "description": "Collections to take the product out of. Ids the product is not in are ignored.",
+              "maxItems": 100,
               "items": {
                 "type": "object",
                 "description": "remove parameter",
@@ -6287,23 +6358,29 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "The product name."
+          "description": "The product name.",
+          "maxLength": 255
         },
         "price": {
           "type": "integer",
-          "description": "Price in the smallest currency unit (e.g. cents). Must be positive."
+          "description": "Price in the smallest currency unit (e.g. cents). Must be positive.",
+          "minimum": 1
         },
         "description": {
           "type": "string",
-          "description": "The product description."
+          "description": "The product description.",
+          "maxLength": 5000
         },
         "currency": {
           "type": "string",
-          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted."
+          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted.",
+          "minLength": 3,
+          "maxLength": 3
         },
         "download_url": {
           "type": "string",
-          "description": "Optional external download link delivered to the customer after purchase."
+          "description": "Optional external download link delivered to the customer after purchase.",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -6419,35 +6496,47 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "The product name."
+          "description": "The product name.",
+          "maxLength": 255
         },
         "price": {
           "type": "integer",
-          "description": "Price in the smallest currency unit (e.g. cents). Must be positive."
+          "description": "Price in the smallest currency unit (e.g. cents). Must be positive.",
+          "minimum": 1
         },
         "description": {
           "type": "string",
-          "description": "The product description."
+          "description": "The product description.",
+          "maxLength": 5000
         },
         "currency": {
           "type": "string",
-          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted."
+          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted.",
+          "minLength": 3,
+          "maxLength": 3
         },
         "seo_settings": {
           "type": "object",
           "description": "Search-engine settings. Omitted fields are generated from the name and description; a slug already in use gets a numeric suffix. Send at least one field.",
+          "minProperties": 1,
           "properties": {
             "title": {
               "type": "string",
-              "description": "Search-engine title for the product page."
+              "description": "Search-engine title for the product page.",
+              "minLength": 1,
+              "maxLength": 255
             },
             "description": {
               "type": "string",
-              "description": "Search-engine description for the product page."
+              "description": "Search-engine description for the product page.",
+              "maxLength": 1000
             },
             "slug": {
               "type": "string",
-              "description": "URL slug of the product page. Lowercase letters, digits and dashes."
+              "description": "URL slug of the product page. Lowercase letters, digits and dashes.",
+              "pattern": "^[a-z0-9-]+$",
+              "minLength": 1,
+              "maxLength": 150
             }
           }
         }
@@ -6496,11 +6585,13 @@ const tools: OpenApiTool[] = [
         },
         "image_url": {
           "type": "string",
-          "description": "Publicly reachable URL of a raster image (JPEG, PNG, GIF or WebP), maximum 15MB. Fetching\nthe image requires HTTPS on port 443 without embedded credentials. At most one redirect\nis allowed; its destination must meet the same URL requirements. Private or reserved\nnetwork destinations, unsupported URLs and longer redirect chains are rejected. The image\nis fetched, virus-scanned and validated by content, then stored on the CDN. SVG is not\naccepted. Provide either this or object_name."
+          "description": "Publicly reachable URL of a raster image (JPEG, PNG, GIF or WebP), maximum 15MB. Fetching\nthe image requires HTTPS on port 443 without embedded credentials. At most one redirect\nis allowed; its destination must meet the same URL requirements. Private or reserved\nnetwork destinations, unsupported URLs and longer redirect chains are rejected. The image\nis fetched, virus-scanned and validated by content, then stored on the CDN. SVG is not\naccepted. Provide either this or object_name.",
+          "maxLength": 2048
         },
         "object_name": {
           "type": "string",
-          "description": "Key returned by the upload-url endpoint. Provide this instead of image_url to attach an uploaded image."
+          "description": "Key returned by the upload-url endpoint. Provide this instead of image_url to attach an uploaded image.",
+          "maxLength": 1024
         },
         "is_thumbnail": {
           "type": "boolean",
@@ -6582,11 +6673,13 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Merchant-facing custom name. Required for custom channels; not supported for quick-link."
+          "description": "Merchant-facing custom name. Required for custom channels; not supported for quick-link.",
+          "maxLength": 100
         },
         "url": {
           "type": "string",
-          "description": "Optional public url for the channel. Custom channels only; not supported for quick-link."
+          "description": "Optional public url for the channel. Custom channels only; not supported for quick-link.",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -6631,11 +6724,13 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Merchant-facing custom name shown in the sales channels list. Pass null to clear it."
+          "description": "Merchant-facing custom name shown in the sales channels list. Pass null to clear it.",
+          "maxLength": 100
         },
         "url": {
           "type": "string",
-          "description": "Public address where the custom sales channel lives. Pass null to clear it."
+          "description": "Public address where the custom sales channel lives. Pass null to clear it.",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -6674,7 +6769,8 @@ const tools: OpenApiTool[] = [
         },
         "price": {
           "type": "integer",
-          "description": "Flat shipping rate in the smallest currency unit (e.g. cents). Use 0 for free shipping."
+          "description": "Flat shipping rate in the smallest currency unit (e.g. cents). Use 0 for free shipping.",
+          "minimum": 0
         }
       },
       "required": [
@@ -6767,11 +6863,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         },
         "country_code": {
           "type": "string",
-          "description": "ISO 3166-1 alpha-2 country code."
+          "description": "ISO 3166-1 alpha-2 country code.",
+          "minLength": 2,
+          "maxLength": 2
         },
         "company_email": {
           "type": "string",
@@ -6783,7 +6882,9 @@ const tools: OpenApiTool[] = [
         },
         "language": {
           "type": "string",
-          "description": "ISO 639-1 language code."
+          "description": "ISO 639-1 language code.",
+          "minLength": 2,
+          "maxLength": 2
         },
         "sales_channel": {
           "type": "object",
@@ -6798,7 +6899,8 @@ const tools: OpenApiTool[] = [
             },
             "external_id": {
               "type": "string",
-              "description": "External identifier for the sales channel."
+              "description": "External identifier for the sales channel.",
+              "maxLength": 255
             }
           }
         }
@@ -6876,6 +6978,8 @@ const tools: OpenApiTool[] = [
         "variants": {
           "type": "array",
           "description": "Variants to update in place by id, up to 100. Variants omitted from the list are left untouched.",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "object",
             "description": "variants parameter",
@@ -6886,15 +6990,19 @@ const tools: OpenApiTool[] = [
               },
               "title": {
                 "type": "string",
-                "description": "The variant title."
+                "description": "The variant title.",
+                "minLength": 1,
+                "maxLength": 255
               },
               "sku": {
                 "type": "string",
-                "description": "The variant SKU."
+                "description": "The variant SKU.",
+                "maxLength": 255
               },
               "inventory_quantity": {
                 "type": "integer",
-                "description": "Units in stock."
+                "description": "Units in stock.",
+                "minimum": 0
               },
               "manage_inventory": {
                 "type": "boolean",
@@ -6903,21 +7011,27 @@ const tools: OpenApiTool[] = [
               "prices": {
                 "type": "array",
                 "description": "The full list of prices for the variant, replacing the existing ones. A free item is amount: 0.",
+                "minItems": 1,
+                "maxItems": 50,
                 "items": {
                   "type": "object",
                   "description": "prices parameter",
                   "properties": {
                     "amount": {
                       "type": "integer",
-                      "description": "Price in the smallest currency unit (e.g. cents)."
+                      "description": "Price in the smallest currency unit (e.g. cents).",
+                      "minimum": 0
                     },
                     "sale_amount": {
                       "type": "integer",
-                      "description": "Optional sale price in the smallest currency unit; must be lower than amount."
+                      "description": "Optional sale price in the smallest currency unit; must be lower than amount.",
+                      "minimum": 0
                     },
                     "currency": {
                       "type": "string",
-                      "description": "ISO 4217 currency code. Defaults to the store's default currency."
+                      "description": "ISO 4217 currency code. Defaults to the store's default currency.",
+                      "minLength": 3,
+                      "maxLength": 3
                     }
                   },
                   "required": [
@@ -7052,26 +7166,34 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "The variant title. Defaults to the option values joined with ' / ' (e.g. 'Red / L')."
+          "description": "The variant title. Defaults to the option values joined with ' / ' (e.g. 'Red / L').",
+          "maxLength": 255
         },
         "sku": {
           "type": "string",
-          "description": "The variant SKU."
+          "description": "The variant SKU.",
+          "maxLength": 255
         },
         "options": {
           "type": "array",
           "description": "Option name/value pairs that distinguish this variant, e.g. [{name: Size, value: M}]. Options missing from the product are created; provide a value for every option the product already has.",
+          "minItems": 1,
+          "maxItems": 10,
           "items": {
             "type": "object",
             "description": "options parameter",
             "properties": {
               "name": {
                 "type": "string",
-                "description": "Option name, e.g. Size."
+                "description": "Option name, e.g. Size.",
+                "minLength": 1,
+                "maxLength": 255
               },
               "value": {
                 "type": "string",
-                "description": "Option value for this variant, e.g. M."
+                "description": "Option value for this variant, e.g. M.",
+                "minLength": 1,
+                "maxLength": 255
               }
             },
             "required": [
@@ -7083,21 +7205,27 @@ const tools: OpenApiTool[] = [
         "prices": {
           "type": "array",
           "description": "Prices per currency. Amounts are integers in the smallest currency unit. A free item is amount: 0.",
+          "minItems": 1,
+          "maxItems": 50,
           "items": {
             "type": "object",
             "description": "prices parameter",
             "properties": {
               "amount": {
                 "type": "integer",
-                "description": "Price in the smallest currency unit (e.g. cents)."
+                "description": "Price in the smallest currency unit (e.g. cents).",
+                "minimum": 0
               },
               "sale_amount": {
                 "type": "integer",
-                "description": "Optional sale price in the smallest currency unit; must be lower than amount."
+                "description": "Optional sale price in the smallest currency unit; must be lower than amount.",
+                "minimum": 0
               },
               "currency": {
                 "type": "string",
-                "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted."
+                "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted.",
+                "minLength": 3,
+                "maxLength": 3
               }
             },
             "required": [
@@ -7107,7 +7235,8 @@ const tools: OpenApiTool[] = [
         },
         "inventory_quantity": {
           "type": "integer",
-          "description": "Units in stock. Defaults to 0."
+          "description": "Units in stock. Defaults to 0.",
+          "minimum": 0
         },
         "manage_inventory": {
           "type": "boolean",
@@ -7264,11 +7393,13 @@ const tools: OpenApiTool[] = [
         },
         "tool": {
           "type": "string",
-          "description": "Name of the Hostinger tool the feedback is about, if it is about one"
+          "description": "Name of the Hostinger tool the feedback is about, if it is about one",
+          "maxLength": 255
         },
         "message": {
           "type": "string",
-          "description": "The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data."
+          "description": "The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data.",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -7435,11 +7566,15 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Service name, unique within the instance"
+          "description": "Service name, unique within the instance",
+          "minLength": 3,
+          "maxLength": 128
         },
         "internal_port": {
           "type": "integer",
-          "description": "Port the service listens on inside the instance, unique within the instance"
+          "description": "Port the service listens on inside the instance, unique within the instance",
+          "minimum": 1,
+          "maximum": 65535
         },
         "protocol": {
           "type": "string",
@@ -7526,14 +7661,19 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Instance name, unique among your instances. Letters, numbers, dashes and underscores only"
+          "description": "Instance name, unique among your instances. Letters, numbers, dashes and underscores only",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 3,
+          "maxLength": 128
         },
         "public_keys": {
           "type": "array",
           "description": "SSH public keys to add to the instance",
+          "maxItems": 10,
           "items": {
             "type": "string",
-            "description": "public_keys parameter"
+            "description": "public_keys parameter",
+            "maxLength": 2048
           }
         }
       },
@@ -7757,7 +7897,8 @@ const tools: OpenApiTool[] = [
               },
               "text": {
                 "type": "string",
-                "description": "Detailed project specification.\nInclude purpose, key features, user flows, data models, and design preferences.\nThe specification should be detailed and comprehensive, covering all aspects of the project."
+                "description": "Detailed project specification.\nInclude purpose, key features, user flows, data models, and design preferences.\nThe specification should be detailed and comprehensive, covering all aspects of the project.",
+                "maxLength": 20000
               }
             },
             "required": [
@@ -7815,7 +7956,8 @@ const tools: OpenApiTool[] = [
               },
               "text": {
                 "type": "string",
-                "description": "Detailed description of the changes to apply to the website.\nInclude which sections, features, content or design should change and how.\nThe specification should be detailed and comprehensive, covering all requested changes."
+                "description": "Detailed description of the changes to apply to the website.\nInclude which sections, features, content or design should change and how.\nThe specification should be detailed and comprehensive, covering all requested changes.",
+                "maxLength": 20000
               }
             },
             "required": [
@@ -7927,7 +8069,8 @@ const tools: OpenApiTool[] = [
         },
         "taskId": {
           "type": "string",
-          "description": "The build task ID, returned as `task.id` by the `Create website` and `Edit website` tools"
+          "description": "The build task ID, returned as `task.id` by the `Create website` and `Edit website` tools",
+          "maxLength": 64
         }
       },
       "required": [
@@ -8398,7 +8541,9 @@ const tools: OpenApiTool[] = [
         },
         "prompt": {
           "type": "string",
-          "description": "What the image should show. For the logo type, the wordmark and mark to render."
+          "description": "What the image should show. For the logo type, the wordmark and mark to render.",
+          "minLength": 3,
+          "maxLength": 2500
         },
         "image_type": {
           "type": "string",
@@ -8414,23 +8559,31 @@ const tools: OpenApiTool[] = [
         },
         "num_of_images": {
           "type": "integer",
-          "description": "How many images to generate"
+          "description": "How many images to generate",
+          "minimum": 1,
+          "maximum": 10
         },
         "width": {
           "type": "integer",
-          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "height": {
           "type": "integer",
-          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "style": {
           "type": "string",
-          "description": "Style tokens appended to photographic prompts. Ignored for the logo type."
+          "description": "Style tokens appended to photographic prompts. Ignored for the logo type.",
+          "maxLength": 500
         },
         "color_guidance": {
           "type": "string",
-          "description": "Colour direction for the logo type only. It is not rendered as text."
+          "description": "Colour direction for the logo type only. It is not rendered as text.",
+          "maxLength": 500
         }
       },
       "required": [
@@ -8480,7 +8633,8 @@ const tools: OpenApiTool[] = [
         },
         "generation_id": {
           "type": "string",
-          "description": "Generation ID returned when the generation was started"
+          "description": "Generation ID returned when the generation was started",
+          "format": "uuid"
         }
       },
       "required": [
@@ -8666,7 +8820,8 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "New database user password."
+          "description": "New database user password.",
+          "format": "password"
         }
       },
       "required": [
@@ -8709,7 +8864,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "domain": {
           "type": "string",
@@ -8721,7 +8877,8 @@ const tools: OpenApiTool[] = [
         },
         "search": {
           "type": "string",
-          "description": "Search databases by name, user, or creation date."
+          "description": "Search databases by name, user, or creation date.",
+          "maxLength": 512
         }
       },
       "required": [
@@ -8763,7 +8920,8 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "Database user password."
+          "description": "Database user password.",
+          "format": "password"
         },
         "website_domain": {
           "type": "string",
@@ -9005,11 +9163,17 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Optional database name. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full name is 12 to 25 characters."
+          "description": "Optional database name. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full name is 12 to 25 characters.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_]*$",
+          "minLength": 1,
+          "maxLength": 25
         },
         "user": {
           "type": "string",
-          "description": "Optional database user. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full user is 12 to 25 characters."
+          "description": "Optional database user. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full user is 12 to 25 characters.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_]*$",
+          "minLength": 1,
+          "maxLength": 25
         }
       },
       "required": [
@@ -9430,15 +9594,20 @@ const tools: OpenApiTool[] = [
         },
         "max_depth": {
           "type": "integer",
-          "description": "How many directory levels deep to recurse."
+          "description": "How many directory levels deep to recurse.",
+          "minimum": 1,
+          "maximum": 10
         },
         "max_items": {
           "type": "integer",
-          "description": "Max number of entries to return in this page."
+          "description": "Max number of entries to return in this page.",
+          "minimum": 1,
+          "maximum": 2000
         },
         "offset": {
           "type": "integer",
-          "description": "Number of entries to skip. Page with offset + item count until reaching total_items."
+          "description": "Number of entries to skip. Page with offset + item count until reaching total_items.",
+          "minimum": 0
         },
         "file_types": {
           "type": "array",
@@ -9495,11 +9664,14 @@ const tools: OpenApiTool[] = [
         },
         "from_line": {
           "type": "integer",
-          "description": "Line offset to start reading from."
+          "description": "Line offset to start reading from.",
+          "minimum": 0
         },
         "max_lines": {
           "type": "integer",
-          "description": "Max number of lines to return."
+          "description": "Max number of lines to return.",
+          "minimum": 1,
+          "maximum": 5000
         }
       },
       "required": [
@@ -9543,7 +9715,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "states": {
           "type": "array",
@@ -9638,19 +9811,29 @@ const tools: OpenApiTool[] = [
         },
         "owner": {
           "type": "string",
-          "description": "Repository owner login, as returned by `List Git installation repositories`. GitLab group\npaths use slashes."
+          "description": "Repository owner login, as returned by `List Git installation repositories`. GitLab group\npaths use slashes.",
+          "pattern": "^[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?(\\/[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?)*$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "repository": {
           "type": "string",
-          "description": "Repository name without the .git suffix"
+          "description": "Repository name without the .git suffix",
+          "pattern": "^[a-zA-Z0-9_-]([a-zA-Z0-9._-]{0,98}[a-zA-Z0-9_-])?$",
+          "minLength": 1,
+          "maxLength": 100
         },
         "branch": {
           "type": "string",
-          "description": "Branch to deploy"
+          "description": "Branch to deploy",
+          "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,198}[a-zA-Z0-9._-])?$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "directory": {
           "type": "string",
-          "description": "Subdirectory under the website document root to deploy into. Empty, null or omitted means\nthe document root."
+          "description": "Subdirectory under the website document root to deploy into. Empty, null or omitted means\nthe document root.",
+          "maxLength": 255
         },
         "is_enabled": {
           "type": "boolean",
@@ -9742,7 +9925,8 @@ const tools: OpenApiTool[] = [
         },
         "uuid": {
           "type": "string",
-          "description": "Auto-deployment UUID from `List Git auto-deployments`"
+          "description": "Auto-deployment UUID from `List Git auto-deployments`",
+          "format": "uuid"
         }
       },
       "required": [
@@ -9817,7 +10001,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "uuid": {
           "type": "string",
-          "description": "Git installation UUID from the List Git installations endpoint"
+          "description": "Git installation UUID from the List Git installations endpoint",
+          "format": "uuid"
         }
       },
       "required": [
@@ -9856,15 +10041,21 @@ const tools: OpenApiTool[] = [
         },
         "repository_url": {
           "type": "string",
-          "description": "Clone URL of the repository on any Git host, SSH or HTTPS. Private repositories need an SSH URL\nand the account's Git SSH key added to the repository as a deploy key. An HTTP or HTTPS URL with\na username or token, or any URL with a password, is rejected."
+          "description": "Clone URL of the repository on any Git host, SSH or HTTPS. Private repositories need an SSH URL\nand the account's Git SSH key added to the repository as a deploy key. An HTTP or HTTPS URL with\na username or token, or any URL with a password, is rejected.",
+          "minLength": 1,
+          "maxLength": 255
         },
         "branch": {
           "type": "string",
-          "description": "Branch to clone and pull"
+          "description": "Branch to clone and pull",
+          "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,253}[a-zA-Z0-9._-])?$",
+          "minLength": 1,
+          "maxLength": 255
         },
         "directory": {
           "type": "string",
-          "description": "Directory under the website document root, exactly as `List website Git repositories` returns\nit for an existing repository. Empty, null or omitted means the document root."
+          "description": "Directory under the website document root, exactly as `List website Git repositories` returns\nit for an existing repository. Empty, null or omitted means the document root.",
+          "maxLength": 100
         }
       },
       "required": [
@@ -10004,7 +10195,8 @@ const tools: OpenApiTool[] = [
         },
         "generated_at": {
           "type": "string",
-          "description": "When the report was written"
+          "description": "When the report was written",
+          "format": "date-time"
         },
         "consent": {
           "type": "object",
@@ -10095,11 +10287,13 @@ const tools: OpenApiTool[] = [
           "properties": {
             "started_at": {
               "type": "string",
-              "description": "started_at parameter"
+              "description": "started_at parameter",
+              "format": "date-time"
             },
             "ended_at": {
               "type": "string",
-              "description": "ended_at parameter"
+              "description": "ended_at parameter",
+              "format": "date-time"
             },
             "minutes_total": {
               "type": "number",
@@ -10235,7 +10429,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "job_id": {
           "type": "string",
-          "description": "Job ID returned when the operation was started"
+          "description": "Job ID returned when the operation was started",
+          "format": "uuid"
         }
       },
       "required": [
@@ -10277,7 +10472,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "states": {
           "type": "array",
@@ -10368,19 +10564,27 @@ const tools: OpenApiTool[] = [
         },
         "root_directory": {
           "type": "string",
-          "description": "Application root directory (where package.json is located) relative to public_html"
+          "description": "Application root directory (where package.json is located) relative to public_html",
+          "minLength": 1,
+          "maxLength": 200
         },
         "output_directory": {
           "type": "string",
-          "description": "Build output directory relative to the root directory"
+          "description": "Build output directory relative to the root directory",
+          "minLength": 1,
+          "maxLength": 200
         },
         "build_script": {
           "type": "string",
-          "description": "Build script that will be ran to build the application"
+          "description": "Build script that will be ran to build the application",
+          "minLength": 1,
+          "maxLength": 64
         },
         "entry_file": {
           "type": "string",
-          "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript."
+          "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
+          "minLength": 1,
+          "maxLength": 200
         },
         "package_manager": {
           "type": "string",
@@ -10390,7 +10594,9 @@ const tools: OpenApiTool[] = [
             "yarn",
             "pnpm",
             "bun"
-          ]
+          ],
+          "minLength": 1,
+          "maxLength": 20
         },
         "runtime": {
           "type": "string",
@@ -10418,19 +10624,30 @@ const tools: OpenApiTool[] = [
             },
             "message": {
               "type": "string",
-              "description": "Short summary of what this deployment changes, shown in the website's deployment\nhistory the way a commit message is for git deployments. Without it the history only\nshows the archive file name, so always send one: keep the first line under 72\ncharacters and describe the change, not the upload. Only used if source is \"archive\"."
+              "description": "Short summary of what this deployment changes, shown in the website's deployment\nhistory the way a commit message is for git deployments. Without it the history only\nshows the archive file name, so always send one: keep the first line under 72\ncharacters and describe the change, not the upload. Only used if source is \"archive\".",
+              "minLength": 1,
+              "maxLength": 500
             },
             "owner": {
               "type": "string",
-              "description": "Repository owner login (required if source is \"git\"). GitLab group paths use\nslashes."
+              "description": "Repository owner login (required if source is \"git\"). GitLab group paths use\nslashes.",
+              "pattern": "^[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?(\\/[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?)*$",
+              "minLength": 1,
+              "maxLength": 200
             },
             "repository": {
               "type": "string",
-              "description": "Repository name without the .git suffix (required if source is \"git\")"
+              "description": "Repository name without the .git suffix (required if source is \"git\")",
+              "pattern": "^[a-zA-Z0-9_-]([a-zA-Z0-9._-]{0,98}[a-zA-Z0-9_-])?$",
+              "minLength": 1,
+              "maxLength": 100
             },
             "branch": {
               "type": "string",
-              "description": "Branch to build (required if source is \"git\")"
+              "description": "Branch to build (required if source is \"git\")",
+              "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,198}[a-zA-Z0-9._-])?$",
+              "minLength": 1,
+              "maxLength": 200
             },
             "installation_uuid": {
               "type": "string",
@@ -10571,19 +10788,27 @@ const tools: OpenApiTool[] = [
         },
         "root_directory": {
           "type": "string",
-          "description": "Application root directory (where package.json is located) relative to public_html.\nOmit it, or send \".\", for public_html itself."
+          "description": "Application root directory (where package.json is located) relative to public_html.\nOmit it, or send \".\", for public_html itself.",
+          "minLength": 1,
+          "maxLength": 200
         },
         "output_directory": {
           "type": "string",
-          "description": "Build output directory relative to the root directory"
+          "description": "Build output directory relative to the root directory",
+          "minLength": 1,
+          "maxLength": 200
         },
         "build_script": {
           "type": "string",
-          "description": "The package.json script that builds the application"
+          "description": "The package.json script that builds the application",
+          "minLength": 1,
+          "maxLength": 64
         },
         "entry_file": {
           "type": "string",
-          "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types).\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript."
+          "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types).\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
+          "minLength": 1,
+          "maxLength": 200
         },
         "package_manager": {
           "type": "string",
@@ -10593,7 +10818,9 @@ const tools: OpenApiTool[] = [
             "yarn",
             "pnpm",
             "bun"
-          ]
+          ],
+          "minLength": 1,
+          "maxLength": 20
         },
         "runtime": {
           "type": "string",
@@ -10697,19 +10924,29 @@ const tools: OpenApiTool[] = [
         },
         "owner": {
           "type": "string",
-          "description": "Repository owner login. GitLab group paths use slashes."
+          "description": "Repository owner login. GitLab group paths use slashes.",
+          "pattern": "^[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?(\\/[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?)*$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "repository": {
           "type": "string",
-          "description": "Repository name without the .git suffix"
+          "description": "Repository name without the .git suffix",
+          "pattern": "^[a-zA-Z0-9_-]([a-zA-Z0-9._-]{0,98}[a-zA-Z0-9_-])?$",
+          "minLength": 1,
+          "maxLength": 100
         },
         "branch": {
           "type": "string",
-          "description": "Branch whose package.json is inspected"
+          "description": "Branch whose package.json is inspected",
+          "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,198}[a-zA-Z0-9._-])?$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "installation_uuid": {
           "type": "string",
-          "description": "Git installation used to access the repository, taken from `List Git installations`"
+          "description": "Git installation used to access the repository, taken from `List Git installations`",
+          "format": "uuid"
         }
       },
       "required": [
@@ -10792,17 +11029,23 @@ const tools: OpenApiTool[] = [
         "env_vars": {
           "type": "array",
           "description": "Environment variables to set. This is the full desired set: any variable not in\nthis list is deleted, and an empty array deletes every variable.",
+          "maxItems": 1000,
           "items": {
             "type": "object",
             "description": "env_vars parameter",
             "properties": {
               "key": {
                 "type": "string",
-                "description": "Environment variable name. Must start with an uppercase letter or\nunderscore, followed by uppercase letters, digits or underscores."
+                "description": "Environment variable name. Must start with an uppercase letter or\nunderscore, followed by uppercase letters, digits or underscores.",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "minLength": 1,
+                "maxLength": 255
               },
               "value": {
                 "type": "string",
-                "description": "Environment variable value."
+                "description": "Environment variable value.",
+                "minLength": 1,
+                "maxLength": 8192
               }
             },
             "required": [
@@ -10852,7 +11095,8 @@ const tools: OpenApiTool[] = [
         },
         "uuid": {
           "type": "string",
-          "description": "Build UUID"
+          "description": "Build UUID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -10895,7 +11139,8 @@ const tools: OpenApiTool[] = [
         },
         "uuid": {
           "type": "string",
-          "description": "Build UUID"
+          "description": "Build UUID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -10938,7 +11183,8 @@ const tools: OpenApiTool[] = [
         },
         "uuid": {
           "type": "string",
-          "description": "Build UUID"
+          "description": "Build UUID",
+          "format": "uuid"
         },
         "from_line": {
           "type": "integer",
@@ -10995,11 +11241,14 @@ const tools: OpenApiTool[] = [
         },
         "from_line": {
           "type": "integer",
-          "description": "1-based line of the log file to start from. For polling send `total_lines + 1` from the\nprevious response. Cannot be combined with `period`."
+          "description": "1-based line of the log file to start from. For polling send `total_lines + 1` from the\nprevious response. Cannot be combined with `period`.",
+          "minimum": 1
         },
         "limit": {
           "type": "integer",
-          "description": "Maximum number of log entries to return. When more entries match, the newest are kept."
+          "description": "Maximum number of log entries to return. When more entries match, the newest are kept.",
+          "minimum": 1,
+          "maximum": 5000
         },
         "levels": {
           "type": "array",
@@ -11176,6 +11425,7 @@ const tools: OpenApiTool[] = [
         "vulnerability_ids": {
           "type": "array",
           "description": "List of vulnerability IDs to patch, as returned by the list vulnerabilities endpoint.",
+          "minItems": 1,
           "items": {
             "type": "string",
             "description": "vulnerability_ids parameter"
@@ -11218,11 +11468,13 @@ const tools: OpenApiTool[] = [
         },
         "subscription_id": {
           "type": "string",
-          "description": "Filter by hosting order subscription ID"
+          "description": "Filter by hosting order subscription ID",
+          "maxLength": 255
         },
         "domain": {
           "type": "string",
-          "description": "Filter by domain name (exact match)"
+          "description": "Filter by domain name (exact match)",
+          "maxLength": 255
         }
       },
       "required": []
@@ -11265,7 +11517,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "Customer-owned domain. Omit or `null` to set the website up on a generated temporary free subdomain. Cannot start with \"www.\" and can have at most one subdomain level, e.g. `blog.example.com`. A free subdomain generated through `POST /api/hosting/v1/domains/free-subdomains` in the last 24 hours is also accepted."
+          "description": "Customer-owned domain. Omit or `null` to set the website up on a generated temporary free subdomain. Cannot start with \"www.\" and can have at most one subdomain level, e.g. `blog.example.com`. A free subdomain generated through `POST /api/hosting/v1/domains/free-subdomains` in the last 24 hours is also accepted.",
+          "maxLength": 255
         },
         "datacenter_code": {
           "type": "string",
@@ -11277,7 +11530,9 @@ const tools: OpenApiTool[] = [
           "properties": {
             "language": {
               "type": "string",
-              "description": "WordPress locale, for example `en_US` or `lt_LT`. Defaults to `en_US` when omitted."
+              "description": "WordPress locale, for example `en_US` or `lt_LT`. Defaults to `en_US` when omitted.",
+              "minLength": 2,
+              "maxLength": 10
             },
             "is_ai_builder": {
               "type": "boolean",
@@ -11289,11 +11544,14 @@ const tools: OpenApiTool[] = [
               "properties": {
                 "user": {
                   "type": "string",
-                  "description": "WordPress admin username (letters, numbers, and underscore)"
+                  "description": "WordPress admin username (letters, numbers, and underscore)",
+                  "minLength": 3,
+                  "maxLength": 30
                 },
                 "password": {
                   "type": "string",
-                  "description": "WordPress admin password (8-50 characters, mixed case, a digit, and not compromised)"
+                  "description": "WordPress admin password (8-50 characters, mixed case, a digit, and not compromised)",
+                  "format": "password"
                 },
                 "email": {
                   "type": "string",
@@ -11349,7 +11607,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "statuses": {
           "type": "array",
@@ -11652,11 +11911,14 @@ const tools: OpenApiTool[] = [
         },
         "superuser_email": {
           "type": "string",
-          "description": "Email of the PocketBase superuser. Defaults to the email of the website owner."
+          "description": "Email of the PocketBase superuser. Defaults to the email of the website owner.",
+          "maxLength": 255
         },
         "superuser_password": {
           "type": "string",
-          "description": "Password for the PocketBase superuser, 10-128 characters. Leave it out to have a strong one\ngenerated. Either way it is returned once in the response and never stored."
+          "description": "Password for the PocketBase superuser, 10-128 characters. Leave it out to have a strong one\ngenerated. Either way it is returned once in the response and never stored.",
+          "minLength": 10,
+          "maxLength": 128
         }
       },
       "required": [
@@ -11766,11 +12028,14 @@ const tools: OpenApiTool[] = [
         },
         "superuser_email": {
           "type": "string",
-          "description": "Email of the superuser to create or update. Defaults to the email of the website owner."
+          "description": "Email of the superuser to create or update. Defaults to the email of the website owner.",
+          "maxLength": 255
         },
         "superuser_password": {
           "type": "string",
-          "description": "New password of the PocketBase superuser, 10-128 characters. Leave it out to have a strong\none generated. Either way it is returned once in the response and never stored."
+          "description": "New password of the PocketBase superuser, 10-128 characters. Leave it out to have a strong\none generated. Either way it is returned once in the response and never stored.",
+          "minLength": 10,
+          "maxLength": 128
         }
       },
       "required": [
@@ -11817,7 +12082,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -11856,11 +12122,13 @@ const tools: OpenApiTool[] = [
         },
         "from": {
           "type": "string",
-          "description": "Source URL on the selected website"
+          "description": "Source URL on the selected website",
+          "maxLength": 255
         },
         "to": {
           "type": "string",
-          "description": "Destination URL or IP address"
+          "description": "Destination URL or IP address",
+          "maxLength": 255
         }
       },
       "required": [
@@ -11906,7 +12174,9 @@ const tools: OpenApiTool[] = [
         },
         "from": {
           "type": "string",
-          "description": "Source URL returned by the list redirects endpoint."
+          "description": "Source URL returned by the list redirects endpoint.",
+          "format": "uri",
+          "maxLength": 255
         }
       },
       "required": [
@@ -11942,7 +12212,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "order_ids": {
           "type": "array",
@@ -11970,9 +12241,11 @@ const tools: OpenApiTool[] = [
         "website_domains": {
           "type": "array",
           "description": "Only what affects these websites: the notices on them and every notice of their plans (whole\nplan, account, server IP and database ones). Exact domains, a leading www. is ignored. At most 10.",
+          "maxItems": 10,
           "items": {
             "type": "string",
-            "description": "website_domains parameter"
+            "description": "website_domains parameter",
+            "maxLength": 255
           }
         },
         "is_in_effect": {
@@ -12165,7 +12438,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "username": {
           "type": "string",
@@ -12437,7 +12711,8 @@ const tools: OpenApiTool[] = [
         },
         "local_part": {
           "type": "string",
-          "description": "Local part of the alias address (the part before the @). The domain is taken from the mailbox. Case-insensitive and stored lowercase; must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between."
+          "description": "Local part of the alias address (the part before the @). The domain is taken from the mailbox. Case-insensitive and stored lowercase; must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between.",
+          "maxLength": 50
         }
       },
       "required": [
@@ -12510,7 +12785,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -12544,7 +12820,8 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Human-readable label for this token"
+          "description": "Human-readable label for this token",
+          "maxLength": 255
         },
         "scope": {
           "type": "object",
@@ -12640,7 +12917,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": []
@@ -12680,15 +12958,18 @@ const tools: OpenApiTool[] = [
         },
         "display_name": {
           "type": "string",
-          "description": "Sender display name used for the reply"
+          "description": "Sender display name used for the reply",
+          "maxLength": 255
         },
         "starts_at": {
           "type": "string",
-          "description": "When the autoreply becomes active. Defaults to now."
+          "description": "When the autoreply becomes active. Defaults to now.",
+          "format": "date-time"
         },
         "ends_at": {
           "type": "string",
-          "description": "When the autoreply stops. Omit for an indefinite autoreply."
+          "description": "When the autoreply stops. Omit for an indefinite autoreply.",
+          "format": "date-time"
         }
       },
       "required": [
@@ -12740,15 +13021,18 @@ const tools: OpenApiTool[] = [
         },
         "display_name": {
           "type": "string",
-          "description": "Sender display name used for the reply"
+          "description": "Sender display name used for the reply",
+          "maxLength": 255
         },
         "starts_at": {
           "type": "string",
-          "description": "When the autoreply becomes active. Defaults to now."
+          "description": "When the autoreply becomes active. Defaults to now.",
+          "format": "date-time"
         },
         "ends_at": {
           "type": "string",
-          "description": "When the autoreply stops. Omit for an indefinite autoreply."
+          "description": "When the autoreply stops. Omit for an indefinite autoreply.",
+          "format": "date-time"
         }
       },
       "required": [
@@ -12826,7 +13110,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -12925,7 +13210,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13067,7 +13353,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13170,19 +13457,23 @@ const tools: OpenApiTool[] = [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -13211,7 +13502,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13245,19 +13537,23 @@ const tools: OpenApiTool[] = [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -13273,7 +13569,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13307,19 +13604,23 @@ const tools: OpenApiTool[] = [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -13343,7 +13644,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13377,19 +13679,23 @@ const tools: OpenApiTool[] = [
         },
         "email": {
           "type": "string",
-          "description": "Mailbox email address. Must belong to the order's domain."
+          "description": "Mailbox email address. Must belong to the order's domain.",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "event": {
           "type": "string",
@@ -13410,7 +13716,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13445,19 +13752,23 @@ const tools: OpenApiTool[] = [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -13481,7 +13792,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13515,7 +13827,8 @@ const tools: OpenApiTool[] = [
         },
         "search": {
           "type": "string",
-          "description": "Filter mailboxes whose email address contains the given string"
+          "description": "Filter mailboxes whose email address contains the given string",
+          "maxLength": 255
         },
         "sort": {
           "type": "string",
@@ -13531,7 +13844,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13565,11 +13879,16 @@ const tools: OpenApiTool[] = [
         },
         "local_part": {
           "type": "string",
-          "description": "Local part of the mailbox address (the part before the @). The domain is taken from the order. Must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between."
+          "description": "Local part of the mailbox address (the part before the @). The domain is taken from the order. Must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between.",
+          "pattern": "^(?=[a-z0-9])(?=.*[a-z0-9]$)[a-z0-9_-]+(?:\\.[a-z0-9_-]+)*$",
+          "maxLength": 50
         },
         "password": {
           "type": "string",
-          "description": "Mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character."
+          "description": "Mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character.",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
@@ -13641,7 +13960,10 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "New mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character; must not be a commonly used password."
+          "description": "New mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character; must not be a commonly used password.",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
@@ -13706,7 +14028,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": []
@@ -13768,7 +14091,8 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Human-readable name for this webhook"
+          "description": "Human-readable name for this webhook",
+          "maxLength": 255
         },
         "description": {
           "type": "string",
@@ -13796,7 +14120,8 @@ const tools: OpenApiTool[] = [
         },
         "url": {
           "type": "string",
-          "description": "Publicly reachable URL that receives the webhook POST requests"
+          "description": "Publicly reachable URL that receives the webhook POST requests",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -13848,7 +14173,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -13944,7 +14270,8 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "New human-readable name for the webhook"
+          "description": "New human-readable name for the webhook",
+          "maxLength": 255
         },
         "description": {
           "type": "string",
@@ -13972,7 +14299,8 @@ const tools: OpenApiTool[] = [
         },
         "url": {
           "type": "string",
-          "description": "New URL to deliver events to"
+          "description": "New URL to deliver events to",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -14030,7 +14358,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -14120,7 +14449,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "actionId": {
           "type": "integer",
@@ -14155,7 +14485,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "page": {
           "type": "integer",
@@ -14189,11 +14520,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14224,11 +14558,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14260,11 +14597,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14295,7 +14635,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "catalogApplicationId": {
           "type": "integer",
@@ -14303,7 +14644,8 @@ const tools: OpenApiTool[] = [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -14337,7 +14679,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -14367,11 +14710,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14402,11 +14748,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14437,15 +14786,19 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         },
         "applicationAction": {
           "type": "string",
-          "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`"
+          "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`",
+          "pattern": "^[a-z][a-z.]*$"
         },
         "params": {
           "type": "object",
@@ -14485,19 +14838,24 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         },
         "content": {
           "type": "string",
-          "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80"
+          "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80",
+          "maxLength": 32768
         },
         "environment": {
           "type": "string",
-          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key"
+          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -14532,11 +14890,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14567,11 +14928,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14602,11 +14966,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -14637,7 +15004,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "catalogApplicationId": {
           "type": "integer",
@@ -14672,7 +15040,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -14725,7 +15094,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -14755,14 +15125,17 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "keys": {
           "type": "array",
           "description": "SSH public key lines to add, each as in id_ed25519.pub: the type (ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384 or ecdsa-sha2-nistp521), the base64 key and an optional comment. Never a private key",
+          "minItems": 1,
           "items": {
             "type": "string",
-            "description": "keys parameter"
+            "description": "keys parameter",
+            "maxLength": 1024
           }
         }
       },
@@ -14798,14 +15171,17 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "keys": {
           "type": "array",
           "description": "The `key` of each SSH key to remove, as the SSH key list returns it. Every line of that key on the virtual machine is removed, whatever its comment",
+          "minItems": 1,
           "items": {
             "type": "string",
-            "description": "keys parameter"
+            "description": "keys parameter",
+            "maxLength": 1024
           }
         }
       },
@@ -14840,7 +15216,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -14893,7 +15270,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "period": {
           "type": "string",
@@ -14934,7 +15312,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "catalog_application_id": {
           "type": "integer",
@@ -14942,7 +15321,8 @@ const tools: OpenApiTool[] = [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -14977,7 +15357,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -15008,11 +15389,15 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "password": {
           "type": "string",
-          "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+          "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         }
       },
       "required": [
@@ -15046,7 +15431,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "data_center_id": {
           "type": "integer",
@@ -15058,7 +15444,8 @@ const tools: OpenApiTool[] = [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -15095,7 +15482,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -15185,7 +15573,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -15294,15 +15683,18 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "Name the campaign is listed under. Not shown to the recipients."
+          "description": "Name the campaign is listed under. Not shown to the recipients.",
+          "maxLength": 255
         },
         "subject": {
           "type": "string",
-          "description": "Subject line of the email."
+          "description": "Subject line of the email.",
+          "maxLength": 255
         },
         "sender_name": {
           "type": "string",
-          "description": "From name shown to the recipients."
+          "description": "From name shown to the recipients.",
+          "maxLength": 50
         },
         "sender_email": {
           "type": "string",
@@ -15321,7 +15713,8 @@ const tools: OpenApiTool[] = [
           "description": "Segments to target. Replaces the segments currently targeted.",
           "items": {
             "type": "string",
-            "description": "segment_uuids parameter"
+            "description": "segment_uuids parameter",
+            "format": "uuid"
           }
         },
         "excluded_segment_uuids": {
@@ -15329,7 +15722,8 @@ const tools: OpenApiTool[] = [
           "description": "Segments to leave out. Only allowed together with `all_contacts: true`.",
           "items": {
             "type": "string",
-            "description": "excluded_segment_uuids parameter"
+            "description": "excluded_segment_uuids parameter",
+            "format": "uuid"
           }
         },
         "metadata": {
@@ -15338,11 +15732,13 @@ const tools: OpenApiTool[] = [
           "properties": {
             "preheader": {
               "type": "string",
-              "description": "Preview text shown after the subject line in the inbox."
+              "description": "Preview text shown after the subject line in the inbox.",
+              "maxLength": 255
             },
             "source": {
               "type": "string",
-              "description": "Where the campaign was created from."
+              "description": "Where the campaign was created from.",
+              "maxLength": 255
             }
           }
         }
@@ -15422,7 +15818,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -15456,7 +15853,8 @@ const tools: OpenApiTool[] = [
         },
         "sender_name": {
           "type": "string",
-          "description": "From name shown to the recipients."
+          "description": "From name shown to the recipients.",
+          "maxLength": 50
         },
         "sender_email": {
           "type": "string",
@@ -15480,11 +15878,13 @@ const tools: OpenApiTool[] = [
           "properties": {
             "preheader": {
               "type": "string",
-              "description": "Preview text shown after the subject line in the inbox."
+              "description": "Preview text shown after the subject line in the inbox.",
+              "maxLength": 255
             },
             "source": {
               "type": "string",
-              "description": "Where the campaign was created from."
+              "description": "Where the campaign was created from.",
+              "maxLength": 255
             }
           }
         }
@@ -15597,7 +15997,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "uuid": {
           "type": "string",
-          "description": "UUID of the contact to delete"
+          "description": "UUID of the contact to delete",
+          "format": "uuid"
         }
       },
       "required": [
@@ -15632,7 +16033,8 @@ const tools: OpenApiTool[] = [
         },
         "fieldUuid": {
           "type": "string",
-          "description": "Contact field uuid parameter"
+          "description": "Contact field uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -15668,15 +16070,18 @@ const tools: OpenApiTool[] = [
         },
         "fieldUuid": {
           "type": "string",
-          "description": "Contact field uuid parameter"
+          "description": "Contact field uuid parameter",
+          "format": "uuid"
         },
         "label": {
           "type": "string",
-          "description": "label parameter"
+          "description": "label parameter",
+          "maxLength": 255
         },
         "options": {
           "type": "array",
           "description": "Replaces the option set when provided. Entries carrying a uuid are kept and relabelled, entries without one are created, and any existing option missing from the list is deleted along with the values contacts hold for it.",
+          "maxItems": 100,
           "items": {
             "type": "object",
             "description": "options parameter",
@@ -15687,7 +16092,8 @@ const tools: OpenApiTool[] = [
               },
               "label": {
                 "type": "string",
-                "description": "label parameter"
+                "description": "label parameter",
+                "maxLength": 255
               }
             },
             "required": [
@@ -15774,14 +16180,18 @@ const tools: OpenApiTool[] = [
         },
         "label": {
           "type": "string",
-          "description": "label parameter"
+          "description": "label parameter",
+          "maxLength": 255
         },
         "options": {
           "type": "array",
           "description": "Required for single_choice and multi_choice, ignored for the scalar types. Labels must be unique regardless of casing.",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
-            "description": "options parameter"
+            "description": "options parameter",
+            "maxLength": 255
           }
         }
       },
@@ -15896,11 +16306,13 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
         },
         "note": {
           "type": "string",
-          "description": "note parameter"
+          "description": "note parameter",
+          "maxLength": 75
         },
         "tag_uuids": {
           "type": "array",
@@ -15980,7 +16392,8 @@ const tools: OpenApiTool[] = [
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -16016,7 +16429,8 @@ const tools: OpenApiTool[] = [
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -16052,7 +16466,8 @@ const tools: OpenApiTool[] = [
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         },
         "email": {
           "type": "string",
@@ -16068,7 +16483,8 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
         },
         "subscription_status": {
           "type": "string",
@@ -16082,7 +16498,8 @@ const tools: OpenApiTool[] = [
         },
         "note": {
           "type": "string",
-          "description": "note parameter"
+          "description": "note parameter",
+          "maxLength": 75
         },
         "fields": {
           "type": "array",
@@ -16156,6 +16573,8 @@ const tools: OpenApiTool[] = [
         "contacts": {
           "type": "array",
           "description": "contacts parameter",
+          "minItems": 1,
+          "maxItems": 1000,
           "items": {
             "type": "object",
             "description": "contacts parameter",
@@ -16174,7 +16593,8 @@ const tools: OpenApiTool[] = [
               },
               "phone": {
                 "type": "string",
-                "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+                "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                "maxLength": 20
               },
               "fields": {
                 "type": "array",
@@ -16221,7 +16641,8 @@ const tools: OpenApiTool[] = [
         },
         "note": {
           "type": "string",
-          "description": "Note applied to every created contact"
+          "description": "Note applied to every created contact",
+          "maxLength": 75
         }
       },
       "required": [
@@ -16271,11 +16692,13 @@ const tools: OpenApiTool[] = [
         },
         "tag_uuid": {
           "type": "string",
-          "description": "Filter contacts by tag UUID"
+          "description": "Filter contacts by tag UUID",
+          "format": "uuid"
         },
         "search": {
           "type": "string",
-          "description": "Search contacts by email"
+          "description": "Search contacts by email",
+          "maxLength": 255
         },
         "page": {
           "type": "integer",
@@ -16283,7 +16706,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -16329,11 +16753,13 @@ const tools: OpenApiTool[] = [
         },
         "phone": {
           "type": "string",
-          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)"
+          "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+          "maxLength": 20
         },
         "note": {
           "type": "string",
-          "description": "note parameter"
+          "description": "note parameter",
+          "maxLength": 75
         },
         "tag_uuids": {
           "type": "array",
@@ -16438,6 +16864,8 @@ const tools: OpenApiTool[] = [
         "conditions": {
           "type": "array",
           "description": "conditions parameter",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -16597,7 +17025,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -16672,11 +17101,14 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         },
         "conditions": {
           "type": "array",
           "description": "Replaces the existing conditions entirely. Omit to keep the current ones.",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -16843,6 +17275,8 @@ const tools: OpenApiTool[] = [
         "conditions": {
           "type": "array",
           "description": "Conditions a contact must satisfy to appear in the preview",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -16909,7 +17343,9 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "minimum": 1,
+          "maximum": 100
         },
         "search": {
           "type": "string",
@@ -16989,7 +17425,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -17023,11 +17460,14 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         },
         "conditions": {
           "type": "array",
           "description": "Conditions a contact must satisfy to fall into the segment",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "description": "conditions parameter",
@@ -17132,7 +17572,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -17196,11 +17637,13 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -17237,11 +17680,13 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contactUuid": {
           "type": "string",
-          "description": "Contact uuid parameter"
+          "description": "Contact uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -17277,7 +17722,8 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contact_uuids": {
           "type": "array",
@@ -17329,7 +17775,8 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "contact_uuids": {
           "type": "array",
@@ -17381,7 +17828,8 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         }
       },
       "required": [
@@ -17417,11 +17865,13 @@ const tools: OpenApiTool[] = [
         },
         "tagUuid": {
           "type": "string",
-          "description": "Tag uuid parameter"
+          "description": "Tag uuid parameter",
+          "format": "uuid"
         },
         "value": {
           "type": "string",
-          "description": "New tag name"
+          "description": "New tag name",
+          "maxLength": 255
         }
       },
       "required": [
@@ -17491,9 +17941,12 @@ const tools: OpenApiTool[] = [
         "names": {
           "type": "array",
           "description": "names parameter",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
-            "description": "names parameter"
+            "description": "names parameter",
+            "maxLength": 255
           }
         }
       },
@@ -17608,7 +18061,9 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Form name. Letters, digits, spaces and - . ' _ only."
+          "description": "Form name. Letters, digits, spaces and - . ' _ only.",
+          "pattern": "^[\\p{L}\\p{M}\\p{N}\\s\\-.'_]+$",
+          "maxLength": 255
         },
         "status": {
           "type": "string",
@@ -17695,7 +18150,8 @@ const tools: OpenApiTool[] = [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "status": {
           "type": "string",
@@ -17746,7 +18202,9 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Form name. Letters, digits, spaces and - . ' _ only."
+          "description": "Form name. Letters, digits, spaces and - . ' _ only.",
+          "pattern": "^[\\p{L}\\p{M}\\p{N}\\s\\-.'_]+$",
+          "maxLength": 255
         }
       },
       "required": [
@@ -17789,6 +18247,7 @@ const tools: OpenApiTool[] = [
         "tag_uuids": {
           "type": "array",
           "description": "tag_uuids parameter",
+          "minItems": 1,
           "items": {
             "type": "string",
             "description": "tag_uuids parameter"
@@ -17938,11 +18397,13 @@ const tools: OpenApiTool[] = [
       "properties": {
         "resource_id": {
           "type": "integer",
-          "description": "Resource ID of the plan, as returned by the list profiles endpoint."
+          "description": "Resource ID of the plan, as returned by the list profiles endpoint.",
+          "minimum": 1
         },
         "name": {
           "type": "string",
-          "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain."
+          "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18010,7 +18471,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18049,7 +18511,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18208,19 +18671,23 @@ const tools: OpenApiTool[] = [
         },
         "brand_name": {
           "type": "string",
-          "description": "brand_name parameter"
+          "description": "brand_name parameter",
+          "maxLength": 50
         },
         "website_url": {
           "type": "string",
-          "description": "website_url parameter"
+          "description": "website_url parameter",
+          "maxLength": 2048
         },
         "business_address": {
           "type": "string",
-          "description": "business_address parameter"
+          "description": "business_address parameter",
+          "maxLength": 120
         },
         "privacy_policy_url": {
           "type": "string",
-          "description": "privacy_policy_url parameter"
+          "description": "privacy_policy_url parameter",
+          "maxLength": 2048
         },
         "accent_color": {
           "type": "string",
@@ -18248,26 +18715,32 @@ const tools: OpenApiTool[] = [
         },
         "button_corners": {
           "type": "integer",
-          "description": "button_corners parameter"
+          "description": "button_corners parameter",
+          "minimum": 0,
+          "maximum": 100
         },
         "font_family": {
           "type": "string",
-          "description": "font_family parameter"
+          "description": "font_family parameter",
+          "maxLength": 100
         },
         "heading_font_family": {
           "type": "string",
-          "description": "heading_font_family parameter"
+          "description": "heading_font_family parameter",
+          "maxLength": 100
         },
         "logo_url": {
           "type": "string",
-          "description": "Public image URL. Logo uploads are not supported."
+          "description": "Public image URL. Logo uploads are not supported.",
+          "maxLength": 2048
         },
         "social_links": {
           "type": "array",
           "description": "social_links parameter",
           "items": {
             "type": "string",
-            "description": "social_links parameter"
+            "description": "social_links parameter",
+            "maxLength": 2048
           }
         },
         "socials": {
@@ -18277,14 +18750,16 @@ const tools: OpenApiTool[] = [
         },
         "about": {
           "type": "string",
-          "description": "about parameter"
+          "description": "about parameter",
+          "maxLength": 1000
         },
         "keywords": {
           "type": "array",
           "description": "keywords parameter",
           "items": {
             "type": "string",
-            "description": "keywords parameter"
+            "description": "keywords parameter",
+            "maxLength": 100
           }
         },
         "topics": {
@@ -18292,7 +18767,8 @@ const tools: OpenApiTool[] = [
           "description": "topics parameter",
           "items": {
             "type": "string",
-            "description": "topics parameter"
+            "description": "topics parameter",
+            "maxLength": 100
           }
         },
         "selling_points": {
@@ -18300,16 +18776,19 @@ const tools: OpenApiTool[] = [
           "description": "selling_points parameter",
           "items": {
             "type": "string",
-            "description": "selling_points parameter"
+            "description": "selling_points parameter",
+            "maxLength": 255
           }
         },
         "sender_name": {
           "type": "string",
-          "description": "Default sender name. Letters, numbers and spaces only."
+          "description": "Default sender name. Letters, numbers and spaces only.",
+          "maxLength": 50
         },
         "sender_email": {
           "type": "string",
-          "description": "Part of the default sender address before the `@`, for example `hello`. Never send a\nfull address: Reach adds the profile's connected sending domain itself."
+          "description": "Part of the default sender address before the `@`, for example `hello`. Never send a\nfull address: Reach adds the profile's connected sending domain itself.",
+          "maxLength": 64
         }
       },
       "required": [
@@ -18368,7 +18847,8 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18406,7 +18886,8 @@ const tools: OpenApiTool[] = [
         },
         "storeId": {
           "type": "string",
-          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list"
+          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18442,7 +18923,8 @@ const tools: OpenApiTool[] = [
         },
         "storeId": {
           "type": "string",
-          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list"
+          "description": "Hostinger eCommerce store ID, as returned by the eCommerce stores list",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18541,7 +19023,8 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "Name the template is listed under. Not shown to the recipients."
+          "description": "Name the template is listed under. Not shown to the recipients.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18645,7 +19128,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18684,7 +19168,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18723,7 +19208,8 @@ const tools: OpenApiTool[] = [
         },
         "domain": {
           "type": "string",
-          "description": "domain parameter"
+          "description": "domain parameter",
+          "maxLength": 255
         }
       },
       "required": [
@@ -18784,7 +19270,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -18819,7 +19307,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -18855,7 +19345,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -18920,15 +19412,19 @@ const tools: OpenApiTool[] = [
         },
         "project_name": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         },
         "content": {
           "type": "string",
-          "description": "URL pointing to docker-compose.yaml file, Github repository or raw YAML content of the compose file"
+          "description": "URL pointing to docker-compose.yaml file, Github repository or raw YAML content of the compose file",
+          "maxLength": 8192
         },
         "environment": {
           "type": "string",
-          "description": "Project environment variables"
+          "description": "Project environment variables",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -18969,7 +19465,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -19004,7 +19502,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -19039,7 +19539,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -19074,7 +19576,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -19109,7 +19613,9 @@ const tools: OpenApiTool[] = [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -20489,11 +20995,13 @@ const tools: OpenApiTool[] = [
         },
         "date_from": {
           "type": "string",
-          "description": "date_from parameter"
+          "description": "date_from parameter",
+          "format": "date-time"
         },
         "date_to": {
           "type": "string",
-          "description": "date_to parameter"
+          "description": "date_to parameter",
+          "format": "date-time"
         }
       },
       "required": [
@@ -20658,7 +21166,10 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "Panel password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected."
+          "description": "Panel password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         }
       },
       "required": [
@@ -20769,11 +21280,17 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "Root password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+          "description": "Root password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         },
         "panel_password": {
           "type": "string",
-          "description": "Panel password for the panel-based OS template. If not provided, random password will be generated.\nIf OS does not support panel_password this field will be ignored.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected."
+          "description": "Panel password for the panel-based OS template. If not provided, random password will be generated.\nIf OS does not support panel_password this field will be ignored.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         },
         "post_install_script_id": {
           "type": "integer",
@@ -20858,7 +21375,10 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "Root password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+          "description": "Root password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         }
       },
       "required": [
@@ -20908,7 +21428,10 @@ const tools: OpenApiTool[] = [
         },
         "password": {
           "type": "string",
-          "description": "Password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\nUsed as both the root and the panel password, so it must pass both rules: 12 to 50 characters\nwith an uppercase letter, a lowercase letter, a number and at least one of # + ? @ (no other symbols).\nKnown compromised passwords are rejected."
+          "description": "Password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\nUsed as both the root and the panel password, so it must pass both rules: 12 to 50 characters\nwith an uppercase letter, a lowercase letter, a number and at least one of # + ? @ (no other symbols).\nKnown compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         },
         "hostname": {
           "type": "string",
@@ -21221,11 +21744,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "prompt": {
           "type": "string",
-          "description": "What the image should show. For the logo type, the wordmark and mark to render."
+          "description": "What the image should show. For the logo type, the wordmark and mark to render.",
+          "minLength": 3,
+          "maxLength": 2500
         },
         "image_type": {
           "type": "string",
@@ -21241,23 +21767,31 @@ const tools: OpenApiTool[] = [
         },
         "num_of_images": {
           "type": "integer",
-          "description": "How many images to generate"
+          "description": "How many images to generate",
+          "minimum": 1,
+          "maximum": 10
         },
         "width": {
           "type": "integer",
-          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "height": {
           "type": "integer",
-          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "style": {
           "type": "string",
-          "description": "Style tokens appended to photographic prompts. Ignored for the logo type."
+          "description": "Style tokens appended to photographic prompts. Ignored for the logo type.",
+          "maxLength": 500
         },
         "color_guidance": {
           "type": "string",
-          "description": "Colour direction for the logo type only. It is not rendered as text."
+          "description": "Colour direction for the logo type only. It is not rendered as text.",
+          "maxLength": 500
         }
       },
       "required": [
@@ -21303,11 +21837,13 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "generation_id": {
           "type": "string",
-          "description": "Generation ID returned when the generation was started"
+          "description": "Generation ID returned when the generation was started",
+          "format": "uuid"
         },
         "type": {
           "type": "string",
@@ -21352,7 +21888,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "option": {
           "type": "string",
@@ -21396,7 +21933,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "option": {
           "type": "string",
@@ -21450,6 +21988,8 @@ const tools: OpenApiTool[] = [
         "software_ids": {
           "type": "array",
           "description": "WordPress installation (software) identifiers to validate.",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
             "description": "Software identifier"
@@ -21631,7 +22171,8 @@ const tools: OpenApiTool[] = [
             },
             "password": {
               "type": "string",
-              "description": "password parameter"
+              "description": "password parameter",
+              "format": "password"
             }
           },
           "required": [
@@ -21650,7 +22191,8 @@ const tools: OpenApiTool[] = [
             },
             "password": {
               "type": "string",
-              "description": "Password for a new database. Random when omitted or null. Ignored when the named database already exists."
+              "description": "Password for a new database. Random when omitted or null. Ignored when the named database already exists.",
+              "format": "password"
             }
           }
         }
@@ -21742,7 +22284,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -21777,7 +22320,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -21812,7 +22356,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -21847,7 +22392,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "minor": {
           "type": "boolean",
@@ -21894,7 +22440,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -21929,7 +22476,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -21964,7 +22512,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -21999,7 +22548,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -22035,7 +22585,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "enabled": {
           "type": "boolean",
@@ -22078,7 +22629,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -22113,11 +22665,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugin": {
           "type": "string",
-          "description": "Slug of the installed plugin to deactivate."
+          "description": "Slug of the installed plugin to deactivate.",
+          "minLength": 1,
+          "maxLength": 255
         }
       },
       "required": [
@@ -22156,7 +22711,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -22191,7 +22747,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "category": {
           "type": "string",
@@ -22229,7 +22786,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "search": {
           "type": "string",
-          "description": "Search term to match against plugin names. Minimum 3 characters."
+          "description": "Search term to match against plugin names. Minimum 3 characters.",
+          "minLength": 3
         }
       },
       "required": [
@@ -22319,11 +22877,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugins": {
           "type": "array",
           "description": "Slugs of the installed plugins to update to their latest version.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Plugin slug"
@@ -22366,11 +22927,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "theme": {
           "type": "string",
-          "description": "Slug of the installed theme to activate."
+          "description": "Slug of the installed theme to activate.",
+          "minLength": 1,
+          "maxLength": 50
         }
       },
       "required": [
@@ -22409,19 +22973,26 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "theme": {
           "type": "string",
-          "description": "Slug of the theme to install. Hostinger theme slugs (hostinger-blog, hostinger-affiliate-theme, hostinger-ai-theme) trigger the custom installer and forward the optional palette/layout/font fields; any other WordPress theme slug uses the standard installer and ignores those fields."
+          "description": "Slug of the theme to install. Hostinger theme slugs (hostinger-blog, hostinger-affiliate-theme, hostinger-ai-theme) trigger the custom installer and forward the optional palette/layout/font fields; any other WordPress theme slug uses the standard installer and ignores those fields.",
+          "minLength": 1,
+          "maxLength": 50
         },
         "palette": {
           "type": "string",
-          "description": "Palette identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted."
+          "description": "Palette identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted.",
+          "minLength": 1,
+          "maxLength": 50
         },
         "layout": {
           "type": "string",
-          "description": "Layout identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted."
+          "description": "Layout identifier. Only applied when the theme is a Hostinger theme; the default is used when omitted.",
+          "minLength": 1,
+          "maxLength": 50
         },
         "font": {
           "type": "string",
@@ -22475,7 +23046,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         }
       },
       "required": [
@@ -22542,11 +23114,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "themes": {
           "type": "array",
           "description": "Slugs of the installed themes to update to their latest version.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Theme slug"
@@ -22590,7 +23165,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "delete_files": {
           "type": "boolean",
@@ -22638,7 +23214,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "enabled": {
           "type": "boolean",
@@ -22681,11 +23258,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugin": {
           "type": "string",
-          "description": "Slug of the installed plugin to activate."
+          "description": "Slug of the installed plugin to activate.",
+          "minLength": 1,
+          "maxLength": 255
         }
       },
       "required": [
@@ -22776,11 +23356,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugins": {
           "type": "array",
           "description": "Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Plugin slug"
@@ -22823,11 +23406,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "plugins": {
           "type": "array",
           "description": "Slugs of the installed plugins to uninstall.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Plugin slug"
@@ -22870,7 +23456,8 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "slug": {
           "type": "string",
@@ -22977,11 +23564,14 @@ const tools: OpenApiTool[] = [
         },
         "software": {
           "type": "string",
-          "description": "WordPress installation (software) identifier"
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
         },
         "themes": {
           "type": "array",
           "description": "Slugs of the installed themes to uninstall.",
+          "minItems": 1,
+          "maxItems": 20,
           "items": {
             "type": "string",
             "description": "Theme slug"

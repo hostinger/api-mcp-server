@@ -137,11 +137,15 @@ const tools: OpenApiTool[] = [
         },
         "code": {
           "type": "string",
-          "description": "The discount code customers enter at checkout."
+          "description": "The discount code customers enter at checkout.",
+          "minLength": 1,
+          "maxLength": 255
         },
         "name": {
           "type": "string",
-          "description": "A human-friendly discount name."
+          "description": "A human-friendly discount name.",
+          "minLength": 1,
+          "maxLength": 255
         },
         "type": {
           "type": "string",
@@ -154,7 +158,8 @@ const tools: OpenApiTool[] = [
         },
         "value": {
           "type": "integer",
-          "description": "For percentage discounts a whole number 1-100; for fixed discounts an amount in the smallest currency unit (e.g. $10 is 1000). Ignored for free_shipping."
+          "description": "For percentage discounts a whole number 1-100; for fixed discounts an amount in the smallest currency unit (e.g. $10 is 1000). Ignored for free_shipping.",
+          "minimum": 0
         },
         "allocation": {
           "type": "string",
@@ -166,19 +171,23 @@ const tools: OpenApiTool[] = [
         },
         "starts_at": {
           "type": "string",
-          "description": "When the discount becomes active. A bare date (2026-11-27) anchors to time_zone. Defaults to now when omitted."
+          "description": "When the discount becomes active. A bare date (2026-11-27) anchors to time_zone. Defaults to now when omitted.",
+          "format": "date-time"
         },
         "ends_at": {
           "type": "string",
-          "description": "When the discount expires. A bare date runs to the end of that day in time_zone. Never expires when omitted."
+          "description": "When the discount expires. A bare date runs to the end of that day in time_zone. Never expires when omitted.",
+          "format": "date-time"
         },
         "usage_limit": {
           "type": "integer",
-          "description": "Maximum number of times the discount can be redeemed."
+          "description": "Maximum number of times the discount can be redeemed.",
+          "minimum": 1
         },
         "min_cart_value": {
           "type": "integer",
-          "description": "Minimum cart value in the smallest currency unit required for the discount to apply."
+          "description": "Minimum cart value in the smallest currency unit required for the discount to apply.",
+          "minimum": 1
         },
         "time_zone": {
           "type": "string",
@@ -311,7 +320,8 @@ const tools: OpenApiTool[] = [
               },
               "quantity": {
                 "type": "integer",
-                "description": "Quantity of the line item to fulfil."
+                "description": "Quantity of the line item to fulfil.",
+                "minimum": 1
               }
             },
             "required": [
@@ -322,11 +332,13 @@ const tools: OpenApiTool[] = [
         },
         "tracking_number": {
           "type": "string",
-          "description": "Carrier tracking number for the shipment."
+          "description": "Carrier tracking number for the shipment.",
+          "maxLength": 255
         },
         "tracking_url": {
           "type": "string",
-          "description": "Public tracking URL for the shipment. Requires tracking_number."
+          "description": "Public tracking URL for the shipment. Requires tracking_number.",
+          "maxLength": 2048
         },
         "notify_customer": {
           "type": "boolean",
@@ -512,7 +524,8 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "Optional display name shown to customers at checkout."
+          "description": "Optional display name shown to customers at checkout.",
+          "maxLength": 255
         }
       },
       "required": [
@@ -694,11 +707,13 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "The product name."
+          "description": "The product name.",
+          "maxLength": 255
         },
         "description": {
           "type": "string",
-          "description": "The product description."
+          "description": "The product description.",
+          "maxLength": 5000
         },
         "status": {
           "type": "string",
@@ -712,28 +727,37 @@ const tools: OpenApiTool[] = [
         "seo_settings": {
           "type": "object",
           "description": "Search-engine settings to change. Send at least one field; omitted fields keep their current values.",
+          "minProperties": 1,
           "properties": {
             "title": {
               "type": "string",
-              "description": "Search-engine title for the product page."
+              "description": "Search-engine title for the product page.",
+              "minLength": 1,
+              "maxLength": 255
             },
             "description": {
               "type": "string",
-              "description": "Search-engine description for the product page."
+              "description": "Search-engine description for the product page.",
+              "maxLength": 1000
             },
             "slug": {
               "type": "string",
-              "description": "URL slug of the product page. Lowercase letters, digits and dashes."
+              "description": "URL slug of the product page. Lowercase letters, digits and dashes.",
+              "pattern": "^[a-z0-9-]+$",
+              "minLength": 1,
+              "maxLength": 150
             }
           }
         },
         "collection_changes": {
           "type": "object",
           "description": "Adds the product to or removes it from collections without touching its other collections. Send at least one collection in add or remove.",
+          "minProperties": 1,
           "properties": {
             "add": {
               "type": "array",
               "description": "Collections to add the product to. Every id must exist in the store.",
+              "maxItems": 100,
               "items": {
                 "type": "object",
                 "description": "add parameter",
@@ -751,6 +775,7 @@ const tools: OpenApiTool[] = [
             "remove": {
               "type": "array",
               "description": "Collections to take the product out of. Ids the product is not in are ignored.",
+              "maxItems": 100,
               "items": {
                 "type": "object",
                 "description": "remove parameter",
@@ -807,23 +832,29 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "The product name."
+          "description": "The product name.",
+          "maxLength": 255
         },
         "price": {
           "type": "integer",
-          "description": "Price in the smallest currency unit (e.g. cents). Must be positive."
+          "description": "Price in the smallest currency unit (e.g. cents). Must be positive.",
+          "minimum": 1
         },
         "description": {
           "type": "string",
-          "description": "The product description."
+          "description": "The product description.",
+          "maxLength": 5000
         },
         "currency": {
           "type": "string",
-          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted."
+          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted.",
+          "minLength": 3,
+          "maxLength": 3
         },
         "download_url": {
           "type": "string",
-          "description": "Optional external download link delivered to the customer after purchase."
+          "description": "Optional external download link delivered to the customer after purchase.",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -939,35 +970,47 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "The product name."
+          "description": "The product name.",
+          "maxLength": 255
         },
         "price": {
           "type": "integer",
-          "description": "Price in the smallest currency unit (e.g. cents). Must be positive."
+          "description": "Price in the smallest currency unit (e.g. cents). Must be positive.",
+          "minimum": 1
         },
         "description": {
           "type": "string",
-          "description": "The product description."
+          "description": "The product description.",
+          "maxLength": 5000
         },
         "currency": {
           "type": "string",
-          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted."
+          "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted.",
+          "minLength": 3,
+          "maxLength": 3
         },
         "seo_settings": {
           "type": "object",
           "description": "Search-engine settings. Omitted fields are generated from the name and description; a slug already in use gets a numeric suffix. Send at least one field.",
+          "minProperties": 1,
           "properties": {
             "title": {
               "type": "string",
-              "description": "Search-engine title for the product page."
+              "description": "Search-engine title for the product page.",
+              "minLength": 1,
+              "maxLength": 255
             },
             "description": {
               "type": "string",
-              "description": "Search-engine description for the product page."
+              "description": "Search-engine description for the product page.",
+              "maxLength": 1000
             },
             "slug": {
               "type": "string",
-              "description": "URL slug of the product page. Lowercase letters, digits and dashes."
+              "description": "URL slug of the product page. Lowercase letters, digits and dashes.",
+              "pattern": "^[a-z0-9-]+$",
+              "minLength": 1,
+              "maxLength": 150
             }
           }
         }
@@ -1016,11 +1059,13 @@ const tools: OpenApiTool[] = [
         },
         "image_url": {
           "type": "string",
-          "description": "Publicly reachable URL of a raster image (JPEG, PNG, GIF or WebP), maximum 15MB. Fetching\nthe image requires HTTPS on port 443 without embedded credentials. At most one redirect\nis allowed; its destination must meet the same URL requirements. Private or reserved\nnetwork destinations, unsupported URLs and longer redirect chains are rejected. The image\nis fetched, virus-scanned and validated by content, then stored on the CDN. SVG is not\naccepted. Provide either this or object_name."
+          "description": "Publicly reachable URL of a raster image (JPEG, PNG, GIF or WebP), maximum 15MB. Fetching\nthe image requires HTTPS on port 443 without embedded credentials. At most one redirect\nis allowed; its destination must meet the same URL requirements. Private or reserved\nnetwork destinations, unsupported URLs and longer redirect chains are rejected. The image\nis fetched, virus-scanned and validated by content, then stored on the CDN. SVG is not\naccepted. Provide either this or object_name.",
+          "maxLength": 2048
         },
         "object_name": {
           "type": "string",
-          "description": "Key returned by the upload-url endpoint. Provide this instead of image_url to attach an uploaded image."
+          "description": "Key returned by the upload-url endpoint. Provide this instead of image_url to attach an uploaded image.",
+          "maxLength": 1024
         },
         "is_thumbnail": {
           "type": "boolean",
@@ -1102,11 +1147,13 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Merchant-facing custom name. Required for custom channels; not supported for quick-link."
+          "description": "Merchant-facing custom name. Required for custom channels; not supported for quick-link.",
+          "maxLength": 100
         },
         "url": {
           "type": "string",
-          "description": "Optional public url for the channel. Custom channels only; not supported for quick-link."
+          "description": "Optional public url for the channel. Custom channels only; not supported for quick-link.",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -1151,11 +1198,13 @@ const tools: OpenApiTool[] = [
         },
         "name": {
           "type": "string",
-          "description": "Merchant-facing custom name shown in the sales channels list. Pass null to clear it."
+          "description": "Merchant-facing custom name shown in the sales channels list. Pass null to clear it.",
+          "maxLength": 100
         },
         "url": {
           "type": "string",
-          "description": "Public address where the custom sales channel lives. Pass null to clear it."
+          "description": "Public address where the custom sales channel lives. Pass null to clear it.",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -1194,7 +1243,8 @@ const tools: OpenApiTool[] = [
         },
         "price": {
           "type": "integer",
-          "description": "Flat shipping rate in the smallest currency unit (e.g. cents). Use 0 for free shipping."
+          "description": "Flat shipping rate in the smallest currency unit (e.g. cents). Use 0 for free shipping.",
+          "minimum": 0
         }
       },
       "required": [
@@ -1287,11 +1337,14 @@ const tools: OpenApiTool[] = [
       "properties": {
         "name": {
           "type": "string",
-          "description": "name parameter"
+          "description": "name parameter",
+          "maxLength": 255
         },
         "country_code": {
           "type": "string",
-          "description": "ISO 3166-1 alpha-2 country code."
+          "description": "ISO 3166-1 alpha-2 country code.",
+          "minLength": 2,
+          "maxLength": 2
         },
         "company_email": {
           "type": "string",
@@ -1303,7 +1356,9 @@ const tools: OpenApiTool[] = [
         },
         "language": {
           "type": "string",
-          "description": "ISO 639-1 language code."
+          "description": "ISO 639-1 language code.",
+          "minLength": 2,
+          "maxLength": 2
         },
         "sales_channel": {
           "type": "object",
@@ -1318,7 +1373,8 @@ const tools: OpenApiTool[] = [
             },
             "external_id": {
               "type": "string",
-              "description": "External identifier for the sales channel."
+              "description": "External identifier for the sales channel.",
+              "maxLength": 255
             }
           }
         }
@@ -1396,6 +1452,8 @@ const tools: OpenApiTool[] = [
         "variants": {
           "type": "array",
           "description": "Variants to update in place by id, up to 100. Variants omitted from the list are left untouched.",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "object",
             "description": "variants parameter",
@@ -1406,15 +1464,19 @@ const tools: OpenApiTool[] = [
               },
               "title": {
                 "type": "string",
-                "description": "The variant title."
+                "description": "The variant title.",
+                "minLength": 1,
+                "maxLength": 255
               },
               "sku": {
                 "type": "string",
-                "description": "The variant SKU."
+                "description": "The variant SKU.",
+                "maxLength": 255
               },
               "inventory_quantity": {
                 "type": "integer",
-                "description": "Units in stock."
+                "description": "Units in stock.",
+                "minimum": 0
               },
               "manage_inventory": {
                 "type": "boolean",
@@ -1423,21 +1485,27 @@ const tools: OpenApiTool[] = [
               "prices": {
                 "type": "array",
                 "description": "The full list of prices for the variant, replacing the existing ones. A free item is amount: 0.",
+                "minItems": 1,
+                "maxItems": 50,
                 "items": {
                   "type": "object",
                   "description": "prices parameter",
                   "properties": {
                     "amount": {
                       "type": "integer",
-                      "description": "Price in the smallest currency unit (e.g. cents)."
+                      "description": "Price in the smallest currency unit (e.g. cents).",
+                      "minimum": 0
                     },
                     "sale_amount": {
                       "type": "integer",
-                      "description": "Optional sale price in the smallest currency unit; must be lower than amount."
+                      "description": "Optional sale price in the smallest currency unit; must be lower than amount.",
+                      "minimum": 0
                     },
                     "currency": {
                       "type": "string",
-                      "description": "ISO 4217 currency code. Defaults to the store's default currency."
+                      "description": "ISO 4217 currency code. Defaults to the store's default currency.",
+                      "minLength": 3,
+                      "maxLength": 3
                     }
                   },
                   "required": [
@@ -1572,26 +1640,34 @@ const tools: OpenApiTool[] = [
         },
         "title": {
           "type": "string",
-          "description": "The variant title. Defaults to the option values joined with ' / ' (e.g. 'Red / L')."
+          "description": "The variant title. Defaults to the option values joined with ' / ' (e.g. 'Red / L').",
+          "maxLength": 255
         },
         "sku": {
           "type": "string",
-          "description": "The variant SKU."
+          "description": "The variant SKU.",
+          "maxLength": 255
         },
         "options": {
           "type": "array",
           "description": "Option name/value pairs that distinguish this variant, e.g. [{name: Size, value: M}]. Options missing from the product are created; provide a value for every option the product already has.",
+          "minItems": 1,
+          "maxItems": 10,
           "items": {
             "type": "object",
             "description": "options parameter",
             "properties": {
               "name": {
                 "type": "string",
-                "description": "Option name, e.g. Size."
+                "description": "Option name, e.g. Size.",
+                "minLength": 1,
+                "maxLength": 255
               },
               "value": {
                 "type": "string",
-                "description": "Option value for this variant, e.g. M."
+                "description": "Option value for this variant, e.g. M.",
+                "minLength": 1,
+                "maxLength": 255
               }
             },
             "required": [
@@ -1603,21 +1679,27 @@ const tools: OpenApiTool[] = [
         "prices": {
           "type": "array",
           "description": "Prices per currency. Amounts are integers in the smallest currency unit. A free item is amount: 0.",
+          "minItems": 1,
+          "maxItems": 50,
           "items": {
             "type": "object",
             "description": "prices parameter",
             "properties": {
               "amount": {
                 "type": "integer",
-                "description": "Price in the smallest currency unit (e.g. cents)."
+                "description": "Price in the smallest currency unit (e.g. cents).",
+                "minimum": 0
               },
               "sale_amount": {
                 "type": "integer",
-                "description": "Optional sale price in the smallest currency unit; must be lower than amount."
+                "description": "Optional sale price in the smallest currency unit; must be lower than amount.",
+                "minimum": 0
               },
               "currency": {
                 "type": "string",
-                "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted."
+                "description": "ISO 4217 currency code. Defaults to the store's default currency when omitted.",
+                "minLength": 3,
+                "maxLength": 3
               }
             },
             "required": [
@@ -1627,7 +1709,8 @@ const tools: OpenApiTool[] = [
         },
         "inventory_quantity": {
           "type": "integer",
-          "description": "Units in stock. Defaults to 0."
+          "description": "Units in stock. Defaults to 0.",
+          "minimum": 0
         },
         "manage_inventory": {
           "type": "boolean",

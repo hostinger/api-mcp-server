@@ -94,7 +94,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -129,7 +131,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -165,7 +169,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -230,15 +236,19 @@ export default [
         },
         "project_name": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         },
         "content": {
           "type": "string",
-          "description": "URL pointing to docker-compose.yaml file, Github repository or raw YAML content of the compose file"
+          "description": "URL pointing to docker-compose.yaml file, Github repository or raw YAML content of the compose file",
+          "maxLength": 8192
         },
         "environment": {
           "type": "string",
-          "description": "Project environment variables"
+          "description": "Project environment variables",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -279,7 +289,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -314,7 +326,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -349,7 +363,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -384,7 +400,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -419,7 +437,9 @@ export default [
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only"
+          "description": "Docker Compose project name using alphanumeric characters, dashes, and underscores only",
+          "minLength": 3,
+          "maxLength": 64
         }
       },
       "required": [
@@ -1795,11 +1815,13 @@ export default [
         },
         "date_from": {
           "type": "string",
-          "description": "date_from parameter"
+          "description": "date_from parameter",
+          "format": "date-time"
         },
         "date_to": {
           "type": "string",
-          "description": "date_to parameter"
+          "description": "date_to parameter",
+          "format": "date-time"
         }
       },
       "required": [
@@ -1964,7 +1986,10 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "Panel password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected."
+          "description": "Panel password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         }
       },
       "required": [
@@ -2075,11 +2100,17 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "Root password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+          "description": "Root password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         },
         "panel_password": {
           "type": "string",
-          "description": "Panel password for the panel-based OS template. If not provided, random password will be generated.\nIf OS does not support panel_password this field will be ignored.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected."
+          "description": "Panel password for the panel-based OS template. If not provided, random password will be generated.\nIf OS does not support panel_password this field will be ignored.\nPassword will not be shown in the response.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n#%+:?@ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         },
         "post_install_script_id": {
           "type": "integer",
@@ -2164,7 +2195,10 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "Root password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+          "description": "Root password for the virtual machine.\n12 to 50 characters with an uppercase letter, a lowercase letter, a number and at least one of\n-().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         }
       },
       "required": [
@@ -2214,7 +2248,10 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "Password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\nUsed as both the root and the panel password, so it must pass both rules: 12 to 50 characters\nwith an uppercase letter, a lowercase letter, a number and at least one of # + ? @ (no other symbols).\nKnown compromised passwords are rejected."
+          "description": "Password for the virtual machine. If not provided, random password will be generated.\nPassword will not be shown in the response.\nUsed as both the root and the panel password, so it must pass both rules: 12 to 50 characters\nwith an uppercase letter, a lowercase letter, a number and at least one of # + ? @ (no other symbols).\nKnown compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         },
         "hostname": {
           "type": "string",

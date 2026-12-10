@@ -195,6 +195,7 @@ const tools: OpenApiTool[] = [
         "blocked_models": {
           "type": "array",
           "description": "Model codes this key cannot call, from the AI Router model catalog. Replaces the current list; `null` clears it",
+          "maxItems": 256,
           "items": {
             "type": "string",
             "description": "blocked_models parameter"
@@ -202,7 +203,8 @@ const tools: OpenApiTool[] = [
         },
         "expires_at": {
           "type": "string",
-          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires"
+          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+          "format": "date-time"
         },
         "is_default": {
           "type": "boolean",
@@ -271,7 +273,8 @@ const tools: OpenApiTool[] = [
       "properties": {
         "name": {
           "type": "string",
-          "description": "API key name"
+          "description": "API key name",
+          "maxLength": 255
         },
         "budget_daily": {
           "type": "number",
@@ -284,6 +287,7 @@ const tools: OpenApiTool[] = [
         "blocked_models": {
           "type": "array",
           "description": "Model codes this key cannot call, from the AI Router model catalog",
+          "maxItems": 256,
           "items": {
             "type": "string",
             "description": "blocked_models parameter"
@@ -291,7 +295,8 @@ const tools: OpenApiTool[] = [
         },
         "expires_at": {
           "type": "string",
-          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires"
+          "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+          "format": "date-time"
         },
         "is_strict_parameter_mode": {
           "type": "boolean",

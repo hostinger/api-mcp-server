@@ -134,7 +134,8 @@ export default [
               },
               "text": {
                 "type": "string",
-                "description": "Detailed project specification.\nInclude purpose, key features, user flows, data models, and design preferences.\nThe specification should be detailed and comprehensive, covering all aspects of the project."
+                "description": "Detailed project specification.\nInclude purpose, key features, user flows, data models, and design preferences.\nThe specification should be detailed and comprehensive, covering all aspects of the project.",
+                "maxLength": 20000
               }
             },
             "required": [
@@ -192,7 +193,8 @@ export default [
               },
               "text": {
                 "type": "string",
-                "description": "Detailed description of the changes to apply to the website.\nInclude which sections, features, content or design should change and how.\nThe specification should be detailed and comprehensive, covering all requested changes."
+                "description": "Detailed description of the changes to apply to the website.\nInclude which sections, features, content or design should change and how.\nThe specification should be detailed and comprehensive, covering all requested changes.",
+                "maxLength": 20000
               }
             },
             "required": [
@@ -304,7 +306,8 @@ export default [
         },
         "taskId": {
           "type": "string",
-          "description": "The build task ID, returned as `task.id` by the `Create website` and `Edit website` tools"
+          "description": "The build task ID, returned as `task.id` by the `Create website` and `Edit website` tools",
+          "maxLength": 64
         }
       },
       "required": [

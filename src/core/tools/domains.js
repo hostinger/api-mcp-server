@@ -90,7 +90,9 @@ export default [
       "properties": {
         "description": {
           "type": "string",
-          "description": "Free-text description of the project the domain is needed for"
+          "description": "Free-text description of the project the domain is needed for",
+          "minLength": 2,
+          "maxLength": 1000
         },
         "limit": {
           "type": "integer",
@@ -129,7 +131,9 @@ export default [
       "properties": {
         "domain": {
           "type": "string",
-          "description": "Domain name to base the suggestions on"
+          "description": "Domain name to base the suggestions on",
+          "minLength": 1,
+          "maxLength": 255
         },
         "limit": {
           "type": "integer",
@@ -252,11 +256,15 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "Folder name, unique within the account"
+          "description": "Folder name, unique within the account",
+          "minLength": 1,
+          "maxLength": 60
         },
         "sort_order": {
           "type": "integer",
-          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last."
+          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.",
+          "minimum": 0,
+          "maximum": 255
         }
       },
       "required": [
@@ -295,6 +303,8 @@ export default [
         "domains": {
           "type": "array",
           "description": "Domain names",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
             "description": "domains parameter"
@@ -338,6 +348,8 @@ export default [
         "domains": {
           "type": "array",
           "description": "Domain names",
+          "minItems": 1,
+          "maxItems": 100,
           "items": {
             "type": "string",
             "description": "domains parameter"
@@ -398,11 +410,15 @@ export default [
       "properties": {
         "name": {
           "type": "string",
-          "description": "Folder name, unique within the account"
+          "description": "Folder name, unique within the account",
+          "minLength": 1,
+          "maxLength": 60
         },
         "sort_order": {
           "type": "integer",
-          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.\nDefaults to the end of the list."
+          "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.\nDefaults to the end of the list.",
+          "minimum": 0,
+          "maximum": 255
         }
       },
       "required": [
@@ -1621,6 +1637,7 @@ export default [
         "change_for": {
           "type": "array",
           "description": "Contact roles to repoint to the new WHOIS profile",
+          "maxItems": 4,
           "items": {
             "type": "string",
             "description": "change_for parameter",

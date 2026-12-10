@@ -71,7 +71,8 @@ export default [
         },
         "local_part": {
           "type": "string",
-          "description": "Local part of the alias address (the part before the @). The domain is taken from the mailbox. Case-insensitive and stored lowercase; must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between."
+          "description": "Local part of the alias address (the part before the @). The domain is taken from the mailbox. Case-insensitive and stored lowercase; must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between.",
+          "maxLength": 50
         }
       },
       "required": [
@@ -144,7 +145,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -178,7 +180,8 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "Human-readable label for this token"
+          "description": "Human-readable label for this token",
+          "maxLength": 255
         },
         "scope": {
           "type": "object",
@@ -274,7 +277,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": []
@@ -314,15 +318,18 @@ export default [
         },
         "display_name": {
           "type": "string",
-          "description": "Sender display name used for the reply"
+          "description": "Sender display name used for the reply",
+          "maxLength": 255
         },
         "starts_at": {
           "type": "string",
-          "description": "When the autoreply becomes active. Defaults to now."
+          "description": "When the autoreply becomes active. Defaults to now.",
+          "format": "date-time"
         },
         "ends_at": {
           "type": "string",
-          "description": "When the autoreply stops. Omit for an indefinite autoreply."
+          "description": "When the autoreply stops. Omit for an indefinite autoreply.",
+          "format": "date-time"
         }
       },
       "required": [
@@ -374,15 +381,18 @@ export default [
         },
         "display_name": {
           "type": "string",
-          "description": "Sender display name used for the reply"
+          "description": "Sender display name used for the reply",
+          "maxLength": 255
         },
         "starts_at": {
           "type": "string",
-          "description": "When the autoreply becomes active. Defaults to now."
+          "description": "When the autoreply becomes active. Defaults to now.",
+          "format": "date-time"
         },
         "ends_at": {
           "type": "string",
-          "description": "When the autoreply stops. Omit for an indefinite autoreply."
+          "description": "When the autoreply stops. Omit for an indefinite autoreply.",
+          "format": "date-time"
         }
       },
       "required": [
@@ -460,7 +470,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -559,7 +570,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -701,7 +713,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -804,19 +817,23 @@ export default [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -845,7 +862,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -879,19 +897,23 @@ export default [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -907,7 +929,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -941,19 +964,23 @@ export default [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -977,7 +1004,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1011,19 +1039,23 @@ export default [
         },
         "email": {
           "type": "string",
-          "description": "Mailbox email address. Must belong to the order's domain."
+          "description": "Mailbox email address. Must belong to the order's domain.",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "event": {
           "type": "string",
@@ -1044,7 +1076,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1079,19 +1112,23 @@ export default [
         },
         "account": {
           "type": "string",
-          "description": "Filter log entries by a specific email account"
+          "description": "Filter log entries by a specific email account",
+          "format": "email"
         },
         "date": {
           "type": "string",
-          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given."
+          "description": "Exact date filter (YYYY-MM-DD). Takes precedence over `from_date`/`to_date` when both are given.",
+          "format": "date"
         },
         "from_date": {
           "type": "string",
-          "description": "Date range start (RFC 3339)"
+          "description": "Date range start (RFC 3339)",
+          "format": "date-time"
         },
         "to_date": {
           "type": "string",
-          "description": "Date range end (RFC 3339)"
+          "description": "Date range end (RFC 3339)",
+          "format": "date-time"
         },
         "status": {
           "type": "string",
@@ -1115,7 +1152,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1149,7 +1187,8 @@ export default [
         },
         "search": {
           "type": "string",
-          "description": "Filter mailboxes whose email address contains the given string"
+          "description": "Filter mailboxes whose email address contains the given string",
+          "maxLength": 255
         },
         "sort": {
           "type": "string",
@@ -1165,7 +1204,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1199,11 +1239,16 @@ export default [
         },
         "local_part": {
           "type": "string",
-          "description": "Local part of the mailbox address (the part before the @). The domain is taken from the order. Must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between."
+          "description": "Local part of the mailbox address (the part before the @). The domain is taken from the order. Must start and end with a letter or digit; single dots, underscores and hyphens are allowed in between.",
+          "pattern": "^(?=[a-z0-9])(?=.*[a-z0-9]$)[a-z0-9_-]+(?:\\.[a-z0-9_-]+)*$",
+          "maxLength": 50
         },
         "password": {
           "type": "string",
-          "description": "Mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character."
+          "description": "Mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character.",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
@@ -1275,7 +1320,10 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "New mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character; must not be a commonly used password."
+          "description": "New mailbox password. Minimum 8 characters with uppercase, lowercase, number and special character; must not be a commonly used password.",
+          "format": "password",
+          "minLength": 8,
+          "maxLength": 50
         }
       },
       "required": [
@@ -1340,7 +1388,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": []
@@ -1402,7 +1451,8 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "Human-readable name for this webhook"
+          "description": "Human-readable name for this webhook",
+          "maxLength": 255
         },
         "description": {
           "type": "string",
@@ -1430,7 +1480,8 @@ export default [
         },
         "url": {
           "type": "string",
-          "description": "Publicly reachable URL that receives the webhook POST requests"
+          "description": "Publicly reachable URL that receives the webhook POST requests",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -1482,7 +1533,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -1578,7 +1630,8 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "New human-readable name for the webhook"
+          "description": "New human-readable name for the webhook",
+          "maxLength": 255
         },
         "description": {
           "type": "string",
@@ -1606,7 +1659,8 @@ export default [
         },
         "url": {
           "type": "string",
-          "description": "New URL to deliver events to"
+          "description": "New URL to deliver events to",
+          "maxLength": 2048
         }
       },
       "required": [
@@ -1664,7 +1718,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [

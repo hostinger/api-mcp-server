@@ -198,11 +198,15 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "Service name, unique within the instance"
+          "description": "Service name, unique within the instance",
+          "minLength": 3,
+          "maxLength": 128
         },
         "internal_port": {
           "type": "integer",
-          "description": "Port the service listens on inside the instance, unique within the instance"
+          "description": "Port the service listens on inside the instance, unique within the instance",
+          "minimum": 1,
+          "maximum": 65535
         },
         "protocol": {
           "type": "string",
@@ -289,14 +293,19 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "Instance name, unique among your instances. Letters, numbers, dashes and underscores only"
+          "description": "Instance name, unique among your instances. Letters, numbers, dashes and underscores only",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 3,
+          "maxLength": 128
         },
         "public_keys": {
           "type": "array",
           "description": "SSH public keys to add to the instance",
+          "maxItems": 10,
           "items": {
             "type": "string",
-            "description": "public_keys parameter"
+            "description": "public_keys parameter",
+            "maxLength": 2048
           }
         }
       },

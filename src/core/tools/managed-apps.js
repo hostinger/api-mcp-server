@@ -67,7 +67,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "actionId": {
           "type": "integer",
@@ -102,7 +103,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "page": {
           "type": "integer",
@@ -136,11 +138,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -171,11 +176,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -207,11 +215,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -242,7 +253,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "catalogApplicationId": {
           "type": "integer",
@@ -250,7 +262,8 @@ export default [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -284,7 +297,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -314,11 +328,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -349,11 +366,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -384,15 +404,19 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         },
         "applicationAction": {
           "type": "string",
-          "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`"
+          "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`",
+          "pattern": "^[a-z][a-z.]*$"
         },
         "params": {
           "type": "object",
@@ -432,19 +456,24 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         },
         "content": {
           "type": "string",
-          "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80"
+          "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80",
+          "maxLength": 32768
         },
         "environment": {
           "type": "string",
-          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key"
+          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -479,11 +508,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -514,11 +546,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -549,11 +584,14 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "projectName": {
           "type": "string",
-          "description": "Docker Compose project name of the installed app"
+          "description": "Docker Compose project name of the installed app",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "maxLength": 63
         }
       },
       "required": [
@@ -584,7 +622,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "catalogApplicationId": {
           "type": "integer",
@@ -619,7 +658,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -672,7 +712,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -702,14 +743,17 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "keys": {
           "type": "array",
           "description": "SSH public key lines to add, each as in id_ed25519.pub: the type (ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384 or ecdsa-sha2-nistp521), the base64 key and an optional comment. Never a private key",
+          "minItems": 1,
           "items": {
             "type": "string",
-            "description": "keys parameter"
+            "description": "keys parameter",
+            "maxLength": 1024
           }
         }
       },
@@ -745,14 +789,17 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "keys": {
           "type": "array",
           "description": "The `key` of each SSH key to remove, as the SSH key list returns it. Every line of that key on the virtual machine is removed, whatever its comment",
+          "minItems": 1,
           "items": {
             "type": "string",
-            "description": "keys parameter"
+            "description": "keys parameter",
+            "maxLength": 1024
           }
         }
       },
@@ -787,7 +834,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -840,7 +888,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "period": {
           "type": "string",
@@ -881,7 +930,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "catalog_application_id": {
           "type": "integer",
@@ -889,7 +939,8 @@ export default [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -924,7 +975,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -955,11 +1007,15 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "password": {
           "type": "string",
-          "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected."
+          "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+          "format": "password",
+          "minLength": 12,
+          "maxLength": 50
         }
       },
       "required": [
@@ -993,7 +1049,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         },
         "data_center_id": {
           "type": "integer",
@@ -1005,7 +1062,8 @@ export default [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs"
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "maxLength": 8192
         }
       },
       "required": [
@@ -1042,7 +1100,8 @@ export default [
       "properties": {
         "virtualMachineId": {
           "type": "string",
-          "description": "Virtual machine ID"
+          "description": "Virtual machine ID",
+          "format": "uuid"
         }
       },
       "required": [

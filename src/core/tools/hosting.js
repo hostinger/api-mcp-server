@@ -1131,7 +1131,9 @@ export default [
         },
         "prompt": {
           "type": "string",
-          "description": "What the image should show. For the logo type, the wordmark and mark to render."
+          "description": "What the image should show. For the logo type, the wordmark and mark to render.",
+          "minLength": 3,
+          "maxLength": 2500
         },
         "image_type": {
           "type": "string",
@@ -1147,23 +1149,31 @@ export default [
         },
         "num_of_images": {
           "type": "integer",
-          "description": "How many images to generate"
+          "description": "How many images to generate",
+          "minimum": 1,
+          "maximum": 10
         },
         "width": {
           "type": "integer",
-          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output width in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "height": {
           "type": "integer",
-          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type."
+          "description": "Output height in pixels. Defaults per image type and is ignored for the logo type.",
+          "minimum": 128,
+          "maximum": 2048
         },
         "style": {
           "type": "string",
-          "description": "Style tokens appended to photographic prompts. Ignored for the logo type."
+          "description": "Style tokens appended to photographic prompts. Ignored for the logo type.",
+          "maxLength": 500
         },
         "color_guidance": {
           "type": "string",
-          "description": "Colour direction for the logo type only. It is not rendered as text."
+          "description": "Colour direction for the logo type only. It is not rendered as text.",
+          "maxLength": 500
         }
       },
       "required": [
@@ -1213,7 +1223,8 @@ export default [
         },
         "generation_id": {
           "type": "string",
-          "description": "Generation ID returned when the generation was started"
+          "description": "Generation ID returned when the generation was started",
+          "format": "uuid"
         }
       },
       "required": [
@@ -1399,7 +1410,8 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "New database user password."
+          "description": "New database user password.",
+          "format": "password"
         }
       },
       "required": [
@@ -1442,7 +1454,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "domain": {
           "type": "string",
@@ -1454,7 +1467,8 @@ export default [
         },
         "search": {
           "type": "string",
-          "description": "Search databases by name, user, or creation date."
+          "description": "Search databases by name, user, or creation date.",
+          "maxLength": 512
         }
       },
       "required": [
@@ -1496,7 +1510,8 @@ export default [
         },
         "password": {
           "type": "string",
-          "description": "Database user password."
+          "description": "Database user password.",
+          "format": "password"
         },
         "website_domain": {
           "type": "string",
@@ -1738,11 +1753,17 @@ export default [
         },
         "name": {
           "type": "string",
-          "description": "Optional database name. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full name is 12 to 25 characters."
+          "description": "Optional database name. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full name is 12 to 25 characters.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_]*$",
+          "minLength": 1,
+          "maxLength": 25
         },
         "user": {
           "type": "string",
-          "description": "Optional database user. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full user is 12 to 25 characters."
+          "description": "Optional database user. Generated when omitted. Letters, digits and underscores;\nmust not start with an underscore. Up to 14 characters without the account username\nprefix (`u123456789_`), which is added automatically when missing. With the prefix\nthe full user is 12 to 25 characters.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_]*$",
+          "minLength": 1,
+          "maxLength": 25
         }
       },
       "required": [
@@ -2163,15 +2184,20 @@ export default [
         },
         "max_depth": {
           "type": "integer",
-          "description": "How many directory levels deep to recurse."
+          "description": "How many directory levels deep to recurse.",
+          "minimum": 1,
+          "maximum": 10
         },
         "max_items": {
           "type": "integer",
-          "description": "Max number of entries to return in this page."
+          "description": "Max number of entries to return in this page.",
+          "minimum": 1,
+          "maximum": 2000
         },
         "offset": {
           "type": "integer",
-          "description": "Number of entries to skip. Page with offset + item count until reaching total_items."
+          "description": "Number of entries to skip. Page with offset + item count until reaching total_items.",
+          "minimum": 0
         },
         "file_types": {
           "type": "array",
@@ -2228,11 +2254,14 @@ export default [
         },
         "from_line": {
           "type": "integer",
-          "description": "Line offset to start reading from."
+          "description": "Line offset to start reading from.",
+          "minimum": 0
         },
         "max_lines": {
           "type": "integer",
-          "description": "Max number of lines to return."
+          "description": "Max number of lines to return.",
+          "minimum": 1,
+          "maximum": 5000
         }
       },
       "required": [
@@ -2276,7 +2305,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "states": {
           "type": "array",
@@ -2371,19 +2401,29 @@ export default [
         },
         "owner": {
           "type": "string",
-          "description": "Repository owner login, as returned by `List Git installation repositories`. GitLab group\npaths use slashes."
+          "description": "Repository owner login, as returned by `List Git installation repositories`. GitLab group\npaths use slashes.",
+          "pattern": "^[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?(\\/[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?)*$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "repository": {
           "type": "string",
-          "description": "Repository name without the .git suffix"
+          "description": "Repository name without the .git suffix",
+          "pattern": "^[a-zA-Z0-9_-]([a-zA-Z0-9._-]{0,98}[a-zA-Z0-9_-])?$",
+          "minLength": 1,
+          "maxLength": 100
         },
         "branch": {
           "type": "string",
-          "description": "Branch to deploy"
+          "description": "Branch to deploy",
+          "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,198}[a-zA-Z0-9._-])?$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "directory": {
           "type": "string",
-          "description": "Subdirectory under the website document root to deploy into. Empty, null or omitted means\nthe document root."
+          "description": "Subdirectory under the website document root to deploy into. Empty, null or omitted means\nthe document root.",
+          "maxLength": 255
         },
         "is_enabled": {
           "type": "boolean",
@@ -2475,7 +2515,8 @@ export default [
         },
         "uuid": {
           "type": "string",
-          "description": "Auto-deployment UUID from `List Git auto-deployments`"
+          "description": "Auto-deployment UUID from `List Git auto-deployments`",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2550,7 +2591,8 @@ export default [
       "properties": {
         "uuid": {
           "type": "string",
-          "description": "Git installation UUID from the List Git installations endpoint"
+          "description": "Git installation UUID from the List Git installations endpoint",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2589,15 +2631,21 @@ export default [
         },
         "repository_url": {
           "type": "string",
-          "description": "Clone URL of the repository on any Git host, SSH or HTTPS. Private repositories need an SSH URL\nand the account's Git SSH key added to the repository as a deploy key. An HTTP or HTTPS URL with\na username or token, or any URL with a password, is rejected."
+          "description": "Clone URL of the repository on any Git host, SSH or HTTPS. Private repositories need an SSH URL\nand the account's Git SSH key added to the repository as a deploy key. An HTTP or HTTPS URL with\na username or token, or any URL with a password, is rejected.",
+          "minLength": 1,
+          "maxLength": 255
         },
         "branch": {
           "type": "string",
-          "description": "Branch to clone and pull"
+          "description": "Branch to clone and pull",
+          "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,253}[a-zA-Z0-9._-])?$",
+          "minLength": 1,
+          "maxLength": 255
         },
         "directory": {
           "type": "string",
-          "description": "Directory under the website document root, exactly as `List website Git repositories` returns\nit for an existing repository. Empty, null or omitted means the document root."
+          "description": "Directory under the website document root, exactly as `List website Git repositories` returns\nit for an existing repository. Empty, null or omitted means the document root.",
+          "maxLength": 100
         }
       },
       "required": [
@@ -2737,7 +2785,8 @@ export default [
         },
         "generated_at": {
           "type": "string",
-          "description": "When the report was written"
+          "description": "When the report was written",
+          "format": "date-time"
         },
         "consent": {
           "type": "object",
@@ -2828,11 +2877,13 @@ export default [
           "properties": {
             "started_at": {
               "type": "string",
-              "description": "started_at parameter"
+              "description": "started_at parameter",
+              "format": "date-time"
             },
             "ended_at": {
               "type": "string",
-              "description": "ended_at parameter"
+              "description": "ended_at parameter",
+              "format": "date-time"
             },
             "minutes_total": {
               "type": "number",
@@ -2968,7 +3019,8 @@ export default [
       "properties": {
         "job_id": {
           "type": "string",
-          "description": "Job ID returned when the operation was started"
+          "description": "Job ID returned when the operation was started",
+          "format": "uuid"
         }
       },
       "required": [
@@ -3010,7 +3062,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "states": {
           "type": "array",
@@ -3101,19 +3154,27 @@ export default [
         },
         "root_directory": {
           "type": "string",
-          "description": "Application root directory (where package.json is located) relative to public_html"
+          "description": "Application root directory (where package.json is located) relative to public_html",
+          "minLength": 1,
+          "maxLength": 200
         },
         "output_directory": {
           "type": "string",
-          "description": "Build output directory relative to the root directory"
+          "description": "Build output directory relative to the root directory",
+          "minLength": 1,
+          "maxLength": 200
         },
         "build_script": {
           "type": "string",
-          "description": "Build script that will be ran to build the application"
+          "description": "Build script that will be ran to build the application",
+          "minLength": 1,
+          "maxLength": 64
         },
         "entry_file": {
           "type": "string",
-          "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript."
+          "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
+          "minLength": 1,
+          "maxLength": 200
         },
         "package_manager": {
           "type": "string",
@@ -3123,7 +3184,9 @@ export default [
             "yarn",
             "pnpm",
             "bun"
-          ]
+          ],
+          "minLength": 1,
+          "maxLength": 20
         },
         "runtime": {
           "type": "string",
@@ -3151,19 +3214,30 @@ export default [
             },
             "message": {
               "type": "string",
-              "description": "Short summary of what this deployment changes, shown in the website's deployment\nhistory the way a commit message is for git deployments. Without it the history only\nshows the archive file name, so always send one: keep the first line under 72\ncharacters and describe the change, not the upload. Only used if source is \"archive\"."
+              "description": "Short summary of what this deployment changes, shown in the website's deployment\nhistory the way a commit message is for git deployments. Without it the history only\nshows the archive file name, so always send one: keep the first line under 72\ncharacters and describe the change, not the upload. Only used if source is \"archive\".",
+              "minLength": 1,
+              "maxLength": 500
             },
             "owner": {
               "type": "string",
-              "description": "Repository owner login (required if source is \"git\"). GitLab group paths use\nslashes."
+              "description": "Repository owner login (required if source is \"git\"). GitLab group paths use\nslashes.",
+              "pattern": "^[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?(\\/[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?)*$",
+              "minLength": 1,
+              "maxLength": 200
             },
             "repository": {
               "type": "string",
-              "description": "Repository name without the .git suffix (required if source is \"git\")"
+              "description": "Repository name without the .git suffix (required if source is \"git\")",
+              "pattern": "^[a-zA-Z0-9_-]([a-zA-Z0-9._-]{0,98}[a-zA-Z0-9_-])?$",
+              "minLength": 1,
+              "maxLength": 100
             },
             "branch": {
               "type": "string",
-              "description": "Branch to build (required if source is \"git\")"
+              "description": "Branch to build (required if source is \"git\")",
+              "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,198}[a-zA-Z0-9._-])?$",
+              "minLength": 1,
+              "maxLength": 200
             },
             "installation_uuid": {
               "type": "string",
@@ -3304,19 +3378,27 @@ export default [
         },
         "root_directory": {
           "type": "string",
-          "description": "Application root directory (where package.json is located) relative to public_html.\nOmit it, or send \".\", for public_html itself."
+          "description": "Application root directory (where package.json is located) relative to public_html.\nOmit it, or send \".\", for public_html itself.",
+          "minLength": 1,
+          "maxLength": 200
         },
         "output_directory": {
           "type": "string",
-          "description": "Build output directory relative to the root directory"
+          "description": "Build output directory relative to the root directory",
+          "minLength": 1,
+          "maxLength": 200
         },
         "build_script": {
           "type": "string",
-          "description": "The package.json script that builds the application"
+          "description": "The package.json script that builds the application",
+          "minLength": 1,
+          "maxLength": 64
         },
         "entry_file": {
           "type": "string",
-          "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types).\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript."
+          "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types).\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
+          "minLength": 1,
+          "maxLength": 200
         },
         "package_manager": {
           "type": "string",
@@ -3326,7 +3408,9 @@ export default [
             "yarn",
             "pnpm",
             "bun"
-          ]
+          ],
+          "minLength": 1,
+          "maxLength": 20
         },
         "runtime": {
           "type": "string",
@@ -3430,19 +3514,29 @@ export default [
         },
         "owner": {
           "type": "string",
-          "description": "Repository owner login. GitLab group paths use slashes."
+          "description": "Repository owner login. GitLab group paths use slashes.",
+          "pattern": "^[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?(\\/[a-zA-Z0-9_]([a-zA-Z0-9_.-]{0,198}[a-zA-Z0-9_])?)*$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "repository": {
           "type": "string",
-          "description": "Repository name without the .git suffix"
+          "description": "Repository name without the .git suffix",
+          "pattern": "^[a-zA-Z0-9_-]([a-zA-Z0-9._-]{0,98}[a-zA-Z0-9_-])?$",
+          "minLength": 1,
+          "maxLength": 100
         },
         "branch": {
           "type": "string",
-          "description": "Branch whose package.json is inspected"
+          "description": "Branch whose package.json is inspected",
+          "pattern": "^[a-zA-Z0-9._-]([a-zA-Z0-9\\/._-]{0,198}[a-zA-Z0-9._-])?$",
+          "minLength": 1,
+          "maxLength": 200
         },
         "installation_uuid": {
           "type": "string",
-          "description": "Git installation used to access the repository, taken from `List Git installations`"
+          "description": "Git installation used to access the repository, taken from `List Git installations`",
+          "format": "uuid"
         }
       },
       "required": [
@@ -3525,17 +3619,23 @@ export default [
         "env_vars": {
           "type": "array",
           "description": "Environment variables to set. This is the full desired set: any variable not in\nthis list is deleted, and an empty array deletes every variable.",
+          "maxItems": 1000,
           "items": {
             "type": "object",
             "description": "env_vars parameter",
             "properties": {
               "key": {
                 "type": "string",
-                "description": "Environment variable name. Must start with an uppercase letter or\nunderscore, followed by uppercase letters, digits or underscores."
+                "description": "Environment variable name. Must start with an uppercase letter or\nunderscore, followed by uppercase letters, digits or underscores.",
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "minLength": 1,
+                "maxLength": 255
               },
               "value": {
                 "type": "string",
-                "description": "Environment variable value."
+                "description": "Environment variable value.",
+                "minLength": 1,
+                "maxLength": 8192
               }
             },
             "required": [
@@ -3585,7 +3685,8 @@ export default [
         },
         "uuid": {
           "type": "string",
-          "description": "Build UUID"
+          "description": "Build UUID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -3628,7 +3729,8 @@ export default [
         },
         "uuid": {
           "type": "string",
-          "description": "Build UUID"
+          "description": "Build UUID",
+          "format": "uuid"
         }
       },
       "required": [
@@ -3671,7 +3773,8 @@ export default [
         },
         "uuid": {
           "type": "string",
-          "description": "Build UUID"
+          "description": "Build UUID",
+          "format": "uuid"
         },
         "from_line": {
           "type": "integer",
@@ -3728,11 +3831,14 @@ export default [
         },
         "from_line": {
           "type": "integer",
-          "description": "1-based line of the log file to start from. For polling send `total_lines + 1` from the\nprevious response. Cannot be combined with `period`."
+          "description": "1-based line of the log file to start from. For polling send `total_lines + 1` from the\nprevious response. Cannot be combined with `period`.",
+          "minimum": 1
         },
         "limit": {
           "type": "integer",
-          "description": "Maximum number of log entries to return. When more entries match, the newest are kept."
+          "description": "Maximum number of log entries to return. When more entries match, the newest are kept.",
+          "minimum": 1,
+          "maximum": 5000
         },
         "levels": {
           "type": "array",
@@ -3909,6 +4015,7 @@ export default [
         "vulnerability_ids": {
           "type": "array",
           "description": "List of vulnerability IDs to patch, as returned by the list vulnerabilities endpoint.",
+          "minItems": 1,
           "items": {
             "type": "string",
             "description": "vulnerability_ids parameter"
@@ -3951,11 +4058,13 @@ export default [
         },
         "subscription_id": {
           "type": "string",
-          "description": "Filter by hosting order subscription ID"
+          "description": "Filter by hosting order subscription ID",
+          "maxLength": 255
         },
         "domain": {
           "type": "string",
-          "description": "Filter by domain name (exact match)"
+          "description": "Filter by domain name (exact match)",
+          "maxLength": 255
         }
       },
       "required": []
@@ -3998,7 +4107,8 @@ export default [
         },
         "domain": {
           "type": "string",
-          "description": "Customer-owned domain. Omit or `null` to set the website up on a generated temporary free subdomain. Cannot start with \"www.\" and can have at most one subdomain level, e.g. `blog.example.com`. A free subdomain generated through `POST /api/hosting/v1/domains/free-subdomains` in the last 24 hours is also accepted."
+          "description": "Customer-owned domain. Omit or `null` to set the website up on a generated temporary free subdomain. Cannot start with \"www.\" and can have at most one subdomain level, e.g. `blog.example.com`. A free subdomain generated through `POST /api/hosting/v1/domains/free-subdomains` in the last 24 hours is also accepted.",
+          "maxLength": 255
         },
         "datacenter_code": {
           "type": "string",
@@ -4010,7 +4120,9 @@ export default [
           "properties": {
             "language": {
               "type": "string",
-              "description": "WordPress locale, for example `en_US` or `lt_LT`. Defaults to `en_US` when omitted."
+              "description": "WordPress locale, for example `en_US` or `lt_LT`. Defaults to `en_US` when omitted.",
+              "minLength": 2,
+              "maxLength": 10
             },
             "is_ai_builder": {
               "type": "boolean",
@@ -4022,11 +4134,14 @@ export default [
               "properties": {
                 "user": {
                   "type": "string",
-                  "description": "WordPress admin username (letters, numbers, and underscore)"
+                  "description": "WordPress admin username (letters, numbers, and underscore)",
+                  "minLength": 3,
+                  "maxLength": 30
                 },
                 "password": {
                   "type": "string",
-                  "description": "WordPress admin password (8-50 characters, mixed case, a digit, and not compromised)"
+                  "description": "WordPress admin password (8-50 characters, mixed case, a digit, and not compromised)",
+                  "format": "password"
                 },
                 "email": {
                   "type": "string",
@@ -4082,7 +4197,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "statuses": {
           "type": "array",
@@ -4385,11 +4501,14 @@ export default [
         },
         "superuser_email": {
           "type": "string",
-          "description": "Email of the PocketBase superuser. Defaults to the email of the website owner."
+          "description": "Email of the PocketBase superuser. Defaults to the email of the website owner.",
+          "maxLength": 255
         },
         "superuser_password": {
           "type": "string",
-          "description": "Password for the PocketBase superuser, 10-128 characters. Leave it out to have a strong one\ngenerated. Either way it is returned once in the response and never stored."
+          "description": "Password for the PocketBase superuser, 10-128 characters. Leave it out to have a strong one\ngenerated. Either way it is returned once in the response and never stored.",
+          "minLength": 10,
+          "maxLength": 128
         }
       },
       "required": [
@@ -4499,11 +4618,14 @@ export default [
         },
         "superuser_email": {
           "type": "string",
-          "description": "Email of the superuser to create or update. Defaults to the email of the website owner."
+          "description": "Email of the superuser to create or update. Defaults to the email of the website owner.",
+          "maxLength": 255
         },
         "superuser_password": {
           "type": "string",
-          "description": "New password of the PocketBase superuser, 10-128 characters. Leave it out to have a strong\none generated. Either way it is returned once in the response and never stored."
+          "description": "New password of the PocketBase superuser, 10-128 characters. Leave it out to have a strong\none generated. Either way it is returned once in the response and never stored.",
+          "minLength": 10,
+          "maxLength": 128
         }
       },
       "required": [
@@ -4550,7 +4672,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         }
       },
       "required": [
@@ -4589,11 +4712,13 @@ export default [
         },
         "from": {
           "type": "string",
-          "description": "Source URL on the selected website"
+          "description": "Source URL on the selected website",
+          "maxLength": 255
         },
         "to": {
           "type": "string",
-          "description": "Destination URL or IP address"
+          "description": "Destination URL or IP address",
+          "maxLength": 255
         }
       },
       "required": [
@@ -4639,7 +4764,9 @@ export default [
         },
         "from": {
           "type": "string",
-          "description": "Source URL returned by the list redirects endpoint."
+          "description": "Source URL returned by the list redirects endpoint.",
+          "format": "uri",
+          "maxLength": 255
         }
       },
       "required": [
@@ -4675,7 +4802,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "order_ids": {
           "type": "array",
@@ -4703,9 +4831,11 @@ export default [
         "website_domains": {
           "type": "array",
           "description": "Only what affects these websites: the notices on them and every notice of their plans (whole\nplan, account, server IP and database ones). Exact domains, a leading www. is ignored. At most 10.",
+          "maxItems": 10,
           "items": {
             "type": "string",
-            "description": "website_domains parameter"
+            "description": "website_domains parameter",
+            "maxLength": 255
           }
         },
         "is_in_effect": {
@@ -4898,7 +5028,8 @@ export default [
         },
         "per_page": {
           "type": "integer",
-          "description": "Number of items per page"
+          "description": "Number of items per page",
+          "maximum": 100
         },
         "username": {
           "type": "string",
