@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.16.2 — 2026-12-10
+
+### Also in this release
+
+- Bundled agent skills: 4 files
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v8.16.1 — 2026-12-10
 
 ### Operations

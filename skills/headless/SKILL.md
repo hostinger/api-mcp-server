@@ -300,12 +300,11 @@ When you stop:
    ```bash
    node <skill>/run-log.mjs <domain> stage-end <stage> failed --note "<check>: stopped after 2 fixes" && node <skill>/run-log.mjs <domain> event issue '{"stage":"<stage>","symptom":"<what failed>","workaround":"fix 1: <…>; fix 2: <…>","severity":"high","resolved":false}'
    ```
-2. Tell the user through the done step's final report, not a summary of your own: read
-   `steps/09-done/SKILL.md` now and write the final report it describes (`--outcome failed`). Its
-   outcome paragraph names the check that stopped, its *Steps completed* table ends at that stage, and
-   the failure with the two fixes you tried is one item of its *Gaps / follow-ups* list: `report
-   --outcome failed` prints that item, so copy it as written. Don't ask
-   whether to keep trying. If the user asks to, that continues the run as a follow-up (*Follow-ups
+2. Tell the user through the done step's final report, not a summary of your own: run
+   `node <skill>/run-log.mjs <domain> report --outcome failed` (*Build report* in
+   `steps/09-done/SKILL.md`). It prints the final report as a draft: send the build report to Hostinger
+   as that section says (`report-sent` prints the draft again; without it, read `final-report.md` again),
+   then fill in each `<fill: …>`, keep every other line as written, and send it as your final message. Don't ask whether to keep trying. If the user asks to, that continues the run as a follow-up (*Follow-ups
    continue the run*).
 
 ### Local servers: `local-server.mjs`

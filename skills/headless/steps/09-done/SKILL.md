@@ -12,7 +12,8 @@ finished and open the success page for the user** (see *Open the success page*).
 ## Final report
 
 Every run ends with this report, whether it finishes here or stops at an earlier stage (a dummy or
-missing step, a failed provision, the user pausing). On a run that deployed this session, run the
+missing step, a failed provision, the user pausing). On a failed run, don't write it from scratch:
+the *Build report* command prints it as a draft (see there). On a run that deployed this session, run the
 checks in *Verify the live site* below first. Build the report from `state.json`, `site.json`,
 `deploy.json` and what you actually did and checked in this run. Report only what you verified. Don't
 claim a stage passed if you didn't check it.
@@ -24,7 +25,7 @@ Write it in this order:
    root returns 403 until the frontend is deployed").
 
 2. **Steps completed.** This table is required on every run, including early stops: never replace
-   it with prose. Give one row per stage that ran, in the order it ran, using the stage numbers
+   it with prose. Give one row per stage that ran, in the flow table's order, using the stage numbers
    and names from the orchestrator's flow table. Leave out stages that didn't run and name them in the outcome
    paragraph instead. A finished WordPress blog build looks like this:
 
@@ -79,6 +80,9 @@ Write it in this order:
    - **Onboarding (resume):** `https://hpanel.hostinger.com/headless-onboarding/<order_id>/<username>/`
    - **REST API** (for developers): `urls.rest_api`, or `urls.api` on PocketBase.
 
+   On a failed run, `run-log.mjs` writes these links into its draft (`draftLinks`): change the two
+   together.
+
    > URL shape note: `<username>` may be dropped from the onboarding/success URLs in a future hPanel
    > release. If a built URL 404s, retry the same path without the `/<username>` segment before
    > reporting it as broken.
@@ -113,9 +117,7 @@ Write it in this order:
 
 6. **Gaps / follow-ups** (only if any) — a short numbered list of anything skipped, approximated or
    left for the user (e.g. no images generated, default WordPress content left in place), and any check
-   stopped after two fixes: what failed and the two fixes tried. On a failed run, run the *Build report*
-   command before writing this report: `report --outcome failed` prints one item per stage, with every
-   fix its unresolved issues name. Copy those items into this list as written.
+   stopped after two fixes: what failed and the two fixes tried.
 
 Never include passwords, JWTs or other secrets in the report. For wp-admin access, give the URL and
 offer a one-click login link (`wordpress_login_create-links`), not credentials.
@@ -185,7 +187,8 @@ open "$URL"        # macOS
 
 ## Build report
 
-Right after the final report (before it, on a failed run), save the build report for this run. It turns the run log (stage times
+Right after the final report (before it, on a failed run: see below), save the build report for this
+run. It turns the run log (stage times
 from `run-log.json`, events from `events.jsonl`) into `reports/<run>.json` and `.html`, and copies the
 HTML to `report.html` in the workspace:
 
@@ -193,12 +196,27 @@ HTML to `report.html` in the workspace:
 # one shell command; one `event good` per thing that went well, if not logged yet
 node <skill>/run-log.mjs <domain> event good '{"text":"<something that went well>"}' && \
 node <skill>/run-log.mjs <domain> stage-end done ok && \
-node <skill>/run-log.mjs <domain> report --outcome <live|stopped|failed> [--tokens '<json>']
+node <skill>/run-log.mjs <domain> report --outcome <live|stopped> [--tokens '<json>']
 ```
 
 Then send it to Hostinger as *Run log and build report* in the top-level `SKILL.md` says (for changes asked
 after this report, see *Follow-ups continue the run* there), and tell the user in one line: "Sent the build report to Hostinger to help improve
 the flow." On a 422 say it's saved locally only; on any other failure say it'll be sent next session.
+
+**On a failed run** the done stage doesn't run, so leave out `stage-end done ok`:
+
+```bash
+node <skill>/run-log.mjs <domain> event good '{"text":"<something that went well>"}' && \
+node <skill>/run-log.mjs <domain> report --outcome failed [--tokens '<json>']
+```
+
+Besides the build report, it prints the final report as a draft, with the *Steps completed* table, the
+links it can build, *Where state lives* and the failure's *Gaps / follow-ups* items filled in from the
+run log, and saves it to `~/.hostinger/<domain>/final-report.md`. Send the build report to Hostinger as
+above; `report-sent` (or `report-rejected`) prints the draft again, and when you call neither, read
+`final-report.md` again. Then fill in each `<fill: …>` (its last line is the one about the build
+report), keep every other line as written (no rows added or reworded, no sections of your own: anything
+more is a numbered *Gaps / follow-ups* item), and send it as your final message.
 
 - **Outcome:** `live` when the deploy succeeded this run, `failed` when a stage failed and you
   couldn't recover, `stopped` for everything else (the user paused, a dummy or missing step). Leave

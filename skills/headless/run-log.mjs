@@ -11,6 +11,7 @@
 //   node run-log.mjs <domain> event <issue|feedback|skill_gap|good> '<json>'
 //   node run-log.mjs <domain> pause
 //   node run-log.mjs <domain> report [--outcome live|stopped|failed|abandoned] [--tokens '<json>']
+//     (on --outcome failed it also prints the done step's final report as a draft and saves it to final-report.md)
 //   node run-log.mjs <domain> unsent
 //   node run-log.mjs <domain> report-sent [<run>]
 //   node run-log.mjs <domain> report-rejected [<run>]
@@ -33,7 +34,8 @@ const STAGES = ['connect', 'check_state', 'refine', 'provision', 'content_model'
 // Stages that stop for the user to restart their tool, so it loads a newly registered Hostinger MCP server.
 const RESTART_STAGES = ['connect', 'provision', 'content_model'];
 const PAUSE_NOTE = 'paused for a tool restart';
-const RESULTS = ['ok', 'ok_after_retries', 'ok_with_fixups', 'failed', 'skipped', 'stopped'];
+// Worst first: a stage logged in phases shows its worst phase's result in the final report draft.
+const RESULTS = ['failed', 'stopped', 'ok_with_fixups', 'ok_after_retries', 'ok', 'skipped'];
 const OUTCOMES = ['live', 'stopped', 'failed', 'abandoned'];
 const EVENT_FIELDS = {
   issue: { required: ['stage', 'symptom'], optional: ['cause', 'workaround', 'severity', 'resolved', 'user_had_to_intervene'] },
@@ -462,8 +464,12 @@ function stageEnd(ws, [stage, result], flags) {
   const log = loadLog(ws);
   const run = currentRun(log);
   log.history ??= [];
-  const phase = flags.phase ?? null;
+  let phase = flags.phase ?? null;
   let entry = [...log.history].reverse().find((h) => h.run === run.id && h.stage === stage && h.phase === phase && !h.ended_at);
+  // No --phase on a split stage ends its one open phase, as `next` does, rather than leaving it open.
+  const openPhases = log.history.filter((h) => h.run === run.id && h.stage === stage && h.phase && !h.ended_at);
+  if (!entry && !flags.phase && openPhases.length === 1) [entry] = openPhases;
+  if (entry) phase = entry.phase;
   if (!entry) {
     // Missed stage-start: use the remembered start if given, else the end of the previous stage; either way estimated.
     const runEntries = log.history.filter((h) => h.run === run.id);
@@ -680,6 +686,7 @@ function reportSent(ws, [runId]) {
   log.reports_sent = { ...log.reports_sent, [id]: generatedAt };
   saveLog(ws, log);
   console.log(`report ${id} marked sent`);
+  printDraft(ws, id);
 }
 
 // A 422 is schema drift, so resending won't help.
@@ -692,6 +699,7 @@ function reportRejected(ws, [runId]) {
   const symptom = `build report ${id} rejected with 422 by hosting_headless_submit-build-report`;
   appendFileSync(ws.eventsPath, `${JSON.stringify({ ts: now(), run: run.id, type: 'issue', stage: run.reported_at ? 'done' : 'check_state', symptom, severity: 'medium', resolved: false, user_had_to_intervene: false })}\n`);
   console.log(`report ${id} marked rejected; issue logged in run ${run.id}`);
+  printDraft(ws, id);
 }
 
 // Gaps are printed as warnings by `report`, so guesses never pass as measurements.
@@ -932,23 +940,120 @@ async function report(ws, flags) {
   const { id, file } = reportFile(ws);
   console.log(`send it: pass ${file} unchanged to hosting_headless_submit-build-report, then run report-sent ${id} (or report-rejected ${id} on a 422)`);
   const written = readJson(file, {});
-  if (written.info?.outcome === 'failed') for (const line of gapsToCopy(written.issues)) console.log(line);
+  if (written.info?.outcome !== 'failed') return;
+  writeFileSync(join(ws.dir, 'final-report.md'), finalReportDraft(ws, written));
+  printDraft(ws, id);
 }
 
-// Agents left to remember the done step's format write their own sections instead, so a failed run
-// prints its required Gaps / follow-ups items as text to copy. Agents log an issue per attempt, so
-// it's one item per stage: the stage's latest symptom, and every distinct fix its issues name.
-function gapsToCopy(issues) {
+// The draft is printed by `report` and again by `report-sent` / `report-rejected`: sending the build report
+// comes between the two, and agents that wrote the final message from memory after it rewrote the draft.
+function printDraft(ws, runId) {
+  const draftPath = join(ws.dir, 'final-report.md');
+  // An older run's report, sent late by the next run, has no draft of its own.
+  if (runId !== currentRun(loadLog(ws)).id || !existsSync(draftPath)) return;
+  if (readJson(join(ws.reportsDir, `${runId}.json`), {}).info?.outcome !== 'failed') return;
+  console.log(`\nYour final message is this draft (saved at ${draftPath}). Replace each <fill: …> and keep every other line exactly as written: no rows added or reworded, no sections of your own. Anything more goes in as a numbered item under *Gaps / follow-ups*.\n`);
+  console.log(readFileSync(draftPath, 'utf8'));
+}
+
+// Agents that stop a failed run write sections of their own even after reading the done step's format,
+// so a failed run gets the done step's final report as a draft: what the run log and site.json hold is
+// written out, and only what the agent knows is left as <fill: …>.
+const FLOW_NUMBER = Object.fromEntries(STAGES.map((stage, n) => [stage, n]));
+const stageName = (stage) => (FLOW_NUMBER[stage] ? `${FLOW_NUMBER[stage]} ${label(stage)}` : label(stage));
+const cell = (text) => String(text).replace(/\s+/g, ' ').replace(/\|/g, '\\|');
+const groupByStage = (items) => {
   const byStage = new Map();
-  for (const i of issues.filter((i) => !i.resolved)) byStage.set(i.stage, [...(byStage.get(i.stage) ?? []), i]);
-  if (!byStage.size) return [];
+  for (const item of items) byStage.set(item.stage, [...(byStage.get(item.stage) ?? []), item]);
+  return [...byStage];
+};
+
+// One row per stage, in the flow table's order (the order stages run, even when one is logged again
+// late). A stage or phase run again counts by its last attempt, and a stage logged in phases shows its
+// worst phase's result: failed or stopped even while another phase was left open. The done
+// stage doesn't run on a failed run, so a `stage-end done` logged anyway is left out.
+function stageRows(stages) {
+  const rows = groupByStage(stages.filter((s) => s.stage !== 'done')).sort(([a], [b]) => STAGES.indexOf(a) - STAGES.indexOf(b));
+  return rows.map(([stage, attempts]) => {
+    const phases = [...new Set(attempts.map((e) => e.phase))];
+    const last = phases.map((phase) => attempts.filter((e) => e.phase === phase).at(-1));
+    const results = last.filter((e) => e.ended_at).map((e) => e.result);
+    const worst = RESULTS.find((r) => results.includes(r));
+    const result = ['failed', 'stopped'].includes(worst) || !last.some((e) => !e.ended_at) ? label(worst ?? 'no result') : 'not finished';
+    // A bare closing `stage-end` keeps the note of the attempt it closes with the same result; a later
+    // attempt that went another way drops it.
+    const noteOf = (end) => end.note ?? attempts.filter((e) => e.phase === end.phase && e.result === end.result && e.note).at(-1)?.note;
+    const notes = last.map(noteOf).filter(Boolean).map((n) => forReport(n));
+    return `| ${stageName(stage)} | ${cell(notes.length ? `${result}: ${[...new Set(notes)].join('; ')}` : result)} |`;
+  });
+}
+
+// The done step's *Links* (§3) as far as files say them: change the two together.
+function draftLinks(ws, report) {
+  const site = readJson(join(ws.dir, 'site.json'), {});
+  const deploy = readJson(join(ws.dir, 'deploy.json'), {});
+  const urls = { ...site.urls, ...deploy.urls };
+  const deployFailed = report.timing.stages.some((s) => s.stage === 'deploy' && s.result === 'failed');
   return [
-    'Copy into your final report, as written, as items of its *Gaps / follow-ups* list:',
-    ...[...byStage].map(([stage, open], n) => {
-      const tried = distinctFixes(open);
-      return `${n + 1}. ${label(stage)}: ${forReport(open.at(-1).symptom)}.${tried.length ? ` Tried: ${tried.join('; ')}.` : ''} Still failing.`;
-    }),
-  ];
+    // site.json names the site URL from provision on; only deploy.json says it was deployed.
+    deploy.urls?.site && !deployFailed && `- **Main site (live from an earlier deploy):** ${deploy.urls.site}`,
+    urls.wp_admin && `- **WordPress admin:** <fill: the one-click link from wordpress_login_create-links>. To sign in later: ${urls.wp_admin}, or hPanel → the website → *WP Admin*. To reset the password, use "Lost your password?" on that login screen.`,
+    urls.store_admin && `- **Store admin:** ${urls.store_admin}`,
+    urls.admin && site.backend === 'pocketbase' && [
+      `- **PocketBase dashboard:** ${urls.admin}`,
+      `  - Sign-in email: ${site.pocketbase?.superuser_email ?? '<fill: site.json pocketbase.superuser_email>'}`,
+      `  - Password: in \`${join(ws.dir, '.pocketbase', 'credentials.json')}\` (\`cat\` it, then move both into your password manager; Hostinger can't show it again)`,
+    ].join('\n'),
+    site.order_id && `- **hPanel site dashboard:** https://hpanel.hostinger.com/websites/${ws.domain}`,
+    site.order_id && site.username && `- **Onboarding (resume):** https://hpanel.hostinger.com/headless-onboarding/${site.order_id}/${site.username}/`,
+    (urls.rest_api ?? urls.api) && `- **REST API** (for developers): ${urls.rest_api ?? urls.api}`,
+  ].filter(Boolean);
+}
+
+function finalReportDraft(ws, report) {
+  const stoppedStage = report.info.stopped_at ? stageName(report.info.stopped_at) : 'the stage that failed';
+  const workspacePath = `~/.hostinger/${ws.domain}/`;
+  const links = draftLinks(ws, report);
+  return [
+    `<fill: one paragraph: what was created on **${ws.domain}**, that the run stopped at ${stoppedStage}, which check failed and why, and what the user sees right now>`,
+    '',
+    '### Steps completed',
+    '',
+    '| Stage | Result |',
+    '|---|---|',
+    ...stageRows(report.timing.stages),
+    '',
+    '### Links',
+    '',
+    ...(links.length ? links : ['<fill: every URL that exists so far, or say that none does yet>']),
+    '',
+    '### Next steps',
+    '',
+    '<fill: what the user can do now: ask to try the failed stage again, or what to change first>',
+    '',
+    '### Where state lives',
+    '',
+    `- Workspace: \`${workspacePath}\``,
+    `- A resumed run starts from: \`${readState(ws).stage ?? report.info.stopped_at ?? 'check_state'}\``,
+    `- Build report: \`${workspacePath}report.html\``,
+    '',
+    '### Gaps / follow-ups',
+    '',
+    ...gapItems(report.issues),
+    '<fill: anything else skipped, approximated or left for the user, as more numbered items; or delete this line>',
+    '',
+    '<fill: one line on the build report: "Sent the build report to Hostinger to help improve the flow.", or that it is saved locally only (a 422), or that it will be sent next session>',
+    '',
+  ].join('\n');
+}
+
+// Agents log an issue per attempt, so it's one item per stage: the stage's latest symptom, and every
+// distinct fix its issues name.
+function gapItems(issues) {
+  return groupByStage(issues.filter((i) => !i.resolved)).map(([stage, open], n) => {
+    const tried = distinctFixes(open);
+    return `${n + 1}. ${label(stage)}: ${forReport(open.at(-1).symptom)}.${tried.length ? ` Tried: ${tried.join('; ')}.` : ''} Still failing.`;
+  });
 }
 
 // An issue's workaround often lists several fixes ("fix 1: …; fix 2: …", as the stop rule logs them),

@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/wordpress.js';
 
-startServer({ name: 'hostinger-wordpress-mcp', version: '8.16.1', tools });
+startServer({ name: 'hostinger-wordpress-mcp', version: '8.16.2', tools });
