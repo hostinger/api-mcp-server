@@ -14554,7 +14554,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+    "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back hidden. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
     "method": "GET",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}",
     "inputSchema": {
@@ -14631,7 +14631,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Deploy a catalog app on a Managed apps virtual machine that has no app,\nor redeploy the installed app with a new .env.\nA virtual machine runs one app, so do not deploy a different app next to the installed one:\nto switch apps, change the virtual machine's app instead.\nA redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates\nget a new value when left out, so send the full current .env on a redeploy. A `__REDACTED__` value\nkeeps the current one on a redeploy and is refused on a new install.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+    "description": "Deploy a catalog app on a Managed apps virtual machine that has no app,\nor redeploy the installed app with a new .env.\nA virtual machine runs one app, so do not deploy a different app next to the installed one:\nto switch apps, change the virtual machine's app instead.\nA redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates\nget a new value when left out, so send the full current .env on a redeploy. A hidden secret line sent\nback exactly as Get application settings returned it keeps its current value on a redeploy and is\nrefused on a new install.\n\nFollow the returned action ID until it reaches `success` or `error`.",
     "method": "POST",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy",
     "inputSchema": {
@@ -14834,7 +14834,7 @@ const tools: OpenApiTool[] = [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.\nRead both with Get application settings first and send each file whole, `__REDACTED__` values unchanged.\nThe virtual machine must be running.\n\nAll containers are recreated, so the app is down for a few seconds; data volumes keep their data.\nFollow the returned action ID until it reaches `success` or `error`: on `error` the files are\nsaved but the deploy failed, and the app's logs say why.",
+    "description": "Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.\nRead both with Get application settings first and send each file whole, with hidden secret lines\nexactly as returned.\nThe virtual machine must be running.\n\nAll containers are recreated, so the app is down for a few seconds; data volumes keep their data.\nFollow the returned action ID until it reaches `success` or `error`: on `error` the files are\nsaved but the deploy failed, and the app's logs say why.",
     "method": "POST",
     "path": "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy",
     "inputSchema": {
@@ -14858,7 +14858,7 @@ const tools: OpenApiTool[] = [
         },
         "environment": {
           "type": "string",
-          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key",
+          "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A hidden secret line sent back exactly as Get application settings returned it keeps its current value",
           "maxLength": 8192
         }
       },
@@ -15450,7 +15450,7 @@ const tools: OpenApiTool[] = [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
           "maxLength": 8192
         }
       },
@@ -15573,7 +15573,7 @@ const tools: OpenApiTool[] = [
         },
         "environment": {
           "type": "string",
-          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+          "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
           "maxLength": 8192
         }
       },

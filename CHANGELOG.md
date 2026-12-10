@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.18.3 — 2026-12-10
+
+### Operations
+
+- Changed the description of `managed-apps_applications_settings`
+- Changed the description of `managed-apps_applications_deploy`
+- Changed the description and input schema of `managed-apps_applications_save-settings`
+- Changed the input schema of `managed-apps_virtual-machines_change-application`
+- Changed the input schema of `managed-apps_virtual-machines_setup`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Dependencies: `package-lock.json`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.18.2 — 2026-12-10
 
 ### Operations

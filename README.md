@@ -3811,7 +3811,7 @@ Use this endpoint to find which service keeps an app from working.
 
 Read an installed app's docker-compose.yaml and current .env from its virtual machine.
 Only non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)
-come back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.
+come back hidden. All other .env values and the whole docker-compose.yaml are returned as stored.
 The virtual machine must be running.
 
 Use this endpoint to review an app's configuration before changing it.
@@ -3838,8 +3838,9 @@ or redeploy the installed app with a new .env.
 A virtual machine runs one app, so do not deploy a different app next to the installed one:
 to switch apps, change the virtual machine's app instead.
 A redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates
-get a new value when left out, so send the full current .env on a redeploy. A `__REDACTED__` value
-keeps the current one on a redeploy and is refused on a new install.
+get a new value when left out, so send the full current .env on a redeploy. A hidden secret line sent
+back exactly as Get application settings returned it keeps its current value on a redeploy and is
+refused on a new install.
 
 Follow the returned action ID until it reaches `success` or `error`.
 
@@ -3904,7 +3905,8 @@ same app to finish.
 #### managed-apps_applications_save-settings
 
 Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.
-Read both with Get application settings first and send each file whole, `__REDACTED__` values unchanged.
+Read both with Get application settings first and send each file whole, with hidden secret lines
+exactly as returned.
 The virtual machine must be running.
 
 All containers are recreated, so the app is down for a few seconds; data volumes keep their data.
