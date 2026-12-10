@@ -770,7 +770,8 @@ const tools: OpenApiTool[] = [
     "annotations": {
       "title": "Purge LiteSpeed Cache",
       "readOnlyHint": false,
-      "destructiveHint": true
+      "destructiveHint": false,
+      "idempotentHint": true
     },
     "description": "Purge the LiteSpeed Cache for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
     "method": "POST",

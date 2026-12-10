@@ -4,6 +4,22 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.20.2 — 2026-12-10
+
+### Operations
+
+- Changed the annotations of `hosting_cache_clear`
+- Changed the annotations of `agency-hosting_cache_clear-website`
+- Changed the annotations of `hosting_cache_clear-website`
+- Changed the annotations of `hosting_cdn_purge-cache`
+- Changed the annotations of `wordpress_litespeed-cache_purge-lite-speed`
+
+### Also in this release
+
+- Dependencies: `package-lock.json`
+- Bundled agent skills: `skills/headless/VERSION`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+
 ## v8.20.1 — 2026-12-10
 
 No changes to the published artifact.

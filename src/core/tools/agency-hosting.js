@@ -1109,7 +1109,7 @@ export default [
     "annotations": {
       "title": "Clear website cache",
       "readOnlyHint": false,
-      "destructiveHint": true,
+      "destructiveHint": false,
       "idempotentHint": true
     },
     "description": "Clears cache for all domains associated with an Agency Plan website, including its preview domain.\n\nThis operation clears all cache types for the website.",
