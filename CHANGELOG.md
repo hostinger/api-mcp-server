@@ -4,6 +4,10 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.21.1 — 2026-12-10
+
+No changes to the published artifact.
+
 ## v8.21.0 — 2026-12-10
 
 ### Operations
