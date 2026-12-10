@@ -4234,6 +4234,25 @@ and do not generate code yourself in the chat.
   };
 
   /**
+   * List the daily backups of a published Hostinger AI Builder website, newest first.\n
+Use this tool when the user asks to download an earlier version of their website's project, such as
+yesterday's. Pass the chosen backup's `id` as `backup_id`, with `version` `live`, to the
+`Start website download` tool.\n
+Only the website owner can list them. An error message carries a code, as in `[Horizons:backup_busy] ...`:
+`live_download_unavailable` means the website was never published or uses Supabase, so it has no backups to
+download; `backup_busy` means retry in a few minutes.
+   */
+  "horizons_websites_list-backups": {
+    params: {
+      /**
+       * The website ID
+       */
+      websiteId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Publish a Hostinger AI Builder website so its latest changes go live.\n
 Use this tool when the user asks to publish, deploy or make their website live.\n
 If you created or edited the website in this conversation, first check its build with the
@@ -4289,6 +4308,28 @@ interface in the provided website URL.
   };
 
   /**
+   * Get the latest project download of a Hostinger AI Builder website started in the last 7 days, whether with the
+`Start website download` tool or from the Hostinger AI Builder editor. `download` is null when there is none.
+Check its `version` and `backup_id` before giving its link to the user.\n
+Poll it every 30 seconds or so while `status` is `preparing`.
+When `status` is `ready`, give the user the `url` and tell them it needs no login, holds the website's code,
+secrets and data, and stops working at `expires_at`. Never post the link anywhere public or share it with
+anyone but the user. A coding agent may also download the archive itself to run the project locally.
+When `status` is `failed`, tell the user; with `error_code` `backup_busy`, starting the download again in a
+few minutes may work.\n
+`next_live_download_at` says when a new Live download can be started, or is null when it can start now.
+   */
+  "horizons_websites_download": {
+    params: {
+      /**
+       * The website ID
+       */
+      websiteId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Get the state and outcome of a website build started by the `Create website` or `Edit website` tool.\n
 Use this tool with the `task.id` those tools return to find out whether the build completed or failed.
 Poll it every 30 seconds or so while `state` is `TASK_STATE_SUBMITTED` or `TASK_STATE_WORKING`.\n
@@ -4310,6 +4351,47 @@ When `state` is `TASK_STATE_COMPLETED`, the website can be published. A `reason_
        * The build task ID, returned as `task.id` by the `Create website` and `Edit website` tools
        */
       taskId: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Start preparing a download of a Hostinger AI Builder website's project: its source code, its `.env` secrets
+and its database data, in one `.tar.gz` archive.\n
+Use this tool when the user asks to download or export their website's code or project, or to run it locally.\n
+Set `version` to `live` for the published website, or to `test` for the preview in Hostinger AI Builder.
+Downloading `test` stops the preview for a few minutes while it is backed up: tell the user.
+To download one of the website's daily backups instead, set `version` to `live` and `backup_id` to an `id`
+from the `List website backups` tool.\n
+Before starting one, check the `Get website download` tool: a `ready` download of the same version and backup
+whose `expires_at` has not passed can be given to the user instead.\n
+This tool returns right away with `status` `preparing`. Poll the `Get website download` tool every 30 seconds
+or so until `status` is `ready` or `failed`.\n
+Only the website owner can download it. When the download cannot start, the error message carries a code, as
+in `[Horizons:backup_busy] ...`: `action_in_progress` means another download, build or publish of the website
+is running, so retry once it ends; `backup_busy` means retry in a few minutes; `live_download_unavailable`
+means the website was never published or uses Supabase, so it has no Live download;
+`project_download_snapshot_not_found` means the backup no longer exists, so list the backups again;
+`project_download_rate_limited` means a Live download of the website became ready in the last hour:
+`next_live_download_at` from the `Get website download` tool says when the next one can start, and daily
+backups can still be downloaded.
+   */
+  "horizons_websites_start-download": {
+    params: {
+      /**
+       * The website ID
+       */
+      websiteId: string;
+      /**
+       * Which version of the website to download: `live` for the published website, `test` for the
+preview in Hostinger AI Builder. Downloading `test` stops the preview while it is backed up.
+       */
+      version: string;
+      /**
+       * Download this Live daily backup instead of the website as it is now: an `id` from the
+`List website backups` tool. Only with `version` `live`.
+       */
+      backup_id?: string;
     };
     response: any; // Response structure will depend on the API
   };

@@ -4,6 +4,20 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v8.22.1 — 2026-12-10
+
+### Operations
+
+- Added `horizons_websites_list-backups` — List website backups
+- Added `horizons_websites_download` — Get website download
+- Added `horizons_websites_start-download` — Start website download
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v8.22.0 — 2026-12-10
 
 ### Also in this release

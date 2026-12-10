@@ -220,6 +220,36 @@ export default [
     ]
   },
   {
+    "name": "horizons_websites_list-backups",
+    "title": "List website backups",
+    "annotations": {
+      "title": "List website backups",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "List the daily backups of a published Hostinger AI Builder website, newest first.\\n\nUse this tool when the user asks to download an earlier version of their website's project, such as\nyesterday's. Pass the chosen backup's `id` as `backup_id`, with `version` `live`, to the\n`Start website download` tool.\\n\nOnly the website owner can list them. An error message carries a code, as in `[Horizons:backup_busy] ...`:\n`live_download_unavailable` means the website was never published or uses Supabase, so it has no backups to\ndownload; `backup_busy` means retry in a few minutes.",
+    "method": "GET",
+    "path": "/api/horizons/v1/websites/{websiteId}/backups",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "websiteId": {
+          "type": "string",
+          "description": "The website ID"
+        }
+      },
+      "required": [
+        "websiteId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "horizons"
+  },
+  {
     "name": "horizons_websites_publish",
     "title": "Publish website",
     "annotations": {
@@ -287,6 +317,36 @@ export default [
     "group": "horizons"
   },
   {
+    "name": "horizons_websites_download",
+    "title": "Get website download",
+    "annotations": {
+      "title": "Get website download",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Get the latest project download of a Hostinger AI Builder website started in the last 7 days, whether with the\n`Start website download` tool or from the Hostinger AI Builder editor. `download` is null when there is none.\nCheck its `version` and `backup_id` before giving its link to the user.\\n\nPoll it every 30 seconds or so while `status` is `preparing`.\nWhen `status` is `ready`, give the user the `url` and tell them it needs no login, holds the website's code,\nsecrets and data, and stops working at `expires_at`. Never post the link anywhere public or share it with\nanyone but the user. A coding agent may also download the archive itself to run the project locally.\nWhen `status` is `failed`, tell the user; with `error_code` `backup_busy`, starting the download again in a\nfew minutes may work.\\n\n`next_live_download_at` says when a new Live download can be started, or is null when it can start now.",
+    "method": "GET",
+    "path": "/api/horizons/v1/websites/{websiteId}/downloads/current",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "websiteId": {
+          "type": "string",
+          "description": "The website ID"
+        }
+      },
+      "required": [
+        "websiteId"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "horizons"
+  },
+  {
     "name": "horizons_websites_build-task",
     "title": "Get website build task",
     "annotations": {
@@ -321,5 +381,53 @@ export default [
       }
     ],
     "group": "horizons"
+  },
+  {
+    "name": "horizons_websites_start-download",
+    "title": "Start website download",
+    "annotations": {
+      "title": "Start website download",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Start preparing a download of a Hostinger AI Builder website's project: its source code, its `.env` secrets\nand its database data, in one `.tar.gz` archive.\\n\nUse this tool when the user asks to download or export their website's code or project, or to run it locally.\\n\nSet `version` to `live` for the published website, or to `test` for the preview in Hostinger AI Builder.\nDownloading `test` stops the preview for a few minutes while it is backed up: tell the user.\nTo download one of the website's daily backups instead, set `version` to `live` and `backup_id` to an `id`\nfrom the `List website backups` tool.\\n\nBefore starting one, check the `Get website download` tool: a `ready` download of the same version and backup\nwhose `expires_at` has not passed can be given to the user instead.\\n\nThis tool returns right away with `status` `preparing`. Poll the `Get website download` tool every 30 seconds\nor so until `status` is `ready` or `failed`.\\n\nOnly the website owner can download it. When the download cannot start, the error message carries a code, as\nin `[Horizons:backup_busy] ...`: `action_in_progress` means another download, build or publish of the website\nis running, so retry once it ends; `backup_busy` means retry in a few minutes; `live_download_unavailable`\nmeans the website was never published or uses Supabase, so it has no Live download;\n`project_download_snapshot_not_found` means the backup no longer exists, so list the backups again;\n`project_download_rate_limited` means a Live download of the website became ready in the last hour:\n`next_live_download_at` from the `Get website download` tool says when the next one can start, and daily\nbackups can still be downloaded.",
+    "method": "POST",
+    "path": "/api/horizons/v1/websites/{websiteId}/downloads",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "websiteId": {
+          "type": "string",
+          "description": "The website ID"
+        },
+        "version": {
+          "type": "string",
+          "description": "Which version of the website to download: `live` for the published website, `test` for the\npreview in Hostinger AI Builder. Downloading `test` stops the preview while it is backed up.",
+          "enum": [
+            "test",
+            "live"
+          ]
+        },
+        "backup_id": {
+          "type": "string",
+          "description": "Download this Live daily backup instead of the website as it is now: an `id` from the\n`List website backups` tool. Only with `version` `live`.",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "websiteId",
+        "version"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "horizons",
+    "bodyParameters": [
+      "version",
+      "backup_id"
+    ]
   }
 ];
