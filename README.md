@@ -6139,9 +6139,14 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 #### wordpress_installations_check-if-are-valid
 
-Check whether one or more WordPress installations are valid and working
-correctly. Detects broken installations caused by missing files, broken
-plugins, themes and similar issues.
+Check whether one or more WordPress installations are valid. An installation
+is valid when WordPress core is intact: its files are present and WordPress
+loads with plugins and themes skipped.
+
+An error in a plugin or theme does not make an installation invalid, so a
+website that answers with an error can still be valid. To look for such an
+error, read the website's error log with
+GET /api/hosting/v1/accounts/{username}/websites/{domain}/error-logs.
 
 Provide the WordPress installation (software) identifiers in the body. They
 can be obtained from GET /api/hosting/v1/wordpress/installations (the `id`

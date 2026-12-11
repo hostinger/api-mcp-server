@@ -22811,7 +22811,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Check whether one or more WordPress installations are valid and working\ncorrectly. Detects broken installations caused by missing files, broken\nplugins, themes and similar issues.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
+    "description": "Check whether one or more WordPress installations are valid. An installation\nis valid when WordPress core is intact: its files are present and WordPress\nloads with plugins and themes skipped.\n\nAn error in a plugin or theme does not make an installation invalid, so a\nwebsite that answers with an error can still be valid. To look for such an\nerror, read the website's error log with\nGET /api/hosting/v1/accounts/{username}/websites/{domain}/error-logs.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/installations/check-is-valid",
     "inputSchema": {
@@ -22823,7 +22823,7 @@ export default [
         },
         "software_ids": {
           "type": "array",
-          "description": "WordPress installation (software) identifiers to validate.",
+          "description": "WordPress installation (software) identifiers to check.",
           "minItems": 1,
           "maxItems": 100,
           "items": {
@@ -22833,7 +22833,7 @@ export default [
         },
         "force": {
           "type": "boolean",
-          "description": "Force fresh validation without cache. Preferable for troubleshooting purposes."
+          "description": "Run a fresh check of WordPress core instead of using the cached result. Set to true when\ntroubleshooting, because the cached result can be outdated."
         }
       },
       "required": [
