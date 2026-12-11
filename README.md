@@ -106,12 +106,12 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (495 total)
+- `hostinger-api-mcp` — unified server over every operation (496 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
 - `hostinger-billing-mcp` — 12 operations for billing
-- `hostinger-dns-mcp` — 10 operations for dns
+- `hostinger-dns-mcp` — 11 operations for dns
 - `hostinger-domains-mcp` — 49 operations for domains
 - `hostinger-ecommerce-mcp` — 33 operations for ecommerce
 - `hostinger-feedback-mcp` — 2 operations for feedback
@@ -1163,6 +1163,28 @@ Use this endpoint to remove specific DNS records from domains.
 
 - **Method**: `DELETE`
 - **Path**: `/api/dns/v1/zones/{domain}`
+
+#### dns_records_add
+
+Add one DNS record to the selected domain.
+
+This endpoint only adds. Other values with the same name and type (for example SPF and verification
+`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name
+(`www.example.com`), in any letter case.
+
+All values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;
+when omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).
+
+Adding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes
+the placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF
+and DMARC), because they would block the new mail setup.
+
+To replace existing values, use the update DNS records endpoint.
+
+Use this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.
+
+- **Method**: `POST`
+- **Path**: `/api/dns/v1/zones/{domain}/records`
 
 #### dns_records_reset
 

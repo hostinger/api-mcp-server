@@ -1900,6 +1900,50 @@ Use this endpoint to remove specific DNS records from domains.
   };
 
   /**
+   * Add one DNS record to the selected domain.
+
+This endpoint only adds. Other values with the same name and type (for example SPF and verification
+`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name
+(`www.example.com`), in any letter case.
+
+All values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;
+when omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).
+
+Adding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes
+the placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF
+and DMARC), because they would block the new mail setup.
+
+To replace existing values, use the update DNS records endpoint.
+
+Use this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.
+   */
+  "dns_records_add": {
+    params: {
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Name of the record: `@` for the domain itself, or a subdomain such as `www`. The full name (`www.example.com`) also works
+       */
+      name: string;
+      /**
+       * Type of the record
+       */
+      type: string;
+      /**
+       * Value of the record to add, e.g. an IP address for `A` or the text for `TXT`
+       */
+      content: string;
+      /**
+       * TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted
+       */
+      ttl?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Reset DNS zone to the default records.
 
 Use this endpoint to restore domain DNS to original configuration.

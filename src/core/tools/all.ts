@@ -3596,6 +3596,73 @@ const tools: OpenApiTool[] = [
     ]
   },
   {
+    "name": "dns_records_add",
+    "title": "Add DNS record",
+    "annotations": {
+      "title": "Add DNS record",
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nTo replace existing values, use the update DNS records endpoint.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
+    "method": "POST",
+    "path": "/api/dns/v1/zones/{domain}/records",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the record: `@` for the domain itself, or a subdomain such as `www`. The full name (`www.example.com`) also works"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the record",
+          "enum": [
+            "A",
+            "AAAA",
+            "CNAME",
+            "ALIAS",
+            "MX",
+            "TXT",
+            "NS",
+            "SOA",
+            "SRV",
+            "CAA"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "Value of the record to add, e.g. an IP address for `A` or the text for `TXT`"
+        },
+        "ttl": {
+          "type": "integer",
+          "description": "TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted"
+        }
+      },
+      "required": [
+        "domain",
+        "name",
+        "type",
+        "content"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "dns",
+    "bodyParameters": [
+      "name",
+      "type",
+      "content",
+      "ttl"
+    ]
+  },
+  {
     "name": "dns_records_reset",
     "title": "Reset DNS records",
     "annotations": {
