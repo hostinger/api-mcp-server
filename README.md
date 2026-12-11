@@ -275,7 +275,7 @@ Every server exposes seven tools:
 
 The operations `search` offers, by binary:
 
-Operations that newer tools replace are hidden from `search`, and not documented, in every binary that also offers the replacing tool. Some keep working through the execute tools until they are removed. Others only run inside the tool that replaced them: the execute tools refuse them and name that tool.
+Operations that newer tools replace are hidden from `search`, and not documented, in every binary that also offers the replacing tool. Some keep working through the execute tools until they are removed. Others only run inside the tool that replaced them: the execute tools refuse them and name that tool. An operation agents still run themselves stays documented below, marked as hidden from `search`.
 
 ### `hostinger-agency-hosting-mcp`
 
@@ -2886,6 +2886,55 @@ Skip this verification when using Hostinger's free subdomains (*.hostingersite.c
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/domains/verify-ownership`
+
+#### hosting_files_generate-upload-url
+
+Hidden from `search`: the execute tools run it by name.
+
+Generate a file browser upload URL with authentication credentials
+for uploading files directly to a website's file storage.
+
+While the website is still being set up (`status: running` on the list website setups
+endpoint) this endpoint returns 409 with a `Retry-After` header: wait that many
+seconds and retry, or poll the website setups until the status is `completed`.
+
+Returns `url`, `auth_key` and `rest_auth_key`. Use these to upload a file to the
+website's `public_html` directory via the TUS resumable upload protocol (TUS 1.0.0).
+Send `X-Auth: {auth_key}` and `X-Auth-Rest: {rest_auth_key}` headers on every request
+below.
+
+1. Create the upload: `POST` to `{url}/{relative_file_path}?override=true` with headers
+   `upload-length: {file size in bytes}` and `upload-offset: 0`. Expect `201 Created`.
+2. Upload the file: send the file bytes to the same location (any TUS 1.0.0 client, or
+   `PATCH` requests with an `upload-offset` header tracking progress) until complete.
+
+`relative_file_path` is the destination path inside `public_html`, e.g. `app.zip`.
+
+Instead of a TUS client, plain `curl` also works:
+```
+FILE=app.zip
+SIZE=$(stat -f%z "$FILE")   # stat -c%s on Linux
+
+curl -i -X POST "{url}/${FILE}?override=true" \
+  -H "X-Auth: {auth_key}" \
+  -H "X-Auth-Rest: {rest_auth_key}" \
+  -H "Tus-Resumable: 1.0.0" \
+  -H "Upload-Length: ${SIZE}" \
+  -H "Upload-Offset: 0"
+# -> 201 Created
+
+curl -i -X PATCH "{url}/${FILE}?override=true" \
+  -H "X-Auth: {auth_key}" \
+  -H "X-Auth-Rest: {rest_auth_key}" \
+  -H "Tus-Resumable: 1.0.0" \
+  -H "Content-Type: application/offset+octet-stream" \
+  -H "Upload-Offset: 0" \
+  --data-binary "@${FILE}"
+# -> 204 No Content, Upload-Offset response header equals SIZE when done
+```
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/files/upload-urls`
 
 #### hosting_files_list-website-and-directories
 
