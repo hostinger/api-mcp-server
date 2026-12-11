@@ -67,7 +67,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -160,7 +160,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -211,7 +211,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -256,7 +256,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -310,7 +310,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software_ids": {
           "type": "array",
@@ -359,7 +359,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         }
       },
       "required": [
@@ -389,7 +389,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "domain": {
           "type": "string",
@@ -438,7 +438,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "domain": {
           "type": "string",
@@ -563,7 +563,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "Filter by specific username"
+          "description": "Filter by hosting account username"
         },
         "domain": {
           "type": "string",
@@ -604,7 +604,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -640,7 +640,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -676,7 +676,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -712,7 +712,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -748,7 +748,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -784,7 +784,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -833,7 +833,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -869,7 +869,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -905,7 +905,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -941,7 +941,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -978,7 +978,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1022,7 +1022,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1058,7 +1058,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1096,7 +1096,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
+    "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nTo list the plugins already installed, use\n`wordpress_plugins_list-installed`.",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available",
     "inputSchema": {
@@ -1104,7 +1104,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1140,7 +1140,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1175,7 +1175,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Search the WordPress.org plugin directory for plugins available to install.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.",
+    "description": "Search the WordPress.org plugin directory for plugins available to install.\n\nUse the returned `slug` values with\n`wordpress_plugins_install`.",
     "method": "GET",
     "path": "/api/hosting/v1/wordpress/plugins",
     "inputSchema": {
@@ -1206,7 +1206,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List curated plugin suggestions grouped by website type.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.",
+    "description": "List curated plugin suggestions grouped by website type.\n\nUse the returned `slug` values with\n`wordpress_plugins_install`.",
     "method": "GET",
     "path": "/api/hosting/v1/wordpress/plugins/suggested",
     "inputSchema": {
@@ -1270,7 +1270,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1320,7 +1320,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1366,7 +1366,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1439,7 +1439,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1467,7 +1467,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\n`wordpress_themes_install`.",
+    "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\n`wordpress_themes_install`.\n\nTo list the themes already installed on a WordPress installation, use\n`wordpress_themes_list-installed`.",
     "method": "GET",
     "path": "/api/hosting/v1/wordpress/themes",
     "inputSchema": {
@@ -1507,7 +1507,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1558,7 +1558,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1607,7 +1607,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1651,7 +1651,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1697,7 +1697,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "domain": {
           "type": "string",
@@ -1746,7 +1746,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1796,7 +1796,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1846,7 +1846,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",
@@ -1897,7 +1897,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "domain": {
           "type": "string",
@@ -1951,7 +1951,7 @@ export default [
       "properties": {
         "username": {
           "type": "string",
-          "description": "username parameter"
+          "description": "Hosting account username, for example `u123456789`. Returned as `username` by\n`hosting_websites_list` (null for a website that is not on a hosting account) and by\n`wordpress_installations_list`."
         },
         "software": {
           "type": "string",

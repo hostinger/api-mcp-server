@@ -3,4 +3,4 @@
 import { startServer } from '../core/runtime.js';
 import tools from '../core/tools/agent-readiness.js';
 
-startServer({ name: 'hostinger-agent-readiness-mcp', version: '10.5.1', tools });
+startServer({ name: 'hostinger-agent-readiness-mcp', version: '10.5.2', tools });

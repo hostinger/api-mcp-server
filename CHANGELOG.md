@@ -4,6 +4,142 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.5.2 — 2026-12-11
+
+### Operations
+
+- Changed the input schema of `hosting_backups_create`
+- Changed the input schema of `hosting_backups_list-requests`
+- Changed the input schema of `hosting_backups_list-restores`
+- Changed the input schema of `hosting_backups_list-snapshots`
+- Changed the input schema of `hosting_cache_clear-website`
+- Changed the input schema of `hosting_cache_status`
+- Changed the input schema of `hosting_cache_toggle-cacheless`
+- Changed the input schema of `hosting_cache_toggle-website`
+- Changed the input schema of `hosting_cdn_disable`
+- Changed the input schema of `hosting_cdn_enable`
+- Changed the input schema of `hosting_cdn_purge-cache`
+- Changed the input schema of `hosting_cdn_status`
+- Changed the input schema of `hosting_websites_generate-images`
+- Changed the input schema of `hosting_websites_image-generation-result`
+- Changed the input schema of `hosting_cron-jobs_list`
+- Changed the input schema of `hosting_cron-jobs_create`
+- Changed the input schema of `hosting_cron-jobs_delete`
+- Changed the input schema of `hosting_cron-jobs_output`
+- Changed the input schema of `hosting_databases_change-password`
+- Changed the input schema of `hosting_databases_list`
+- Changed the input schema of `hosting_databases_create`
+- Changed the input schema of `hosting_databases_delete`
+- Changed the input schema of `hosting_databases_create-remote-connection`
+- Changed the input schema of `hosting_databases_delete-remote-connection`
+- Changed the input schema of `hosting_databases_list-remote-connections`
+- Changed the input schema of `hosting_databases_repair`
+- Changed the input schema of `hosting_databases_setup-website`
+- Changed the input schema of `hosting_databases_phpmyadmin-link`
+- Changed the input schema of `hosting_domains_list-website-parked`
+- Changed the input schema of `hosting_domains_create-website-parked`
+- Changed the input schema of `hosting_domains_delete-website-parked`
+- Changed the input schema of `hosting_domains_list-website-subdomains`
+- Changed the input schema of `hosting_domains_create-website-subdomain`
+- Changed the input schema of `hosting_files_list-website-and-directories`
+- Changed the input schema of `hosting_files_website-content`
+- Changed the input schema of `hosting_git_list-auto-deployments`
+- Changed the input schema of `hosting_git_auto-deployment-settings`
+- Changed the input schema of `hosting_git_update-auto-deployment-settings`
+- Changed the input schema of `hosting_git_delete-auto-deployment-settings`
+- Changed the input schema of `hosting_git_auto-deployment-logs`
+- Changed the input schema of `hosting_git_deploy-website-repository`
+- Changed the input schema of `hosting_git_list-website-repositories`
+- Changed the input schema of `hosting_git_ssh-public-key`
+- Changed the input schema of `hosting_git_generate-ssh-key`
+- Changed the input schema of `hosting_malware_list-files`
+- Changed the input schema of `hosting_malware_show-scan-overview`
+- Changed the input schema of `hosting_nodejs_list-builds`
+- Changed the input schema of `hosting_nodejs_start-build`
+- Changed the input schema of `hosting_nodejs_build-settings`
+- Changed the input schema of `hosting_nodejs_update-build-settings`
+- Changed the input schema of `hosting_nodejs_build-settings-from-archive`
+- Changed the input schema of `hosting_nodejs_build-settings-from-repository`
+- Changed the input schema of `hosting_nodejs_list-environment-variables`
+- Changed the input schema of `hosting_nodejs_replace-environment-variables`
+- Changed the input schema of `hosting_nodejs_analyse-failed-build`
+- Changed the input schema of `hosting_nodejs_build`
+- Changed the input schema of `hosting_nodejs_build-logs`
+- Changed the input schema of `hosting_nodejs_runtime-logs`
+- Changed the input schema of `hosting_nodejs_clear-runtime-logs`
+- Changed the input schema of `hosting_nodejs_restart-application`
+- Changed the input schema of `hosting_nodejs_list-vulnerabilities`
+- Changed the input schema of `hosting_nodejs_patch-vulnerabilities`
+- Changed the input schema of `hosting_php_reset-extensions`
+- Changed the input schema of `hosting_php_get`
+- Changed the input schema of `hosting_php_info`
+- Changed the input schema of `hosting_php_update-extensions`
+- Changed the input schema of `hosting_php_update-options`
+- Changed the input schema of `hosting_pocketbase_backend`
+- Changed the input schema of `hosting_pocketbase_create-backend`
+- Changed the input schema of `hosting_pocketbase_delete-backend`
+- Changed the input schema of `hosting_pocketbase_list-backends`
+- Changed the input schema of `hosting_pocketbase_set-superuser`
+- Changed the input schema of `hosting_redirects_list-website`
+- Changed the input schema of `hosting_redirects_create-website`
+- Changed the input schema of `hosting_redirects_delete-website`
+- Changed the input schema of `hosting_ssl_install`
+- Changed the input schema of `hosting_ssl_status`
+- Changed the input schema of `hosting_ssl_toggle-https-redirect`
+- Changed the input schema of `hosting_ssl_uninstall`
+- Changed the description and input schema of `hosting_websites_list`
+- Changed the input schema of `hosting_websites_error-logs`
+- Changed the input schema of `hosting_domains_delete-website-subdomain`
+- Changed the input schema of `hosting_php_update-version`
+- Changed the input schema of `hosting_websites_deploy-static-site-archive`
+- Changed the input schema of `wordpress_ai-content_generate-images`
+- Changed the input schema of `wordpress_ai-content_generation-result`
+- Changed the input schema of `wordpress_ai-tools_show-option-status`
+- Changed the input schema of `wordpress_ai-tools_set-option-status`
+- Changed the input schema of `wordpress_installations_check-if-are-valid`
+- Changed the input schema of `wordpress_installations_detect`
+- Changed the input schema of `wordpress_installations_import-website`
+- Changed the input schema of `wordpress_installations_install`
+- Changed the input schema of `wordpress_installations_list`
+- Changed the input schema of `wordpress_installations_list-core-updates`
+- Changed the input schema of `wordpress_installations_reset-site-url`
+- Changed the input schema of `wordpress_installations_jwt-token`
+- Changed the input schema of `wordpress_installations_show-site-url`
+- Changed the input schema of `wordpress_installations_show-core-version`
+- Changed the input schema of `wordpress_installations_update-core`
+- Changed the input schema of `wordpress_litespeed-cache_purge-lite-speed`
+- Changed the input schema of `wordpress_litespeed-cache_show-lite-speed-status`
+- Changed the input schema of `wordpress_login_create-links`
+- Changed the input schema of `wordpress_maintenance_show-status`
+- Changed the input schema of `wordpress_maintenance_toggle`
+- Changed the input schema of `wordpress_object-cache_show-memcached-status`
+- Changed the input schema of `wordpress_plugins_deactivate`
+- Changed the description and input schema of `wordpress_plugins_list`
+- Changed the input schema of `wordpress_plugins_list-installed`
+- Changed the description of `wordpress_plugins_search`
+- Changed the description of `wordpress_plugins_list-suggested`
+- Changed the input schema of `wordpress_plugins_update`
+- Changed the input schema of `wordpress_themes_activate`
+- Changed the input schema of `wordpress_themes_install`
+- Changed the input schema of `wordpress_themes_list-installed`
+- Changed the description of `wordpress_themes_list`
+- Changed the input schema of `wordpress_themes_update`
+- Changed the input schema of `wordpress_installations_delete`
+- Changed the input schema of `wordpress_object-cache_toggle-memcached`
+- Changed the input schema of `wordpress_plugins_activate`
+- Changed the input schema of `wordpress_plugins_deploy`
+- Changed the input schema of `wordpress_plugins_install`
+- Changed the input schema of `wordpress_plugins_uninstall`
+- Changed the input schema of `wordpress_plugins_update-hostinger`
+- Changed the input schema of `wordpress_themes_deploy`
+- Changed the input schema of `wordpress_themes_uninstall`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.5.1 — 2026-12-11
 
 ### Operations

@@ -4524,7 +4524,9 @@ Provide the hosting account username in the path; it can be obtained from
   "hosting_backups_create": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -4545,7 +4547,9 @@ Requests are listed for a few hours only; a request that no longer appears is no
   "hosting_backups_list-requests": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -4567,7 +4571,9 @@ Use `types` to list only restores of some types, e.g. `types=files,databases`.
   "hosting_backups_list-restores": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4590,7 +4596,9 @@ holds no download links.
   "hosting_backups_list-snapshots": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4612,7 +4620,9 @@ installation living in a subdirectory, pass the directory query parameter to cle
   "hosting_cache_clear-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4645,7 +4655,9 @@ Returns 404 when the domain is not a website on the account.
   "hosting_cache_status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4668,7 +4680,9 @@ check the current state.
   "hosting_cache_toggle-cacheless": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4695,7 +4709,9 @@ current state.
   "hosting_cache_toggle-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4724,7 +4740,9 @@ account.
   "hosting_cdn_disable": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4752,7 +4770,9 @@ Returns 404 when the domain is not a website on the account.
   "hosting_cdn_enable": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4773,7 +4793,9 @@ website on the account.
   "hosting_cdn_purge-cache": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4794,7 +4816,9 @@ Returns 404 when the domain is not a website on the account.
   "hosting_cdn_status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4838,7 +4862,9 @@ that is not a website of that account returns 404.
   "hosting_websites_generate-images": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4897,7 +4923,9 @@ with.
   "hosting_websites_image-generation-result": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4918,7 +4946,9 @@ with.
   "hosting_cron-jobs_list": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -4933,7 +4963,9 @@ Returns the created cron job, including its uid, which is required to delete the
   "hosting_cron-jobs_create": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4956,7 +4988,9 @@ The uid is returned by the list cron jobs endpoint.
   "hosting_cron-jobs_delete": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4975,7 +5009,9 @@ The uid is returned by the list cron jobs endpoint.
   "hosting_cron-jobs_output": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -4995,7 +5031,9 @@ The password must also be updated in any website configuration that uses this da
   "hosting_databases_change-password": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5018,7 +5056,9 @@ Use the domain and is_assigned filters to find databases assigned to a specific 
   "hosting_databases_list": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5053,7 +5093,9 @@ The database name and user are automatically prefixed with the account username 
   "hosting_databases_create": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5084,7 +5126,9 @@ The database name must be the full name returned by the list databases endpoint.
   "hosting_databases_delete": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5106,7 +5150,9 @@ is still being created.
   "hosting_databases_create-remote-connection": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5131,7 +5177,9 @@ the full name returned by the list databases endpoint.
   "hosting_databases_delete-remote-connection": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5156,7 +5204,9 @@ Use the domain filter to only return rules for databases assigned to a specific 
   "hosting_databases_list-remote-connections": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5177,7 +5227,9 @@ The database name must be the full name returned by the list databases endpoint.
   "hosting_databases_repair": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5213,7 +5265,9 @@ and `user` are identifiers, not secrets.
   "hosting_databases_setup-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5247,7 +5301,9 @@ The database name must be the full name returned by the list databases endpoint.
   "hosting_databases_phpmyadmin-link": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5295,7 +5351,9 @@ including the parent domain and root directory assigned to each parked domain.
   "hosting_domains_list-website-parked": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5315,7 +5373,9 @@ as the parent domain.
   "hosting_domains_create-website-parked": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5338,7 +5398,9 @@ Use this endpoint to remove parked domains that are no longer needed.
   "hosting_domains_delete-website-parked": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5362,7 +5424,9 @@ including the parent domain and root directory assigned to each subdomain.
   "hosting_domains_list-website-subdomains": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5382,7 +5446,9 @@ website public directory to use as the subdomain root.
   "hosting_domains_create-website-subdomain": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5491,7 +5557,9 @@ are listed but never traversed into or resolved.
   "hosting_files_list-website-and-directories": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5531,7 +5599,9 @@ containing secrets (e.g. credential files) — none of these are returned by thi
   "hosting_files_website-content": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5569,7 +5639,9 @@ get no auto-deployments. On Node.js a push starts a build instead: see `List Nod
   "hosting_git_list-auto-deployments": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5603,7 +5675,9 @@ When the website has no auto-deployment configured every field is null. Save set
   "hosting_git_auto-deployment-settings": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5631,7 +5705,9 @@ settings stored for the website.
   "hosting_git_update-auto-deployment-settings": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5676,7 +5752,9 @@ configured.
   "hosting_git_delete-auto-deployment-settings": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5699,7 +5777,9 @@ Returns 404 when the deployment does not belong to the website. Limited to 30 ca
   "hosting_git_auto-deployment-logs": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5782,7 +5862,9 @@ added to the repository as a deploy key.
   "hosting_git_deploy-website-repository": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5817,7 +5899,9 @@ and GitLab auto-deployments are not listed here; see `Get Git auto-deployment se
   "hosting_git_list-website-repositories": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -5836,7 +5920,9 @@ on the Git host. `public_key` is null when the account has no key yet.
   "hosting_git_ssh-public-key": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -5851,7 +5937,9 @@ key to a private repository as a deploy key before deploying it.
   "hosting_git_generate-ssh-key": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -5965,7 +6053,9 @@ can be retried later. When the scanner is `monarx`, such a failure can also answ
   "hosting_malware_list-files": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6015,7 +6105,9 @@ can be retried later.
   "hosting_malware_show-scan-overview": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -6032,7 +6124,9 @@ Use the `uuid` from a build to poll its output via the `Get Node.js Build Logs` 
   "hosting_nodejs_list-builds": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6080,7 +6174,9 @@ the `Get Node.js Build Logs` endpoint.
   "hosting_nodejs_start-build": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6151,7 +6247,9 @@ fix them with the `Update Node.js build settings` endpoint.
   "hosting_nodejs_build-settings": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6176,7 +6274,9 @@ apps.
   "hosting_nodejs_update-build-settings": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6238,7 +6338,9 @@ The archive must already be present on the website's file storage. Use the
   "hosting_nodejs_build-settings-from-archive": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6267,7 +6369,9 @@ the branch has no package.json.
   "hosting_nodejs_build-settings-from-repository": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6307,7 +6411,9 @@ prompt instead.
   "hosting_nodejs_list-environment-variables": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6337,7 +6443,9 @@ values taken from the project `.env` file or the user prompt.
   "hosting_nodejs_replace-environment-variables": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6365,7 +6473,9 @@ Limited to 5 calls per minute per API client (429 above that).
   "hosting_nodejs_analyse-failed-build": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6389,7 +6499,9 @@ Returns 404 when the UUID does not belong to a build of this website.
   "hosting_nodejs_build": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6415,7 +6527,9 @@ Log content may contain ANSI escape sequences (color codes).
   "hosting_nodejs_build-logs": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6450,7 +6564,9 @@ the application has not written a log file yet.
   "hosting_nodejs_runtime-logs": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6491,7 +6607,9 @@ from before the clear.
   "hosting_nodejs_clear-runtime-logs": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6514,7 +6632,9 @@ has no effect. Returns success even when the website has no server process to re
   "hosting_nodejs_restart-application": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6547,7 +6667,9 @@ Cloud Hosting plans.
   "hosting_nodejs_list-vulnerabilities": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6581,7 +6703,9 @@ close or merge it before patching again. Available on Business and Cloud Hosting
   "hosting_nodejs_patch-vulnerabilities": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6732,7 +6856,9 @@ Use it to recover from extension conflicts or restore the original configuration
   "hosting_php_reset-extensions": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6753,7 +6879,9 @@ Use it to check the current PHP setup before updating the version, extensions or
   "hosting_php_get": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6772,7 +6900,9 @@ Use it to debug PHP issues or inspect the complete PHP environment of the websit
   "hosting_php_info": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6791,7 +6921,9 @@ Use the Get PHP details endpoint to check the current extension states before ch
   "hosting_php_update-extensions": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6820,7 +6952,9 @@ with a smaller applied value. Call the Get PHP details endpoint afterwards to re
   "hosting_php_update-options": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6862,7 +6996,9 @@ PocketBase is rolling out gradually: an account without access yet gets 422.
   "hosting_pocketbase_backend": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6903,7 +7039,9 @@ PocketBase is rolling out gradually: an account without access yet gets 422.
   "hosting_pocketbase_create-backend": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6940,7 +7078,9 @@ website gets 404.
   "hosting_pocketbase_delete-backend": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -6974,7 +7114,9 @@ PocketBase is rolling out gradually: an account without access yet gets 422.
   "hosting_pocketbase_list-backends": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -7003,7 +7145,9 @@ PocketBase is rolling out gradually: an account without access yet gets 422.
   "hosting_pocketbase_set-superuser": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7029,7 +7173,9 @@ one generated. Either way it is returned once in the response and never stored.
   "hosting_redirects_list-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7054,7 +7200,9 @@ one generated. Either way it is returned once in the response and never stored.
   "hosting_redirects_create-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7081,7 +7229,9 @@ Pass the `from` value exactly as returned by the list redirects endpoint.
   "hosting_redirects_delete-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7157,7 +7307,9 @@ one has to be uninstalled first.
   "hosting_ssl_install": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7183,7 +7335,9 @@ they report `active` with `provider` and `expires_at` null.
   "hosting_ssl_status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7203,7 +7357,9 @@ when there is none; turning it off is always accepted.
   "hosting_ssl_toggle-https-redirect": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7230,7 +7386,9 @@ installation is `installing`.
   "hosting_ssl_uninstall": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7252,8 +7410,9 @@ with you.
 Each website includes a `website_type` field describing the type of
 website detected on the underlying platform (`wordpress`, `builder`,
 `horizons`, `nodejs`, or `other`). Some fields, such as
-`vhost_type`, `username`, and `root_directory`, only apply to
-CloudLinux websites and are null for other platforms.
+`vhost_type` and `root_directory`, only apply to
+CloudLinux websites and are null for other platforms. `username` is null
+only for a website that is not on a hosting account.
 
 Use `website_types` to list only websites of a given detected type, e.g. only
 WordPress websites (`website_types=wordpress`) or only Node.js websites
@@ -7277,7 +7436,7 @@ endpoint instead.
        */
       per_page?: number;
       /**
-       * Filter by specific username
+       * Filter by hosting account username
        */
       username?: string;
       /**
@@ -7391,7 +7550,9 @@ Lines are returned as logged and can hold visitor IP addresses and request paths
   "hosting_websites_error-logs": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7424,7 +7585,9 @@ List website subdomains first if the name may be wrong.
   "hosting_domains_delete-website-subdomain": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7455,7 +7618,9 @@ request.
   "hosting_php_update-version": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -7494,7 +7659,9 @@ or running. Poll that job until it finishes, then retry the request.
   "hosting_websites_deploy-static-site-archive": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -12781,7 +12948,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_ai-content_generate-images": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -12839,7 +13008,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_ai-content_generation-result": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -12869,7 +13040,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_ai-tools_show-option-status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -12894,7 +13067,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_ai-tools_set-option-status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -12930,7 +13105,9 @@ field).
   "wordpress_installations_check-if-are-valid": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -12956,7 +13133,9 @@ detected installations once the scan completes.
   "wordpress_installations_detect": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
     };
@@ -12975,7 +13154,9 @@ database files that have been uploaded to the website's directory.
   "wordpress_installations_import-website": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13027,7 +13208,9 @@ unless `database.name` is an existing database on the account.
   "wordpress_installations_install": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13096,7 +13279,7 @@ Each installation includes a `valid` flag and, when invalid, a
   "wordpress_installations_list": {
     params: {
       /**
-       * Filter by specific username
+       * Filter by hosting account username
        */
       username?: string;
       /**
@@ -13120,7 +13303,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_installations_list-core-updates": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13156,7 +13341,9 @@ from `wordpress_installations_list` (the `id` field).
   "wordpress_installations_reset-site-url": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13177,7 +13364,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_installations_jwt-token": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13200,7 +13389,9 @@ from `wordpress_installations_list` (the `id` field).
   "wordpress_installations_show-site-url": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13221,7 +13412,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_installations_show-core-version": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13249,7 +13442,9 @@ queued or running. Poll that job until it finishes, then retry the request.
   "wordpress_installations_update-core": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13277,7 +13472,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_litespeed-cache_purge-lite-speed": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13297,7 +13494,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_litespeed-cache_show-lite-speed-status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13317,7 +13516,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_login_create-links": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13337,7 +13538,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_maintenance_show-status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13365,7 +13568,9 @@ is already queued or running. Poll that job until it finishes, then retry the re
   "wordpress_maintenance_toggle": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13390,7 +13595,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_object-cache_show-memcached-status": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13413,7 +13620,9 @@ deactivation job has been queued.
   "wordpress_plugins_deactivate": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13434,11 +13643,16 @@ not yet installed.
 
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from `wordpress_installations_list` (the `id` field).
+
+To list the plugins already installed, use
+`wordpress_plugins_list-installed`.
    */
   "wordpress_plugins_list": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13459,7 +13673,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_plugins_list-installed": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13478,7 +13694,7 @@ be obtained from `wordpress_installations_list` (the `id` field).
    * Search the WordPress.org plugin directory for plugins available to install.
 
 Use the returned `slug` values with
-POST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.
+`wordpress_plugins_install`.
    */
   "wordpress_plugins_search": {
     params: {
@@ -13494,7 +13710,7 @@ POST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.
    * List curated plugin suggestions grouped by website type.
 
 Use the returned `slug` values with
-POST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.
+`wordpress_plugins_install`.
    */
   "wordpress_plugins_list-suggested": {
     params: {
@@ -13533,7 +13749,9 @@ has been queued.
   "wordpress_plugins_update": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13560,7 +13778,9 @@ job has been queued.
   "wordpress_themes_activate": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13593,7 +13813,9 @@ job has been queued, not that the theme is ready.
   "wordpress_themes_install": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13630,7 +13852,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
   "wordpress_themes_list-installed": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13646,6 +13870,9 @@ be obtained from `wordpress_installations_list` (the `id` field).
 
 Use the returned `slug` values with
 `wordpress_themes_install`.
+
+To list the themes already installed on a WordPress installation, use
+`wordpress_themes_list-installed`.
    */
   "wordpress_themes_list": {
     params: {
@@ -13674,7 +13901,9 @@ has been queued.
   "wordpress_themes_update": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13710,7 +13939,9 @@ update, is still running. Wait for that job to finish, then retry the deletion.
   "wordpress_installations_delete": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13747,7 +13978,9 @@ request.
   "wordpress_object-cache_toggle-memcached": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13780,7 +14013,9 @@ retry the request.
   "wordpress_plugins_activate": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13812,7 +14047,9 @@ request.
   "wordpress_plugins_deploy": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13851,7 +14088,9 @@ then retry the request.
   "wordpress_plugins_install": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13884,7 +14123,9 @@ then retry the request.
   "wordpress_plugins_uninstall": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13916,7 +14157,9 @@ retry the request.
   "wordpress_plugins_update-hostinger": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13948,7 +14191,9 @@ request.
   "wordpress_themes_deploy": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**
@@ -13989,7 +14234,9 @@ then retry the request.
   "wordpress_themes_uninstall": {
     params: {
       /**
-       * username parameter
+       * Hosting account username, for example `u123456789`. Returned as `username` by
+`hosting_websites_list` (null for a website that is not on a hosting account) and by
+`wordpress_installations_list`.
        */
       username: string;
       /**

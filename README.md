@@ -3543,8 +3543,9 @@ with you.
 Each website includes a `website_type` field describing the type of
 website detected on the underlying platform (`wordpress`, `builder`,
 `horizons`, `nodejs`, or `other`). Some fields, such as
-`vhost_type`, `username`, and `root_directory`, only apply to
-CloudLinux websites and are null for other platforms.
+`vhost_type` and `root_directory`, only apply to
+CloudLinux websites and are null for other platforms. `username` is null
+only for a website that is not on a hosting account.
 
 Use `website_types` to list only websites of a given detected type, e.g. only
 WordPress websites (`website_types=wordpress`) or only Node.js websites
@@ -6447,6 +6448,9 @@ not yet installed.
 Provide the WordPress installation (software) identifier in the path. It can
 be obtained from `wordpress_installations_list` (the `id` field).
 
+To list the plugins already installed, use
+`wordpress_plugins_list-installed`.
+
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available`
 
@@ -6466,7 +6470,7 @@ be obtained from `wordpress_installations_list` (the `id` field).
 Search the WordPress.org plugin directory for plugins available to install.
 
 Use the returned `slug` values with
-POST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.
+`wordpress_plugins_install`.
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/plugins`
@@ -6476,7 +6480,7 @@ POST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.
 List curated plugin suggestions grouped by website type.
 
 Use the returned `slug` values with
-POST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.
+`wordpress_plugins_install`.
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/plugins/suggested`
@@ -6552,6 +6556,9 @@ List WordPress themes available to install.
 
 Use the returned `slug` values with
 `wordpress_themes_install`.
+
+To list the themes already installed on a WordPress installation, use
+`wordpress_themes_list-installed`.
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/themes`
