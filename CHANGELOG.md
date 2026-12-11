@@ -4,6 +4,12 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.4.2 — 2026-12-11
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`
+
 ## v10.4.1 — 2026-12-11
 
 ### Operations
