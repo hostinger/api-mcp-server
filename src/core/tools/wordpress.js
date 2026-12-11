@@ -59,7 +59,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Start generating one or more images from a prompt and an image type for the specified\nWordPress installation. The generation runs asynchronously: the response is returned\nright away with `status: in-progress` and a `generation_id`. Poll\nGET /api/hosting/v1/accounts/{username}/wordpress/{software}/content/generations/{generation_id}\nevery few seconds until `status` is `completed` or `failed`.\n\nA completed generation returns temporary image URLs together with the time they expire;\ndownload the images before then. Images match the requested aspect ratio and are never\nsmaller than the requested size; logos are transparent images cropped to the mark.\n\nOnly one image generation can run per installation at a time: while one is still in\nprogress the endpoint returns 409 without the ID of the running generation, so a caller\nthat did not receive the `202` has to wait for it to finish (up to a few minutes) before\nstarting a new one. The endpoint is limited to 10 requests per minute.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Start generating one or more images from a prompt and an image type for the specified\nWordPress installation. The generation runs asynchronously: the response is returned\nright away with `status: in-progress` and a `generation_id`. Poll\n`wordpress_ai-content_generation-result`\nevery few seconds until `status` is `completed` or `failed`.\n\nA completed generation returns temporary image URLs together with the time they expire;\ndownload the images before then. Images match the requested aspect ratio and are never\nsmaller than the requested size; logos are transparent images cropped to the mark.\n\nOnly one image generation can run per installation at a time: while one is still in\nprogress the endpoint returns 409 without the ID of the running generation, so a caller\nthat did not receive the `202` has to wait for it to finish (up to a few minutes) before\nstarting a new one. The endpoint is limited to 10 requests per minute.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate",
     "inputSchema": {
@@ -152,7 +152,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Get the result of an AI content generation started for the specified WordPress\ninstallation, such as an image generation started with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate.\n\nWhile the generation is still running only `status: in-progress` is returned; poll every\nfew seconds. Once `completed`, `result` holds the generated content shaped according to\n`type`: temporary image URLs together with the time they expire for `image-generation`,\nthe post title, HTML content and SEO metadata for `post-generation`, or the generated\nwebsite document for `website-generation`. Post and website generations are started\nfrom the Hostinger WordPress plugin. A `failed` generation has no `result`. Unknown or\nexpired generation IDs return 404.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Get the result of an AI content generation started for the specified WordPress\ninstallation, such as an image generation started with\n`wordpress_ai-content_generate-images`.\n\nWhile the generation is still running only `status: in-progress` is returned; poll every\nfew seconds. Once `completed`, `result` holds the generated content shaped according to\n`type`: temporary image URLs together with the time they expire for `image-generation`,\nthe post title, HTML content and SEO metadata for `post-generation`, or the generated\nwebsite document for `website-generation`. Post and website generations are started\nfrom the Hostinger WordPress plugin. A `failed` generation has no `result`. Unknown or\nexpired generation IDs return 404.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/content/generations/{generation_id}",
     "inputSchema": {
@@ -203,7 +203,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Show the current AI option status for the Hostinger Tools plugin on the\nspecified WordPress installation. Filter by `option` to return a single\noption, or omit it to return all options.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Show the current AI option status for the Hostinger Tools plugin on the\nspecified WordPress installation. Filter by `option` to return a single\noption, or omit it to return all options.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status",
     "inputSchema": {
@@ -248,7 +248,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Enable or disable an AI option for the Hostinger Tools plugin on the specified\nWordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Enable or disable an AI option for the Hostinger Tools plugin on the specified\nWordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "PATCH",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status",
     "inputSchema": {
@@ -302,7 +302,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Check whether one or more WordPress installations are valid. An installation\nis valid when WordPress core is intact: its files are present and WordPress\nloads with plugins and themes skipped.\n\nAn error in a plugin or theme does not make an installation invalid, so a\nwebsite that answers with an error can still be valid. To look for such an\nerror, read the website's error log with\nGET /api/hosting/v1/accounts/{username}/websites/{domain}/error-logs.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
+    "description": "Check whether one or more WordPress installations are valid. An installation\nis valid when WordPress core is intact: its files are present and WordPress\nloads with plugins and themes skipped.\n\nAn error in a plugin or theme does not make an installation invalid, so a\nwebsite that answers with an error can still be valid. To look for such an\nerror, read the website's error log with\n`hosting_websites_error-logs`.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from `wordpress_installations_list` (the `id`\nfield).",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/installations/check-is-valid",
     "inputSchema": {
@@ -351,7 +351,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Trigger a background scan to detect WordPress installations for the account.\n\nThis operation is asynchronous: a successful response only means the scan has\nbeen queued. Poll GET /api/hosting/v1/wordpress/installations to fetch the\ndetected installations once the scan completes.",
+    "description": "Trigger a background scan to detect WordPress installations for the account.\n\nThis operation is asynchronous: a successful response only means the scan has\nbeen queued. Poll `wordpress_installations_list` to fetch the\ndetected installations once the scan completes.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/installations/detect",
     "inputSchema": {
@@ -430,7 +430,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Install WordPress on an existing website.\n\nThe website must already exist before calling this endpoint. To create a new\nwebsite first, use POST /api/hosting/v1/orders/{order_id}/onboardings\n(`hosting_websites_create`) and poll GET /api/hosting/v1/onboardings\n(`hosting_websites_list-setups`) with the `domain` filter until its `status` is\n`completed`.\n\nSend `type: headless` to turn a headless website (for example one created by\n`hosting_websites_create` with `type: headless_empty`) into a headless WordPress\nwebsite: WordPress is installed into the `cms` directory with the Hostinger headless\nMU plugin and the website is marked as a headless WordPress website. `directory` is\nnot allowed with it. The target website must be an empty headless website\n(`headless_empty`): the headless install rewrites the root `.htaccess`, so any other\nwebsite, including a headless website that already has WordPress or a PocketBase\nbackend, is rejected with 422. To replace a PocketBase backend with WordPress, delete\nit first with `Delete PocketBase backend`.\n\nCall GET /api/hosting/v1/wordpress/installations (`wordpress_installations_list`)\nfiltered by username and domain before proceeding to check whether WordPress is\nalready installed on the target domain/path. If WordPress already exists and\n`overwrite` is false (the default), the async job will fail.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that WordPress is ready. Installation typically\ntakes 1-2 minutes. Poll GET /api/hosting/v1/wordpress/installations\n(`wordpress_installations_list`) filtered by username and domain to track\nprogress. When the installation appears in that list, WordPress is ready.\n\nReturns 422 when the account already uses all the databases its plan allows,\nunless `database.name` is an existing database on the account.",
+    "description": "Install WordPress on an existing website.\n\nThe website must already exist before calling this endpoint. To create a new\nwebsite first, use `hosting_websites_create` and poll `hosting_websites_list-setups` with the `domain` filter until its `status` is\n`completed`.\n\nSend `type: headless` to turn a headless website (for example one created by\n`hosting_websites_create` with `type: headless_empty`) into a headless WordPress\nwebsite: WordPress is installed into the `cms` directory with the Hostinger headless\nMU plugin and the website is marked as a headless WordPress website. `directory` is\nnot allowed with it. The target website must be an empty headless website\n(`headless_empty`): the headless install rewrites the root `.htaccess`, so any other\nwebsite, including a headless website that already has WordPress or a PocketBase\nbackend, is rejected with 422. To replace a PocketBase backend with WordPress, delete\nit first with `Delete PocketBase backend`.\n\nCall `wordpress_installations_list`\nfiltered by username and domain before proceeding to check whether WordPress is\nalready installed on the target domain/path. If WordPress already exists and\n`overwrite` is false (the default), the async job will fail.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that WordPress is ready. Installation typically\ntakes 1-2 minutes. Poll `wordpress_installations_list` filtered by username and domain to track\nprogress. When the installation appears in that list, WordPress is ready.\n\nReturns 422 when the account already uses all the databases its plan allows,\nunless `database.name` is an existing database on the account.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/installations",
     "inputSchema": {
@@ -454,7 +454,7 @@ export default [
         },
         "type": {
           "type": "string",
-          "description": "Installation kind; `default` when omitted. `headless` installs WordPress into the `cms` directory with the Hostinger headless MU plugin and marks the website as a headless WordPress website. Accepted only for an empty headless website, e.g. one created by `POST /api/hosting/v1/orders/{order_id}/onboardings` (`hosting_websites_create`) with `type: headless_empty`; any other website, including a headless website that already has WordPress or a PocketBase backend, is rejected with 422.",
+          "description": "Installation kind; `default` when omitted. `headless` installs WordPress into the `cms` directory with the Hostinger headless MU plugin and marks the website as a headless WordPress website. Accepted only for an empty headless website, e.g. one created by `hosting_websites_create` with `type: headless_empty`; any other website, including a headless website that already has WordPress or a PocketBase backend, is rejected with 422.",
           "enum": [
             "default",
             "headless"
@@ -555,7 +555,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List WordPress installations on shared and cloud web hosting accounts (the\n`/api/hosting/v1` family, identified by `username`) accessible to the\nauthenticated client.\n\nAgency Plan websites are not included. To work with WordPress on an Agency Plan\nwebsite, list them with GET /api/agency-hosting/v1/websites?website_types=wordpress\nand read their details with\nGET /api/agency-hosting/v1/websites/{website_uid}/wordpress/settings. An account\nthat only has Agency Plan websites receives an empty list from this endpoint.\n\nUse this endpoint to discover existing WordPress installations and to poll\nfor installation status after calling the install endpoint. When a newly\nrequested installation appears in this list, WordPress is ready. Filter by\nusername and domain to narrow results to a specific website.\n\nEach installation includes a `valid` flag and, when invalid, a\n`validationError` describing why.",
+    "description": "List WordPress installations on shared and cloud web hosting accounts (the\n`/api/hosting/v1` family, identified by `username`) accessible to the\nauthenticated client.\n\nAgency Plan websites are not included. To work with WordPress on an Agency Plan\nwebsite, list them with `agency-hosting_websites_list-plan` (`website_types=wordpress`)\nand read their details with\n`agency-hosting_wordpress_settings`. An account\nthat only has Agency Plan websites receives an empty list from this endpoint.\n\nUse this endpoint to discover existing WordPress installations and to poll\nfor installation status after calling the install endpoint. When a newly\nrequested installation appears in this list, WordPress is ready. Filter by\nusername and domain to narrow results to a specific website.\n\nEach installation includes a `valid` flag and, when invalid, a\n`validationError` describing why.",
     "method": "GET",
     "path": "/api/hosting/v1/wordpress/installations",
     "inputSchema": {
@@ -596,7 +596,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List available WordPress core updates for the specified installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "List available WordPress core updates for the specified installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/updates",
     "inputSchema": {
@@ -632,7 +632,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Resets the site URL of the WordPress installation: `site_url` and `home` are set to the\ndomain and directory the installation is registered on. Use it when the site still links to\nanother domain, for example after a domain change or a migration. It cannot be undone, so do\nnot reset a site that is deliberately served from another domain. A disabled (suspended)\naccount is refused.\n\nWhen the old address is on another domain, it is also replaced across the database of the\nsite. When the old address is on the domain of the installation and only its directory\ndiffers, the database content is left as it is. Nothing changes when neither of the two\nvalues is a valid URL.\n\nThe request is accepted and the reset runs afterwards; no result is returned. Confirm it\nafter a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:\n`site_url` and `home` then hold the domain and directory of the installation. If they have\nnot changed after a few minutes, the reset did not apply and can be run again. That\noperation confirms the two values only: the database content is replaced after them and the\noutcome of that replacement is not reported.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Resets the site URL of the WordPress installation: `site_url` and `home` are set to the\ndomain and directory the installation is registered on. Use it when the site still links to\nanother domain, for example after a domain change or a migration. It cannot be undone, so do\nnot reset a site that is deliberately served from another domain. A disabled (suspended)\naccount is refused.\n\nWhen the old address is on another domain, it is also replaced across the database of the\nsite. When the old address is on the domain of the installation and only its directory\ndiffers, the database content is left as it is. Nothing changes when neither of the two\nvalues is a valid URL.\n\nThe request is accepted and the reset runs afterwards; no result is returned. Confirm it\nafter a minute or two with `wordpress_installations_show-site-url`:\n`site_url` and `home` then hold the domain and directory of the installation. If they have\nnot changed after a few minutes, the reset did not apply and can be run again. That\noperation confirms the two values only: the database content is replaced after them and the\noutcome of that replacement is not reported.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom `wordpress_installations_list` (the `id` field).",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset",
     "inputSchema": {
@@ -668,7 +668,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Return a JWT token used to authenticate requests against the specified\nWordPress installation, including its MCP (Model Context Protocol) endpoint.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Return a JWT token used to authenticate requests against the specified\nWordPress installation, including its MCP (Model Context Protocol) endpoint.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/jwt-token",
     "inputSchema": {
@@ -704,7 +704,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Returns the addresses the WordPress installation is set to use: `site_url` and `home`.\nCompare both with the domain of the installation to find one that still points to another\ndomain, for example after a domain change or a migration. Such an installation can be reset\nwith POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Returns the addresses the WordPress installation is set to use: `site_url` and `home`.\nCompare both with the domain of the installation to find one that still points to another\ndomain, for example after a domain change or a migration. Such an installation can be reset\nwith `wordpress_installations_reset-site-url`.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url",
     "inputSchema": {
@@ -740,7 +740,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Show the WordPress core version for the specified installation, along with\nknown vulnerabilities affecting it.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Show the WordPress core version for the specified installation, along with\nknown vulnerabilities affecting it.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/version",
     "inputSchema": {
@@ -776,7 +776,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
+    "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/update",
     "inputSchema": {
@@ -825,7 +825,7 @@ export default [
       "destructiveHint": false,
       "idempotentHint": true
     },
-    "description": "Purge the LiteSpeed Cache for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Purge the LiteSpeed Cache for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/litespeed-cache/purge",
     "inputSchema": {
@@ -861,7 +861,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Show the LiteSpeed Cache status for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Show the LiteSpeed Cache status for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/litespeed-cache/status",
     "inputSchema": {
@@ -897,7 +897,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Create temporary auto-login links for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Create temporary auto-login links for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/login/links",
     "inputSchema": {
@@ -933,7 +933,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Show the maintenance mode status for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Show the maintenance mode status for the specified WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/status",
     "inputSchema": {
@@ -970,7 +970,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
+    "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
     "method": "PATCH",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle",
     "inputSchema": {
@@ -1014,7 +1014,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Show the Memcached object cache status for the specified WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "Show the Memcached object cache status for the specified WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/status",
     "inputSchema": {
@@ -1050,7 +1050,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Deactivate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the\ndeactivation job has been queued.",
+    "description": "Deactivate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the\ndeactivation job has been queued.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/deactivate",
     "inputSchema": {
@@ -1096,7 +1096,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available",
     "inputSchema": {
@@ -1132,7 +1132,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List plugins installed on a WordPress installation, including their status,\navailable updates and known vulnerabilities.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "List plugins installed on a WordPress installation, including their status,\navailable updates and known vulnerabilities.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins",
     "inputSchema": {
@@ -1262,7 +1262,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update one or more installed plugins to their latest version on a WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
+    "description": "Update one or more installed plugins to their latest version on a WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/update",
     "inputSchema": {
@@ -1312,7 +1312,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Activate an installed theme on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the activation\njob has been queued.",
+    "description": "Activate an installed theme on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the activation\njob has been queued.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/activate",
     "inputSchema": {
@@ -1358,7 +1358,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Install a theme on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).\n\nWhen the theme is one of the Hostinger themes (hostinger-blog,\nhostinger-affiliate-theme, hostinger-ai-theme), the optional `palette`,\n`layout`, and `font` fields are forwarded to the custom installer (defaults:\npalette1, layout1, default). For any other theme they are ignored.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that the theme is ready.",
+    "description": "Install a theme on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id`\nfield).\n\nWhen the theme is one of the Hostinger themes (hostinger-blog,\nhostinger-affiliate-theme, hostinger-ai-theme), the optional `palette`,\n`layout`, and `font` fields are forwarded to the custom installer (defaults:\npalette1, layout1, default). For any other theme they are ignored.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that the theme is ready.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install",
     "inputSchema": {
@@ -1431,7 +1431,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List themes installed on a WordPress installation, including their status,\navailable updates and known vulnerabilities.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "description": "List themes installed on a WordPress installation, including their status,\navailable updates and known vulnerabilities.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes",
     "inputSchema": {
@@ -1467,7 +1467,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install.",
+    "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\n`wordpress_themes_install`.",
     "method": "GET",
     "path": "/api/hosting/v1/wordpress/themes",
     "inputSchema": {
@@ -1499,7 +1499,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update one or more installed themes to their latest version on a WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
+    "description": "Update one or more installed themes to their latest version on a WordPress\ninstallation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
     "method": "POST",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/update",
     "inputSchema": {
@@ -1550,7 +1550,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
+    "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
     "method": "DELETE",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}",
     "inputSchema": {
@@ -1599,7 +1599,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+    "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
     "method": "PATCH",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle",
     "inputSchema": {
@@ -1643,7 +1643,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+    "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate",
     "inputSchema": {
@@ -1738,7 +1738,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: the 202 response means the install is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an install of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id`\nfield). Use `wordpress_plugins_search` to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: the 202 response means the install is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an install of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install",
     "inputSchema": {
@@ -1755,7 +1755,7 @@ export default [
         },
         "plugins": {
           "type": "array",
-          "description": "Plugin slugs to install. Use GET /api/hosting/v1/wordpress/plugins to discover available slugs.",
+          "description": "Plugin slugs to install. Use `wordpress_plugins_search` to discover available slugs.",
           "minItems": 1,
           "maxItems": 20,
           "items": {
@@ -1788,7 +1788,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall",
     "inputSchema": {
@@ -1838,7 +1838,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+    "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update",
     "inputSchema": {
@@ -1943,7 +1943,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": true
     },
-    "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+    "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from `wordpress_installations_list` (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
     "method": "POST",
     "path": "/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall",
     "inputSchema": {

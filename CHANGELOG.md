@@ -4,6 +4,74 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.5.1 — 2026-12-11
+
+### Operations
+
+- Changed the description of `hosting_backups_create`
+- Changed the description of `hosting_backups_list-requests`
+- Changed the description of `hosting_websites_generate-images`
+- Changed the description of `hosting_websites_image-generation-result`
+- Changed the description of `hosting_malware_list-files`
+- Changed the description of `hosting_malware_show-scan-overview`
+- Changed the description and input schema of `hosting_websites_create`
+- Changed the description of `hosting_orders_list`
+- Changed the description of `hosting_websites_create-deprecated`
+- Changed the description of `hosting_websites_error-logs`
+- Changed the description of `reach_contacts_delete`
+- Changed the description of `reach_contacts_list`
+- Changed the description of `reach_contacts_update`
+- Changed the description of `reach_segments_list`
+- Changed the description of `reach_segments_create`
+- Changed the description of `reach_segments_list-contacts`
+- Changed the description of `reach_segments_get`
+- Changed the description of `vps_firewall_sync`
+- Changed the description of `vps_public-keys_delete`
+- Changed the description of `vps_public-keys_list`
+- Changed the description of `vps_public-keys_create`
+- Changed the description of `wordpress_ai-content_generate-images`
+- Changed the description of `wordpress_ai-content_generation-result`
+- Changed the description of `wordpress_ai-tools_show-option-status`
+- Changed the description of `wordpress_ai-tools_set-option-status`
+- Changed the description of `wordpress_installations_check-if-are-valid`
+- Changed the description of `wordpress_installations_detect`
+- Changed the description and input schema of `wordpress_installations_install`
+- Changed the description of `wordpress_installations_list`
+- Changed the description of `wordpress_installations_list-core-updates`
+- Changed the description of `wordpress_installations_reset-site-url`
+- Changed the description of `wordpress_installations_jwt-token`
+- Changed the description of `wordpress_installations_show-site-url`
+- Changed the description of `wordpress_installations_show-core-version`
+- Changed the description of `wordpress_installations_update-core`
+- Changed the description of `wordpress_litespeed-cache_purge-lite-speed`
+- Changed the description of `wordpress_litespeed-cache_show-lite-speed-status`
+- Changed the description of `wordpress_login_create-links`
+- Changed the description of `wordpress_maintenance_show-status`
+- Changed the description of `wordpress_maintenance_toggle`
+- Changed the description of `wordpress_object-cache_show-memcached-status`
+- Changed the description of `wordpress_plugins_deactivate`
+- Changed the description of `wordpress_plugins_list`
+- Changed the description of `wordpress_plugins_list-installed`
+- Changed the description of `wordpress_plugins_update`
+- Changed the description of `wordpress_themes_activate`
+- Changed the description of `wordpress_themes_install`
+- Changed the description of `wordpress_themes_list-installed`
+- Changed the description of `wordpress_themes_list`
+- Changed the description of `wordpress_themes_update`
+- Changed the description of `wordpress_installations_delete`
+- Changed the description of `wordpress_object-cache_toggle-memcached`
+- Changed the description of `wordpress_plugins_activate`
+- Changed the description and input schema of `wordpress_plugins_install`
+- Changed the description of `wordpress_plugins_uninstall`
+- Changed the description of `wordpress_plugins_update-hostinger`
+- Changed the description of `wordpress_themes_uninstall`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Bundled agent skills: `skills/headless/VERSION`
+- Build and packaging: `types.d.ts`
+
 ## v10.5.0 — 2026-12-11
 
 ### Operations

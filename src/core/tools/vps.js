@@ -924,7 +924,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Deprecated: use `POST /api/vps/v1/firewall/{firewallId}/sync` instead, which syncs the firewall\nto all virtual machines assigned to it.\n\nSync a firewall for a specified virtual machine.\n\nFirewall can lose sync with virtual machine if the firewall has new rules added, removed or updated.\n\nUse this endpoint to apply updated firewall rules to VPS instances.",
+    "description": "Deprecated: use `vps_firewall_sync-to-all-assigned-v-ms` instead, which syncs the firewall\nto all virtual machines assigned to it.\n\nSync a firewall for a specified virtual machine.\n\nFirewall can lose sync with virtual machine if the firewall has new rules added, removed or updated.\n\nUse this endpoint to apply updated firewall rules to VPS instances.",
     "method": "POST",
     "path": "/api/vps/v1/firewall/{firewallId}/sync/{virtualMachineId}",
     "inputSchema": {
@@ -1133,7 +1133,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `DELETE /api/vps/v1/virtual-machines/{virtualMachineId}/ssh-keys`.\n\nDelete a public key from your account. \n\n**Deleting public key from account does not remove it from virtual machine** \n       \nUse this endpoint to remove unused SSH keys from account.",
+    "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `vps_ssh-keys_remove-virtual-machine`.\n\nDelete a public key from your account. \n\n**Deleting public key from account does not remove it from virtual machine** \n       \nUse this endpoint to remove unused SSH keys from account.",
     "method": "DELETE",
     "path": "/api/vps/v1/public-keys/{publicKeyId}",
     "inputSchema": {
@@ -1163,7 +1163,7 @@ export default [
       "readOnlyHint": true,
       "destructiveHint": false
     },
-    "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `GET /api/vps/v1/virtual-machines/{virtualMachineId}/ssh-keys`.\n\nRetrieve public keys associated with your account.\n\nUse this endpoint to view available SSH keys for VPS authentication.",
+    "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `vps_ssh-keys_list-virtual-machine`.\n\nRetrieve public keys associated with your account.\n\nUse this endpoint to view available SSH keys for VPS authentication.",
     "method": "GET",
     "path": "/api/vps/v1/public-keys",
     "inputSchema": {
@@ -1191,7 +1191,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `POST /api/vps/v1/virtual-machines/{virtualMachineId}/ssh-keys`.\n\nAdd a new public key to your account.\n\nUse this endpoint to register SSH keys for VPS authentication.",
+    "description": "Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per\nvirtual machine via `vps_ssh-keys_add-virtual-machine`.\n\nAdd a new public key to your account.\n\nUse this endpoint to register SSH keys for VPS authentication.",
     "method": "POST",
     "path": "/api/vps/v1/public-keys",
     "inputSchema": {

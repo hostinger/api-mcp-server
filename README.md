@@ -2641,7 +2641,7 @@ take a fresh backup before changing a website, such as updating WordPress or its
 
 The backup is created in the background: the response returns right away with the backup
 request in `status: pending`. Poll
-GET /api/hosting/v1/accounts/{username}/backups/requests every minute or so and find the
+`hosting_backups_list-requests` every minute or so and find the
 request by its `id`: it becomes `completed` with the `archive_id` of the new backup, or
 `failed` with the reason in `error`. Requests are listed for a few hours only.
 
@@ -2655,7 +2655,7 @@ giving the seconds to wait. Do not retry before then.
 Returns 422 when the hosting plan does not include manual backups: they come with Business
 and higher plans, not with Starter, Premium or free trial plans.
 Provide the hosting account username in the path; it can be obtained from
-GET /api/hosting/v1/websites (the `username` field).
+`hosting_websites_list` (the `username` field).
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/backups`
@@ -2663,7 +2663,7 @@ GET /api/hosting/v1/websites (the `username` field).
 #### hosting_backups_list-requests
 
 Returns the recent backup requests of the hosting account, newest first. Use it to follow a
-backup requested with POST /api/hosting/v1/accounts/{username}/backups: find the request by
+backup requested with `hosting_backups_create`: find the request by
 its `id`. It stays `pending` while the backup is created, then becomes `completed` with the
 `archive_id` of the new backup, or `failed` with the reason in `error`.
 
@@ -2713,7 +2713,7 @@ you are building.
 
 The generation runs asynchronously: the response is returned right away with
 `status: in-progress` and a `generation_id`. Poll
-GET /api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}
+`hosting_websites_image-generation-result`
 every few seconds until `status` is `completed` or `failed`.
 
 A completed generation returns temporary image URLs together with the time they expire;
@@ -2732,7 +2732,7 @@ Starting a generation is limited to 10 requests per minute; above that the endpo
 returns 429. Polling the result does not count towards this limit.
 
 Provide the hosting account username and the website domain in the path. Both can be
-obtained from GET /api/hosting/v1/websites (the `username` and `domain` fields). A domain
+obtained from `hosting_websites_list` (the `username` and `domain` fields). A domain
 that is not a website of that account returns 404.
 
 - **Method**: `POST`
@@ -2742,7 +2742,7 @@ that is not a website of that account returns 404.
 
 Get the state and result of an AI image generation started for a website of the hosting
 account with
-POST /api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate.
+`hosting_websites_generate-images`.
 It works for any website of the account, with or without WordPress.
 
 While the generation is still running only `status: in-progress` is returned and `result`
@@ -3096,7 +3096,7 @@ newest detection first, with the path, the classification and what happened to e
 detection. Filter with `domain`, `status`, `from` and `to`.
 
 The scanner is named in `malware_service` of
-GET /api/hosting/v1/accounts/{username}/malware/overview. When it is `imunify`, the list
+`hosting_malware_show-scan-overview`. When it is `imunify`, the list
 covers the last 30 days, a `domain` that is not on the account returns an empty list, and
 without a `status` filter the detections not yet removed or cleaned come first, then the
 rest, each group newest first. Otherwise a `domain` that is not on the account is not found.
@@ -3114,7 +3114,7 @@ many malicious and compromised detections it has and how many of them are not re
 cleaned yet, and when the last scan ran.
 
 Use it to check whether an account is infected, then list the detections with
-GET /api/hosting/v1/accounts/{username}/malware/files. The scanner is named in
+`hosting_malware_list-files`. The scanner is named in
 `malware_service`; on a server scanned by `imunify` the counts cover the last 30 days.
 
 Answers 503 while the malware scanner of the server is temporarily unavailable; the call
@@ -3280,16 +3280,15 @@ create a headless website; `headless_wordpress` additionally installs WordPress 
 `cms` directory of the website root with generated credentials. `headless_pocketbase`
 marks the website as a headless PocketBase website but installs nothing: create its
 PocketBase backend with `Create PocketBase backend`
-(`POST /api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase`) once the setup
+(`hosting_pocketbase_create-backend`) once the setup
 is `completed`. `headless_empty` installs nothing either: WordPress can be added later
-through `POST /api/hosting/v1/accounts/{username}/wordpress/installations`
-(`wordpress_installations_install`) with `type: headless`, or a PocketBase backend through
+through `wordpress_installations_install` with `type: headless`, or a PocketBase backend through
 the same PocketBase endpoint.
 
 Omit `domain` to set the website up on a generated temporary free subdomain; the created
 setup returns it as `domain`. REST clients that need to know the free subdomain before the
 call, so a timed-out call can be looked up and retried on the same domain, can generate
-one through `POST /api/hosting/v1/domains/free-subdomains` and send it as `domain`. It is
+one through `hosting_domains_generate-free-subdomain` and send it as `domain`. It is
 accepted for 24 hours, only from the client that generated it.
 
 When the order has no hosting account yet, the setup creates one first, in the datacenter
@@ -3306,7 +3305,7 @@ running.
 Retrieve a paginated list of orders accessible to the authenticated client.
 
 Only Web and Cloud hosting orders are listed. Agency Plan orders are listed by
-`GET /api/agency-hosting/v1/orders`.
+`agency-hosting_orders_list`.
 
 This endpoint returns orders of your hosting accounts as well as orders
 of other client hosting accounts that have shared access with you.
@@ -3598,7 +3597,7 @@ for example HTTP 500.
 `limit` counts lines, and one PHP fatal error takes four of them. A website with nothing
 logged returns an empty `logs` list. PHP errors are logged only while the `log_errors` PHP
 option of the website is on; turn it on by sending `{"options": {"log_errors": "On"}}` to
-PATCH /api/hosting/v1/accounts/{username}/websites/{domain}/php/options.
+`hosting_php_update-options`.
 
 Lines are returned as logged and can hold visitor IP addresses and request paths.
 
@@ -4548,7 +4547,7 @@ This endpoint permanently removes a contact from the email marketing system.
 
 **Deprecated.** This endpoint cannot target a profile, so it always falls back to the
 client's default profile and cannot delete contacts of any other profile. Use
-`DELETE /api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}` instead.
+`reach_contacts_delete-profile` instead.
 
 - **Method**: `DELETE`
 - **Path**: `/api/reach/v1/contacts/{uuid}`
@@ -4613,7 +4612,7 @@ You can filter contacts by group UUID and subscription status.
 
 **Deprecated.** This endpoint cannot target a profile, so it always falls back to the
 client's default profile and cannot list contacts of any other profile. Use
-`GET /api/reach/v1/profiles/{profileUuid}/contacts` instead, which also replaces the
+`reach_contacts_list-profile` instead, which also replaces the
 group filter with a tag filter.
 
 - **Method**: `GET`
@@ -4658,7 +4657,7 @@ Only the properties present in the request body are changed, so a partial body i
 to change a single attribute. Sending a property as `null` clears it.
 
 The response carries the contact's core attributes. Read back its tags, custom field
-values, source and note with `GET /api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}`.
+values, source and note with `reach_contacts_get`.
 
 - **Method**: `PATCH`
 - **Path**: `/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}`
@@ -4707,7 +4706,7 @@ This endpoint returns a list of contact segments that can be used to organize co
 
 **Deprecated.** This endpoint cannot target a profile, so it always falls back to
 the client's default profile and cannot list the segments of any other profile. Use
-`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments` instead.
+`reach_segments_list-profile` instead.
 
 - **Method**: `GET`
 - **Path**: `/api/reach/v1/segmentation/segments`
@@ -4721,7 +4720,7 @@ The segment can be configured with specific criteria like email, name, subscript
 
 **Deprecated.** This endpoint cannot target a profile, so it always falls back to
 the client's default profile and cannot create segments in any other profile. Use
-`POST /api/reach/v1/profiles/{profileUuid}/segmentation/segments` instead.
+`reach_segments_create-profile` instead.
 
 - **Method**: `POST`
 - **Path**: `/api/reach/v1/segmentation/segments`
@@ -4833,7 +4832,7 @@ identified by its UUID.
 
 **Deprecated.** This endpoint cannot target a profile, so it always falls back to
 the client's default profile and cannot read segments of any other profile. Use
-`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}/contacts` instead.
+`reach_segments_list-profile-contacts` instead.
 
 - **Method**: `GET`
 - **Path**: `/api/reach/v1/segmentation/segments/{segmentUuid}/contacts`
@@ -4847,7 +4846,7 @@ Segments are used to organize and group contacts based on specific criteria.
 
 **Deprecated.** This endpoint cannot target a profile, so it always falls back to
 the client's default profile and cannot read segments of any other profile. Use
-`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}` instead.
+`reach_segments_profile` instead.
 
 - **Method**: `GET`
 - **Path**: `/api/reach/v1/segmentation/segments/{segmentUuid}`
@@ -5600,7 +5599,7 @@ Use this endpoint to apply updated firewall rules to all VPS instances assigned 
 
 #### vps_firewall_sync
 
-Deprecated: use `POST /api/vps/v1/firewall/{firewallId}/sync` instead, which syncs the firewall
+Deprecated: use `vps_firewall_sync-to-all-assigned-v-ms` instead, which syncs the firewall
 to all virtual machines assigned to it.
 
 Sync a firewall for a specified virtual machine.
@@ -5664,7 +5663,7 @@ Use this endpoint to create automation scripts for VPS setup tasks.
 #### vps_public-keys_delete
 
 Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per
-virtual machine via `DELETE /api/vps/v1/virtual-machines/{virtualMachineId}/ssh-keys`.
+virtual machine via `vps_ssh-keys_remove-virtual-machine`.
 
 Delete a public key from your account. 
 
@@ -5678,7 +5677,7 @@ Use this endpoint to remove unused SSH keys from account.
 #### vps_public-keys_list
 
 Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per
-virtual machine via `GET /api/vps/v1/virtual-machines/{virtualMachineId}/ssh-keys`.
+virtual machine via `vps_ssh-keys_list-virtual-machine`.
 
 Retrieve public keys associated with your account.
 
@@ -5690,7 +5689,7 @@ Use this endpoint to view available SSH keys for VPS authentication.
 #### vps_public-keys_create
 
 Deprecated: account-level public keys have no direct replacement. Root SSH keys are now managed per
-virtual machine via `POST /api/vps/v1/virtual-machines/{virtualMachineId}/ssh-keys`.
+virtual machine via `vps_ssh-keys_add-virtual-machine`.
 
 Add a new public key to your account.
 
@@ -6109,7 +6108,7 @@ What's new and what's coming at Hostinger: list entries of the public Hostinger 
 Start generating one or more images from a prompt and an image type for the specified
 WordPress installation. The generation runs asynchronously: the response is returned
 right away with `status: in-progress` and a `generation_id`. Poll
-GET /api/hosting/v1/accounts/{username}/wordpress/{software}/content/generations/{generation_id}
+`wordpress_ai-content_generation-result`
 every few seconds until `status` is `completed` or `failed`.
 
 A completed generation returns temporary image URLs together with the time they expire;
@@ -6122,7 +6121,7 @@ that did not receive the `202` has to wait for it to finish (up to a few minutes
 starting a new one. The endpoint is limited to 10 requests per minute.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate`
@@ -6131,7 +6130,7 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 Get the result of an AI content generation started for the specified WordPress
 installation, such as an image generation started with
-POST /api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate.
+`wordpress_ai-content_generate-images`.
 
 While the generation is still running only `status: in-progress` is returned; poll every
 few seconds. Once `completed`, `result` holds the generated content shaped according to
@@ -6142,7 +6141,7 @@ from the Hostinger WordPress plugin. A `failed` generation has no `result`. Unkn
 expired generation IDs return 404.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/content/generations/{generation_id}`
@@ -6154,7 +6153,7 @@ specified WordPress installation. Filter by `option` to return a single
 option, or omit it to return all options.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status`
@@ -6165,7 +6164,7 @@ Enable or disable an AI option for the Hostinger Tools plugin on the specified
 WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `PATCH`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status`
@@ -6179,10 +6178,10 @@ loads with plugins and themes skipped.
 An error in a plugin or theme does not make an installation invalid, so a
 website that answers with an error can still be valid. To look for such an
 error, read the website's error log with
-GET /api/hosting/v1/accounts/{username}/websites/{domain}/error-logs.
+`hosting_websites_error-logs`.
 
 Provide the WordPress installation (software) identifiers in the body. They
-can be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
+can be obtained from `wordpress_installations_list` (the `id`
 field).
 
 - **Method**: `POST`
@@ -6193,7 +6192,7 @@ field).
 Trigger a background scan to detect WordPress installations for the account.
 
 This operation is asynchronous: a successful response only means the scan has
-been queued. Poll GET /api/hosting/v1/wordpress/installations to fetch the
+been queued. Poll `wordpress_installations_list` to fetch the
 detected installations once the scan completes.
 
 - **Method**: `POST`
@@ -6217,9 +6216,7 @@ database files that have been uploaded to the website's directory.
 Install WordPress on an existing website.
 
 The website must already exist before calling this endpoint. To create a new
-website first, use POST /api/hosting/v1/orders/{order_id}/onboardings
-(`hosting_websites_create`) and poll GET /api/hosting/v1/onboardings
-(`hosting_websites_list-setups`) with the `domain` filter until its `status` is
+website first, use `hosting_websites_create` and poll `hosting_websites_list-setups` with the `domain` filter until its `status` is
 `completed`.
 
 Send `type: headless` to turn a headless website (for example one created by
@@ -6232,15 +6229,14 @@ website, including a headless website that already has WordPress or a PocketBase
 backend, is rejected with 422. To replace a PocketBase backend with WordPress, delete
 it first with `Delete PocketBase backend`.
 
-Call GET /api/hosting/v1/wordpress/installations (`wordpress_installations_list`)
+Call `wordpress_installations_list`
 filtered by username and domain before proceeding to check whether WordPress is
 already installed on the target domain/path. If WordPress already exists and
 `overwrite` is false (the default), the async job will fail.
 
 This operation is asynchronous: a successful response only means the install
 job has been queued, not that WordPress is ready. Installation typically
-takes 1-2 minutes. Poll GET /api/hosting/v1/wordpress/installations
-(`wordpress_installations_list`) filtered by username and domain to track
+takes 1-2 minutes. Poll `wordpress_installations_list` filtered by username and domain to track
 progress. When the installation appears in that list, WordPress is ready.
 
 Returns 422 when the account already uses all the databases its plan allows,
@@ -6256,9 +6252,9 @@ List WordPress installations on shared and cloud web hosting accounts (the
 authenticated client.
 
 Agency Plan websites are not included. To work with WordPress on an Agency Plan
-website, list them with GET /api/agency-hosting/v1/websites?website_types=wordpress
+website, list them with `agency-hosting_websites_list-plan` (`website_types=wordpress`)
 and read their details with
-GET /api/agency-hosting/v1/websites/{website_uid}/wordpress/settings. An account
+`agency-hosting_wordpress_settings`. An account
 that only has Agency Plan websites receives an empty list from this endpoint.
 
 Use this endpoint to discover existing WordPress installations and to poll
@@ -6277,7 +6273,7 @@ Each installation includes a `valid` flag and, when invalid, a
 List available WordPress core updates for the specified installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/updates`
@@ -6296,14 +6292,14 @@ differs, the database content is left as it is. Nothing changes when neither of 
 values is a valid URL.
 
 The request is accepted and the reset runs afterwards; no result is returned. Confirm it
-after a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:
+after a minute or two with `wordpress_installations_show-site-url`:
 `site_url` and `home` then hold the domain and directory of the installation. If they have
 not changed after a few minutes, the reset did not apply and can be run again. That
 operation confirms the two values only: the database content is replaced after them and the
 outcome of that replacement is not reported.
 
 Provide the WordPress installation (software) identifier in the path. It can be obtained
-from GET /api/hosting/v1/wordpress/installations (the `id` field).
+from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset`
@@ -6314,7 +6310,7 @@ Return a JWT token used to authenticate requests against the specified
 WordPress installation, including its MCP (Model Context Protocol) endpoint.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/jwt-token`
@@ -6324,10 +6320,10 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 Returns the addresses the WordPress installation is set to use: `site_url` and `home`.
 Compare both with the domain of the installation to find one that still points to another
 domain, for example after a domain change or a migration. Such an installation can be reset
-with POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.
+with `wordpress_installations_reset-site-url`.
 
 Provide the WordPress installation (software) identifier in the path. It can be obtained
-from GET /api/hosting/v1/wordpress/installations (the `id` field).
+from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url`
@@ -6338,7 +6334,7 @@ Show the WordPress core version for the specified installation, along with
 known vulnerabilities affecting it.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/version`
@@ -6349,7 +6345,7 @@ Update the WordPress core for the specified installation (minor update or a
 specific version).
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the update is queued, not
 finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
@@ -6366,7 +6362,7 @@ queued or running. Poll that job until it finishes, then retry the request.
 Purge the LiteSpeed Cache for the specified WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/litespeed-cache/purge`
@@ -6376,7 +6372,7 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 Show the LiteSpeed Cache status for the specified WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/litespeed-cache/status`
@@ -6386,7 +6382,7 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 Create temporary auto-login links for the specified WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `POST`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/login/links`
@@ -6396,7 +6392,7 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 Show the maintenance mode status for the specified WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/status`
@@ -6407,7 +6403,7 @@ Enable or disable maintenance mode for the specified WordPress installation,
 based on the `enabled` flag.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the change is queued, not
 finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
@@ -6425,7 +6421,7 @@ Show the Memcached object cache status for the specified WordPress
 installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/status`
@@ -6435,7 +6431,7 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 Deactivate an installed plugin on a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: a successful response only means the
 deactivation job has been queued.
@@ -6449,7 +6445,7 @@ List plugins recommended for installation on a WordPress installation that are
 not yet installed.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available`
@@ -6460,7 +6456,7 @@ List plugins installed on a WordPress installation, including their status,
 available updates and known vulnerabilities.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins`
@@ -6499,7 +6495,7 @@ Update one or more installed plugins to their latest version on a WordPress
 installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: a successful response only means the update job
 has been queued.
@@ -6512,7 +6508,7 @@ has been queued.
 Activate an installed theme on a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: a successful response only means the activation
 job has been queued.
@@ -6525,7 +6521,7 @@ job has been queued.
 Install a theme on an existing WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
+be obtained from `wordpress_installations_list` (the `id`
 field).
 
 When the theme is one of the Hostinger themes (hostinger-blog,
@@ -6545,7 +6541,7 @@ List themes installed on a WordPress installation, including their status,
 available updates and known vulnerabilities.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/themes`
@@ -6555,7 +6551,7 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 List WordPress themes available to install.
 
 Use the returned `slug` values with
-POST /api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install.
+`wordpress_themes_install`.
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/wordpress/themes`
@@ -6566,7 +6562,7 @@ Update one or more installed themes to their latest version on a WordPress
 installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: a successful response only means the update job
 has been queued.
@@ -6581,7 +6577,7 @@ removal. This removes all associated components including plugins, themes,
 staging websites and any other related data.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the deletion is queued, not
 finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
@@ -6602,7 +6598,7 @@ Activate or deactivate the Memcached object cache for the specified WordPress
 installation, based on the `enabled` flag.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the change is queued, not
 finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
@@ -6620,7 +6616,7 @@ request.
 Activate an installed plugin on a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the activation is queued,
 not finished, and returns a `job_id`. Poll `Get job status` with it every few
@@ -6657,8 +6653,8 @@ request.
 Install one or more plugins on an existing WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id`
-field). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin
+be obtained from `wordpress_installations_list` (the `id`
+field). Use `wordpress_plugins_search` to discover the plugin
 slugs available for installation.
 
 This operation is asynchronous: the 202 response means the install is queued,
@@ -6678,7 +6674,7 @@ then retry the request.
 Uninstall one or more plugins from a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the uninstall is queued,
 not finished, and returns a `job_id`. Poll `Get job status` with it every few
@@ -6697,7 +6693,7 @@ then retry the request.
 Update a Hostinger plugin to its latest version on a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the update is queued, not
 finished, and returns a `job_id`. Poll `Get job status` with it every few seconds
@@ -6733,7 +6729,7 @@ request.
 Uninstall one or more themes from a WordPress installation.
 
 Provide the WordPress installation (software) identifier in the path. It can
-be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
+be obtained from `wordpress_installations_list` (the `id` field).
 
 This operation is asynchronous: the 202 response means the uninstall is queued,
 not finished, and returns a `job_id`. Poll `Get job status` with it every few
