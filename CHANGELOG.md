@@ -4,6 +4,13 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.4.0 — 2026-12-11
+
+### Also in this release
+
+- Bundled agent skills: `skills/headless/VERSION`, `skills/troubleshoot-website/SKILL.md`
+- Other files: `src/core/skills.js`, `src/core/skills.ts`
+
 ## v10.3.0 — 2026-12-11
 
 ### Operations
