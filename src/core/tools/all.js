@@ -3419,7 +3419,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Update DNS records for the selected domain.\n\nUsing `overwrite = true` will replace existing records with the provided ones. \nOtherwise existing records will be updated and new records will be added.\n\nUse this endpoint to modify domain DNS configuration.",
+    "description": "Deprecated: to add a record use the add DNS record endpoint, to change one value use the update one\nDNS record endpoint, to remove one value use the delete DNS records endpoint with `content`.\n\nUpdate DNS records for the selected domain.\n\nUsing `overwrite = true` will replace existing records with the provided ones. \nOtherwise existing records will be updated and new records will be added.\n\nUse this endpoint to modify domain DNS configuration.",
     "method": "PUT",
     "path": "/api/dns/v1/zones/{domain}",
     "inputSchema": {
@@ -3515,7 +3515,7 @@ export default [
       "destructiveHint": true,
       "idempotentHint": true
     },
-    "description": "Delete DNS records for the selected domain.\n\nTo filter which records to delete, add the `name` of the record and `type` to the filter. \nMultiple filters can be provided with single request.\n\nIf you have multiple records with the same name and type, and you want to delete only part of them,\nrefer to the `Update zone records` endpoint.\n\nUse this endpoint to remove specific DNS records from domains.",
+    "description": "Delete DNS records for the selected domain.\n\nEach filter selects records by `name` and `type`. Add `content` to delete only the one record with\nthat value and keep the others; it is matched like in the update one DNS record endpoint, and if no\nrecord matches a filter's `content`, nothing is deleted and the response is `404`. If a disabled value\nwould stay in a set that loses a value this way, nothing is deleted and the response is `409`, because\ndeleting would enable it; change it in hPanel first. Without `content`,\nevery record with that name and type is deleted, for example all `TXT` records at `@`, including SPF\nand verification records.\nMultiple filters can be provided with single request.\n\nTo change one value instead of deleting it, use the update one DNS record endpoint.\n\nUse this endpoint to remove specific DNS records from domains.",
     "method": "DELETE",
     "path": "/api/dns/v1/zones/{domain}",
     "inputSchema": {
@@ -3551,6 +3551,10 @@ export default [
                   "SRV",
                   "CAA"
                 ]
+              },
+              "content": {
+                "type": "string",
+                "description": "Value of the one record to delete, as returned by the zone records list.\nWhen omitted, every record with this name and type is deleted.\nWhen no record has this value, nothing is deleted and the response is `404`.\nWhen another value of this name and type is disabled, nothing is deleted\nand the response is `409`."
               }
             },
             "required": [
@@ -3583,7 +3587,7 @@ export default [
       "readOnlyHint": false,
       "destructiveHint": false
     },
-    "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nTo replace existing values, use the update DNS records endpoint.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
+    "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nTo change one existing value, use the update one DNS record endpoint. To remove one, use the\ndelete DNS records endpoint with `content`.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
     "method": "POST",
     "path": "/api/dns/v1/zones/{domain}/records",
     "inputSchema": {
@@ -3639,6 +3643,80 @@ export default [
       "name",
       "type",
       "content",
+      "ttl"
+    ]
+  },
+  {
+    "name": "dns_records_update-one",
+    "title": "Update one DNS record",
+    "annotations": {
+      "title": "Update one DNS record",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true
+    },
+    "description": "Replace the value of exactly one DNS record of the selected domain.\n\nThe record is found by `name`, `type` and its current value in `content`, and its value is replaced\nwith `new_content`. Every other value with the same name and type is kept. If no record matches,\nnothing changes and the response is `404`. `content` is matched the way the zone records list shows\nit; a trailing dot on `CNAME`, `MX`, `NS` and `SRV` targets and quotes around `TXT` values are optional,\nand names and targets are compared in any letter case (`TXT` text is compared exactly).\n\nIf any value with this name and type is disabled, the response is `409` and nothing changes, because\nwriting the set back would enable it. Change such records with the update DNS records endpoint.\n\nThe record set is read and then written back, which is not atomic: a change made to the same\nname and type in between is overwritten. Do not change the same name and type in parallel.\n\nTo add a value, use the add DNS record endpoint. To remove one, use the delete DNS records endpoint\nwith `content`.\n\nUse this endpoint to change one record, such as an `A` record's IP address or one `TXT` value.",
+    "method": "PATCH",
+    "path": "/api/dns/v1/zones/{domain}/records",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the record: `@` for the domain itself, or a subdomain such as `www`"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the record",
+          "enum": [
+            "A",
+            "AAAA",
+            "CNAME",
+            "ALIAS",
+            "MX",
+            "TXT",
+            "NS",
+            "SOA",
+            "SRV",
+            "CAA"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "Current value of the one record to change, as returned by the zone records list"
+        },
+        "new_content": {
+          "type": "string",
+          "description": "Value that replaces `content`"
+        },
+        "ttl": {
+          "type": "integer",
+          "description": "TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted"
+        }
+      },
+      "required": [
+        "domain",
+        "name",
+        "type",
+        "content",
+        "new_content"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "dns",
+    "bodyParameters": [
+      "name",
+      "type",
+      "content",
+      "new_content",
       "ttl"
     ]
   },

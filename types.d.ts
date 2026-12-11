@@ -1847,7 +1847,10 @@ Use this endpoint to view current DNS configuration for domain management.
   };
 
   /**
-   * Update DNS records for the selected domain.
+   * Deprecated: to add a record use the add DNS record endpoint, to change one value use the update one
+DNS record endpoint, to remove one value use the delete DNS records endpoint with `content`.
+
+Update DNS records for the selected domain.
 
 Using `overwrite = true` will replace existing records with the provided ones. 
 Otherwise existing records will be updated and new records will be added.
@@ -1877,11 +1880,16 @@ If no matching RRs are found, they are created.
   /**
    * Delete DNS records for the selected domain.
 
-To filter which records to delete, add the `name` of the record and `type` to the filter. 
+Each filter selects records by `name` and `type`. Add `content` to delete only the one record with
+that value and keep the others; it is matched like in the update one DNS record endpoint, and if no
+record matches a filter's `content`, nothing is deleted and the response is `404`. If a disabled value
+would stay in a set that loses a value this way, nothing is deleted and the response is `409`, because
+deleting would enable it; change it in hPanel first. Without `content`,
+every record with that name and type is deleted, for example all `TXT` records at `@`, including SPF
+and verification records.
 Multiple filters can be provided with single request.
 
-If you have multiple records with the same name and type, and you want to delete only part of them,
-refer to the `Update zone records` endpoint.
+To change one value instead of deleting it, use the update one DNS record endpoint.
 
 Use this endpoint to remove specific DNS records from domains.
    */
@@ -1913,7 +1921,8 @@ Adding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real ma
 the placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF
 and DMARC), because they would block the new mail setup.
 
-To replace existing values, use the update DNS records endpoint.
+To change one existing value, use the update one DNS record endpoint. To remove one, use the
+delete DNS records endpoint with `content`.
 
 Use this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.
    */
@@ -1935,6 +1944,56 @@ Use this endpoint to add a record such as a verification `TXT`, an `MX` or a sub
        * Value of the record to add, e.g. an IP address for `A` or the text for `TXT`
        */
       content: string;
+      /**
+       * TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted
+       */
+      ttl?: number;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Replace the value of exactly one DNS record of the selected domain.
+
+The record is found by `name`, `type` and its current value in `content`, and its value is replaced
+with `new_content`. Every other value with the same name and type is kept. If no record matches,
+nothing changes and the response is `404`. `content` is matched the way the zone records list shows
+it; a trailing dot on `CNAME`, `MX`, `NS` and `SRV` targets and quotes around `TXT` values are optional,
+and names and targets are compared in any letter case (`TXT` text is compared exactly).
+
+If any value with this name and type is disabled, the response is `409` and nothing changes, because
+writing the set back would enable it. Change such records with the update DNS records endpoint.
+
+The record set is read and then written back, which is not atomic: a change made to the same
+name and type in between is overwritten. Do not change the same name and type in parallel.
+
+To add a value, use the add DNS record endpoint. To remove one, use the delete DNS records endpoint
+with `content`.
+
+Use this endpoint to change one record, such as an `A` record's IP address or one `TXT` value.
+   */
+  "dns_records_update-one": {
+    params: {
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * Name of the record: `@` for the domain itself, or a subdomain such as `www`
+       */
+      name: string;
+      /**
+       * Type of the record
+       */
+      type: string;
+      /**
+       * Current value of the one record to change, as returned by the zone records list
+       */
+      content: string;
+      /**
+       * Value that replaces `content`
+       */
+      new_content: string;
       /**
        * TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted
        */

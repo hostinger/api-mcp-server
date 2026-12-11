@@ -4,6 +4,21 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.5.0 — 2026-12-11
+
+### Operations
+
+- Added `dns_records_update-one` — Update one DNS record
+- Changed the description of `dns_records_update`
+- Changed the description and input schema of `dns_records_delete`
+- Changed the description of `dns_records_add`
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.4.2 — 2026-12-11
 
 ### Also in this release
