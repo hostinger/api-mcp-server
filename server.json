@@ -6,7 +6,7 @@
   "websiteUrl": "https://www.hostinger.com/connector",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/hostinger/api-mcp-server/main/logo.svg",
+      "src": "https://raw.githubusercontent.com/hostinger/mcp/main/logo.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
@@ -14,15 +14,15 @@
     }
   ],
   "repository": {
-    "url": "https://github.com/hostinger/api-mcp-server",
+    "url": "https://github.com/hostinger/mcp",
     "source": "github"
   },
-  "version": "10.1.0",
+  "version": "10.1.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@hostinger/mcp",
-      "version": "10.1.0",
+      "version": "10.1.1",
       "transport": {
         "type": "stdio"
       },

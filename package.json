@@ -1,11 +1,11 @@
 {
   "name": "@hostinger/mcp",
-  "version": "10.1.0",
+  "version": "10.1.1",
   "mcpName": "io.github.hostinger/hostinger-api-mcp",
   "description": "Manage Hostinger domains, hosting and VPS. Hosted server: mcp.hostinger.com (OAuth).",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hostinger/api-mcp-server.git"
+    "url": "https://github.com/hostinger/mcp.git"
   },
   "license": "MIT",
   "keywords": [

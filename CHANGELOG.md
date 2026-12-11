@@ -4,6 +4,15 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.1.1 — 2026-12-11
+
+### Also in this release
+
+- Dependencies: `package-lock.json`, `package.json`
+- Distribution manifests: `server.json`
+- Bundled agent skills: `skills/headless/VERSION`
+- Server instructions: 4 files
+
 ## v10.1.0 — 2026-12-10
 
 ### Operations
