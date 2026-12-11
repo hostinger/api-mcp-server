@@ -4520,6 +4520,29 @@ Use `types` to list only restores of some types, e.g. `types=files,databases`.
   };
 
   /**
+   * Returns the snapshots of the hosting account's backups from the last 49 days, newest first.
+A backup is taken of the whole account at a point in time; each snapshot of it holds the
+files of the account or one database. Use it to tell which backups exist, of which type and
+from when.
+
+Use `types` to list only snapshots of some types, e.g. `types=files,databases`. The list
+holds no download links.
+   */
+  "hosting_backups_list-snapshots": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Filter by snapshot type, e.g. files,databases. Accepts a comma-separated list. When omitted, snapshots of every type are listed.
+       */
+      types?: array;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Permanently clears all server-side cache for the website at once. Use it when content was
 updated and needs to be visible immediately, or after making major changes.
 
@@ -5862,6 +5885,80 @@ and for an unknown job ID, the endpoint returns 404.
        * Job ID returned when the operation was started
        */
       job_id: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Returns the files and database content the malware scanner detected on the hosting account,
+newest detection first, with the path, the classification and what happened to each
+detection. Filter with `domain`, `status`, `from` and `to`.
+
+The scanner is named in `malware_service` of
+GET /api/hosting/v1/accounts/{username}/malware/overview. When it is `imunify`, the list
+covers the last 30 days, a `domain` that is not on the account returns an empty list, and
+without a `status` filter the detections not yet removed or cleaned come first, then the
+rest, each group newest first. Otherwise a `domain` that is not on the account is not found.
+
+Answers 503 while the malware scanner of the server is temporarily unavailable; the call
+can be retried later. When the scanner is `monarx`, such a failure can also answer 500.
+   */
+  "hosting_malware_list-files": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Page number
+       */
+      page?: number;
+      /**
+       * Number of items per page
+       */
+      per_page?: number;
+      /**
+       * List only detections in the directory of this website of the account
+       */
+      domain?: string;
+      /**
+       * List only detections in this status: `detected` (still in place, not removed or cleaned yet),
+`quarantined` (the scanner removed the file from the website), `cleaned` (the scanner removed the
+malicious code and kept the file) or `already_removed` (the file was gone before the scanner could
+act on it).
+       */
+      status?: string;
+      /**
+       * List detections made at or after this time: ISO 8601 with whole seconds and `Z` or a UTC offset,
+e.g. 2026-12-01T00:00:00Z or 2026-12-01T02:00:00+02:00
+       */
+      from?: string;
+      /**
+       * List detections made at or before this time, in the format of `from` and not before it
+       */
+      to?: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Returns the malware scan overview of the hosting account: which scanner protects it, how
+many malicious and compromised detections it has and how many of them are not removed or
+cleaned yet, and when the last scan ran.
+
+Use it to check whether an account is infected, then list the detections with
+GET /api/hosting/v1/accounts/{username}/malware/files. The scanner is named in
+`malware_service`; on a server scanned by `imunify` the counts cover the last 30 days.
+
+Answers 503 while the malware scanner of the server is temporarily unavailable; the call
+can be retried later.
+   */
+  "hosting_malware_show-scan-overview": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
     };
     response: any; // Response structure will depend on the API
   };
@@ -7217,6 +7314,36 @@ complete. The response returns before the removal finishes.
        * Domain name
        */
       domain: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Returns the most recent lines of the website's web server error log, such as PHP errors and
+failed requests, most recent last. Use it to find out why a website answers with an error,
+for example HTTP 500.
+
+`limit` counts lines, and one PHP fatal error takes four of them. A website with nothing
+logged returns an empty `logs` list. PHP errors are logged only while the `log_errors` PHP
+option of the website is on; turn it on by sending `{"options": {"log_errors": "On"}}` to
+PATCH /api/hosting/v1/accounts/{username}/websites/{domain}/php/options.
+
+Lines are returned as logged and can hold visitor IP addresses and request paths.
+   */
+  "hosting_websites_error-logs": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * Domain name
+       */
+      domain: string;
+      /**
+       * How many of the most recent lines to return.
+       */
+      limit?: number;
     };
     response: any; // Response structure will depend on the API
   };
@@ -12944,6 +13071,42 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
   };
 
   /**
+   * Resets the site URL of the WordPress installation: `site_url` and `home` are set to the
+domain and directory the installation is registered on. Use it when the site still links to
+another domain, for example after a domain change or a migration. It cannot be undone, so do
+not reset a site that is deliberately served from another domain. A disabled (suspended)
+account is refused.
+
+When the old address is on another domain, it is also replaced across the database of the
+site. When the old address is on the domain of the installation and only its directory
+differs, the database content is left as it is. Nothing changes when neither of the two
+values is a valid URL.
+
+The request is accepted and the reset runs afterwards; no result is returned. Confirm it
+after a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:
+`site_url` and `home` then hold the domain and directory of the installation. If they have
+not changed after a few minutes, the reset did not apply and can be run again. That
+operation confirms the two values only: the database content is replaced after them and the
+outcome of that replacement is not reported.
+
+Provide the WordPress installation (software) identifier in the path. It can be obtained
+from GET /api/hosting/v1/wordpress/installations (the `id` field).
+   */
+  "wordpress_installations_reset-site-url": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
    * Return a JWT token used to authenticate requests against the specified
 WordPress installation, including its MCP (Model Context Protocol) endpoint.
 
@@ -12951,6 +13114,29 @@ Provide the WordPress installation (software) identifier in the path. It can
 be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
    */
   "wordpress_installations_jwt-token": {
+    params: {
+      /**
+       * username parameter
+       */
+      username: string;
+      /**
+       * WordPress installation (software) identifier
+       */
+      software: string;
+    };
+    response: any; // Response structure will depend on the API
+  };
+
+  /**
+   * Returns the addresses the WordPress installation is set to use: `site_url` and `home`.
+Compare both with the domain of the installation to find one that still points to another
+domain, for example after a domain change or a migration. Such an installation can be reset
+with POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.
+
+Provide the WordPress installation (software) identifier in the path. It can be obtained
+from GET /api/hosting/v1/wordpress/installations (the `id` field).
+   */
+  "wordpress_installations_show-site-url": {
     params: {
       /**
        * username parameter

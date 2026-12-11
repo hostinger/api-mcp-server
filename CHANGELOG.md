@@ -4,6 +4,23 @@ Generated at release time from the diff between the previous and current
 build. Tool changes are listed individually; everything else is summarised
 by area.
 
+## v10.3.0 — 2026-12-11
+
+### Operations
+
+- Added `hosting_backups_list-snapshots` — List backup snapshots
+- Added `hosting_malware_list-files` — List malware files
+- Added `hosting_malware_show-scan-overview` — Show malware scan overview
+- Added `hosting_websites_error-logs` — Get website error logs
+- Added `wordpress_installations_reset-site-url` — Reset WordPress site URL
+- Added `wordpress_installations_show-site-url` — Show WordPress site URL
+
+### Also in this release
+
+- Documentation: `README.md`
+- Request handling and authentication: `src/core/runtime.js`, `src/core/runtime.ts`
+- Build and packaging: `types.d.ts`
+
 ## v10.2.2 — 2026-12-11
 
 ### Also in this release

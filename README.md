@@ -106,7 +106,7 @@ pnpm update -g @hostinger/mcp
 
 This package installs the following MCP server commands:
 
-- `hostinger-api-mcp` — unified server over every operation (496 total)
+- `hostinger-api-mcp` — unified server over every operation (502 total)
 - `hostinger-agency-hosting-mcp` — 43 operations for agency-hosting
 - `hostinger-agent-readiness-mcp` — 4 operations for agent-readiness
 - `hostinger-ai-router-mcp` — 12 operations for ai-router
@@ -117,12 +117,12 @@ This package installs the following MCP server commands:
 - `hostinger-feedback-mcp` — 2 operations for feedback
 - `hostinger-gpu-mcp` — 12 operations for gpu
 - `hostinger-horizons-mcp` — 11 operations for horizons
-- `hostinger-hosting-mcp` — 66 operations for hosting
+- `hostinger-hosting-mcp` — 70 operations for hosting
 - `hostinger-mail-mcp` — 39 operations for mail
 - `hostinger-managed-apps-mcp` — 43 operations for managed-apps
 - `hostinger-reach-mcp` — 75 operations for reach
 - `hostinger-vps-mcp` — 65 operations for vps
-- `hostinger-wordpress-mcp` — 41 operations for wordpress
+- `hostinger-wordpress-mcp` — 43 operations for wordpress
 
 Every binary exposes the same seven tools; a scoped binary only searches and executes its own group's operations. `hostinger-api-mcp` remains the backwards-compatible default.
 
@@ -2658,6 +2658,19 @@ Use `types` to list only restores of some types, e.g. `types=files,databases`.
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/backups/restores`
 
+#### hosting_backups_list-snapshots
+
+Returns the snapshots of the hosting account's backups from the last 49 days, newest first.
+A backup is taken of the whole account at a point in time; each snapshot of it holds the
+files of the account or one database. Use it to tell which backups exist, of which type and
+from when.
+
+Use `types` to list only snapshots of some types, e.g. `types=files,databases`. The list
+holds no download links.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/backups/snapshots`
+
 #### hosting_websites_generate-images
 
 Start generating one or more images from a prompt and an image type with the Hostinger
@@ -3042,6 +3055,40 @@ and for an unknown job ID, the endpoint returns 404.
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/jobs/{job_id}`
+
+#### hosting_malware_list-files
+
+Returns the files and database content the malware scanner detected on the hosting account,
+newest detection first, with the path, the classification and what happened to each
+detection. Filter with `domain`, `status`, `from` and `to`.
+
+The scanner is named in `malware_service` of
+GET /api/hosting/v1/accounts/{username}/malware/overview. When it is `imunify`, the list
+covers the last 30 days, a `domain` that is not on the account returns an empty list, and
+without a `status` filter the detections not yet removed or cleaned come first, then the
+rest, each group newest first. Otherwise a `domain` that is not on the account is not found.
+
+Answers 503 while the malware scanner of the server is temporarily unavailable; the call
+can be retried later. When the scanner is `monarx`, such a failure can also answer 500.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/malware/files`
+
+#### hosting_malware_show-scan-overview
+
+Returns the malware scan overview of the hosting account: which scanner protects it, how
+many malicious and compromised detections it has and how many of them are not removed or
+cleaned yet, and when the last scan ran.
+
+Use it to check whether an account is infected, then list the detections with
+GET /api/hosting/v1/accounts/{username}/malware/files. The scanner is named in
+`malware_service`; on a server scanned by `imunify` the counts cover the last 30 days.
+
+Answers 503 while the malware scanner of the server is temporarily unavailable; the call
+can be retried later.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/malware/overview`
 
 #### hosting_nodejs_list-environment-variables
 
@@ -3508,6 +3555,22 @@ complete. The response returns before the removal finishes.
 
 - **Method**: `DELETE`
 - **Path**: `/api/hosting/v1/websites/{domain}`
+
+#### hosting_websites_error-logs
+
+Returns the most recent lines of the website's web server error log, such as PHP errors and
+failed requests, most recent last. Use it to find out why a website answers with an error,
+for example HTTP 500.
+
+`limit` counts lines, and one PHP fatal error takes four of them. A website with nothing
+logged returns an empty `logs` list. PHP errors are logged only while the `log_errors` PHP
+option of the website is on; turn it on by sending `{"options": {"log_errors": "On"}}` to
+PATCH /api/hosting/v1/accounts/{username}/websites/{domain}/php/options.
+
+Lines are returned as logged and can hold visitor IP addresses and request paths.
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/websites/{domain}/error-logs`
 
 ### `hostinger-mail-mcp`
 
@@ -6181,6 +6244,32 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/updates`
 
+#### wordpress_installations_reset-site-url
+
+Resets the site URL of the WordPress installation: `site_url` and `home` are set to the
+domain and directory the installation is registered on. Use it when the site still links to
+another domain, for example after a domain change or a migration. It cannot be undone, so do
+not reset a site that is deliberately served from another domain. A disabled (suspended)
+account is refused.
+
+When the old address is on another domain, it is also replaced across the database of the
+site. When the old address is on the domain of the installation and only its directory
+differs, the database content is left as it is. Nothing changes when neither of the two
+values is a valid URL.
+
+The request is accepted and the reset runs afterwards; no result is returned. Confirm it
+after a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:
+`site_url` and `home` then hold the domain and directory of the installation. If they have
+not changed after a few minutes, the reset did not apply and can be run again. That
+operation confirms the two values only: the database content is replaced after them and the
+outcome of that replacement is not reported.
+
+Provide the WordPress installation (software) identifier in the path. It can be obtained
+from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+- **Method**: `POST`
+- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset`
+
 #### wordpress_installations_jwt-token
 
 Return a JWT token used to authenticate requests against the specified
@@ -6191,6 +6280,19 @@ be obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).
 
 - **Method**: `GET`
 - **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/jwt-token`
+
+#### wordpress_installations_show-site-url
+
+Returns the addresses the WordPress installation is set to use: `site_url` and `home`.
+Compare both with the domain of the installation to find one that still points to another
+domain, for example after a domain change or a migration. Such an installation can be reset
+with POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.
+
+Provide the WordPress installation (software) identifier in the path. It can be obtained
+from GET /api/hosting/v1/wordpress/installations (the `id` field).
+
+- **Method**: `GET`
+- **Path**: `/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url`
 
 #### wordpress_installations_show-core-version
 

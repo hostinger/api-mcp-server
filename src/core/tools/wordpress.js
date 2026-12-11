@@ -625,6 +625,42 @@ export default [
     "group": "wordpress"
   },
   {
+    "name": "wordpress_installations_reset-site-url",
+    "title": "Reset WordPress site URL",
+    "annotations": {
+      "title": "Reset WordPress site URL",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Resets the site URL of the WordPress installation: `site_url` and `home` are set to the\ndomain and directory the installation is registered on. Use it when the site still links to\nanother domain, for example after a domain change or a migration. It cannot be undone, so do\nnot reset a site that is deliberately served from another domain. A disabled (suspended)\naccount is refused.\n\nWhen the old address is on another domain, it is also replaced across the database of the\nsite. When the old address is on the domain of the installation and only its directory\ndiffers, the database content is left as it is. Nothing changes when neither of the two\nvalues is a valid URL.\n\nThe request is accepted and the reset runs afterwards; no result is returned. Confirm it\nafter a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:\n`site_url` and `home` then hold the domain and directory of the installation. If they have\nnot changed after a few minutes, the reset did not apply and can be run again. That\noperation confirms the two values only: the database content is replaced after them and the\noutcome of that replacement is not reported.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "required": [
+        "username",
+        "software"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress"
+  },
+  {
     "name": "wordpress_installations_jwt-token",
     "title": "Get installation JWT token",
     "annotations": {
@@ -635,6 +671,42 @@ export default [
     "description": "Return a JWT token used to authenticate requests against the specified\nWordPress installation, including its MCP (Model Context Protocol) endpoint.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/jwt-token",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "required": [
+        "username",
+        "software"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress"
+  },
+  {
+    "name": "wordpress_installations_show-site-url",
+    "title": "Show WordPress site URL",
+    "annotations": {
+      "title": "Show WordPress site URL",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the addresses the WordPress installation is set to use: `site_url` and `home`.\nCompare both with the domain of the installation to find one that still points to another\ndomain, for example after a domain change or a migration. Such an installation can be reset\nwith POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url",
     "inputSchema": {
       "type": "object",
       "properties": {

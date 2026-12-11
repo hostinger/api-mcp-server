@@ -8349,6 +8349,48 @@ export default [
     "group": "hosting"
   },
   {
+    "name": "hosting_backups_list-snapshots",
+    "title": "List backup snapshots",
+    "annotations": {
+      "title": "List backup snapshots",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/backups/snapshots",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "types": {
+          "type": "array",
+          "description": "Filter by snapshot type, e.g. files,databases. Accepts a comma-separated list. When omitted, snapshots of every type are listed.",
+          "items": {
+            "type": "string",
+            "description": "types parameter",
+            "enum": [
+              "files",
+              "databases"
+            ]
+          }
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_cache_clear-website",
     "title": "Clear website cache",
     "annotations": {
@@ -10614,6 +10656,97 @@ export default [
     "group": "hosting"
   },
   {
+    "name": "hosting_malware_list-files",
+    "title": "List malware files",
+    "annotations": {
+      "title": "List malware files",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the files and database content the malware scanner detected on the hosting account,\nnewest detection first, with the path, the classification and what happened to each\ndetection. Filter with `domain`, `status`, `from` and `to`.\n\nThe scanner is named in `malware_service` of\nGET /api/hosting/v1/accounts/{username}/malware/overview. When it is `imunify`, the list\ncovers the last 30 days, a `domain` that is not on the account returns an empty list, and\nwithout a `status` filter the detections not yet removed or cleaned come first, then the\nrest, each group newest first. Otherwise a `domain` that is not on the account is not found.\n\nAnswers 503 while the malware scanner of the server is temporarily unavailable; the call\ncan be retried later. When the scanner is `monarx`, such a failure can also answer 500.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/malware/files",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Page number"
+        },
+        "per_page": {
+          "type": "integer",
+          "description": "Number of items per page",
+          "maximum": 100
+        },
+        "domain": {
+          "type": "string",
+          "description": "List only detections in the directory of this website of the account"
+        },
+        "status": {
+          "type": "string",
+          "description": "List only detections in this status: `detected` (still in place, not removed or cleaned yet),\n`quarantined` (the scanner removed the file from the website), `cleaned` (the scanner removed the\nmalicious code and kept the file) or `already_removed` (the file was gone before the scanner could\nact on it).",
+          "enum": [
+            "detected",
+            "quarantined",
+            "cleaned",
+            "already_removed"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "description": "List detections made at or after this time: ISO 8601 with whole seconds and `Z` or a UTC offset,\ne.g. 2026-12-01T00:00:00Z or 2026-12-01T02:00:00+02:00"
+        },
+        "to": {
+          "type": "string",
+          "description": "List detections made at or before this time, in the format of `from` and not before it"
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_malware_show-scan-overview",
+    "title": "Show malware scan overview",
+    "annotations": {
+      "title": "Show malware scan overview",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the malware scan overview of the hosting account: which scanner protects it, how\nmany malicious and compromised detections it has and how many of them are not removed or\ncleaned yet, and when the last scan ran.\n\nUse it to check whether an account is infected, then list the detections with\nGET /api/hosting/v1/accounts/{username}/malware/files. The scanner is named in\n`malware_service`; on a server scanned by `imunify` the counts cover the last 30 days.\n\nAnswers 503 while the malware scanner of the server is temporarily unavailable; the call\ncan be retried later.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/malware/overview",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        }
+      },
+      "required": [
+        "username"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
     "name": "hosting_nodejs_list-builds",
     "title": "List NodeJS builds",
     "annotations": {
@@ -12717,6 +12850,47 @@ export default [
         }
       },
       "required": [
+        "domain"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "hosting"
+  },
+  {
+    "name": "hosting_websites_error-logs",
+    "title": "Get website error logs",
+    "annotations": {
+      "title": "Get website error logs",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the most recent lines of the website's web server error log, such as PHP errors and\nfailed requests, most recent last. Use it to find out why a website answers with an error,\nfor example HTTP 500.\n\n`limit` counts lines, and one PHP fatal error takes four of them. A website with nothing\nlogged returns an empty `logs` list. PHP errors are logged only while the `log_errors` PHP\noption of the website is on; turn it on by sending `{\"options\": {\"log_errors\": \"On\"}}` to\nPATCH /api/hosting/v1/accounts/{username}/websites/{domain}/php/options.\n\nLines are returned as logged and can hold visitor IP addresses and request paths.",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/websites/{domain}/error-logs",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain name"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "How many of the most recent lines to return.",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "username",
         "domain"
       ]
     },
@@ -22963,6 +23137,42 @@ export default [
     "group": "wordpress"
   },
   {
+    "name": "wordpress_installations_reset-site-url",
+    "title": "Reset WordPress site URL",
+    "annotations": {
+      "title": "Reset WordPress site URL",
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    "description": "Resets the site URL of the WordPress installation: `site_url` and `home` are set to the\ndomain and directory the installation is registered on. Use it when the site still links to\nanother domain, for example after a domain change or a migration. It cannot be undone, so do\nnot reset a site that is deliberately served from another domain. A disabled (suspended)\naccount is refused.\n\nWhen the old address is on another domain, it is also replaced across the database of the\nsite. When the old address is on the domain of the installation and only its directory\ndiffers, the database content is left as it is. Nothing changes when neither of the two\nvalues is a valid URL.\n\nThe request is accepted and the reset runs afterwards; no result is returned. Confirm it\nafter a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:\n`site_url` and `home` then hold the domain and directory of the installation. If they have\nnot changed after a few minutes, the reset did not apply and can be run again. That\noperation confirms the two values only: the database content is replaced after them and the\noutcome of that replacement is not reported.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "required": [
+        "username",
+        "software"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress"
+  },
+  {
     "name": "wordpress_installations_jwt-token",
     "title": "Get installation JWT token",
     "annotations": {
@@ -22973,6 +23183,42 @@ export default [
     "description": "Return a JWT token used to authenticate requests against the specified\nWordPress installation, including its MCP (Model Context Protocol) endpoint.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
     "method": "GET",
     "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/jwt-token",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "username parameter"
+        },
+        "software": {
+          "type": "string",
+          "description": "WordPress installation (software) identifier",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "required": [
+        "username",
+        "software"
+      ]
+    },
+    "security": [
+      {
+        "apiToken": []
+      }
+    ],
+    "group": "wordpress"
+  },
+  {
+    "name": "wordpress_installations_show-site-url",
+    "title": "Show WordPress site URL",
+    "annotations": {
+      "title": "Show WordPress site URL",
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    "description": "Returns the addresses the WordPress installation is set to use: `site_url` and `home`.\nCompare both with the domain of the installation to find one that still points to another\ndomain, for example after a domain change or a migration. Such an installation can be reset\nwith POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url",
     "inputSchema": {
       "type": "object",
       "properties": {
